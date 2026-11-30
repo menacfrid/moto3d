@@ -199,7 +199,7 @@
     <div id="worlds"></div>
     <div class="bal">💰 <b id="menuPts">0</b> נקודות</div>
     <div class="keys">
-      ✈️ השלב השישי בכל עולם הוא שלב תעופה: מטוס · מסוק · רחפן · חללית – טסים דרך הטבעות<br>
+      ✈️ השלב השישי בכל עולם הוא שלב תעופה: מטוס · מסוק · רחפן · חללית – טסים דרך הטבעות ומתחמקים מכדורים פורחים, ספינות אוויר, ציפורים וענני סערה<br>
       ⚓ בשלבי הים בוחרים: סירה · ספינת קרב · ספינת שודדים – והמסלול בים ובאוויר רחב יותר<br>
       🚦 לפני כל שלב בוחרים כלי רכב: מכונית · משאית · טנק · אוטובוס · קולנועית · ג'יפ<br>
       <kbd>↑</kbd>/<kbd>W</kbd> גז &nbsp; <kbd>↓</kbd>/<kbd>S</kbd> בלם &nbsp; <kbd>←</kbd><kbd>→</kbd> היגוי<br>
@@ -417,29 +417,14 @@ TOD.overcast = { label: 'מעונן', top: 0x7b8592, hor: 0xc2c7cc, bot: 0x5a5d6
 
 // מערכת עולמות: כל עולם = יבשת עם 5 ערים מפורסמות (העיר החמישית = מרוץ סירות בנמל). אחרי עולם 4 מתחיל "סבב" קשה יותר
 const WORLDS = [
-  { icon: '🏰', name: 'אירופה',               desc: 'פריז, לונדון, רומא, מוסקבה וונציה' },
   { icon: '🗽', name: 'אמריקה',               desc: 'ניו יורק, ריו, לאס וגאס, טורונטו וסן פרנסיסקו' },
   { icon: '🕌', name: 'המזרח התיכון ואפריקה', desc: 'קהיר, דובאי, איסטנבול, מרקש ותל אביב' },
   { icon: '🏯', name: 'אסיה ואוקיאניה',       desc: 'אגרה, בייג׳ינג, טוקיו, סינגפור וסידני' },
   { icon: '🌴', name: 'ג׳ונגלים וטבע פראי',   desc: 'האמזונס, יוקטן, קונגו, אנגקור ובורנאו' },
+  { icon: '🏰', name: 'אירופה',               desc: 'פריז, לונדון, רומא, מוסקבה וונציה' },
 ];
 // ערים: theme = סגנון הבנייה/המכשולים, lm = ציוני דרך, pal = צבעי בניינים, hK = גובה בניינים, fc = צבעי הדגל לשלט
 const CITIES = [
-  { id: 'paris', flag: '🇫🇷', name: 'פריז', en: 'PARIS', theme: 'city', tod: 'sunset', lm: ['eiffel', 'arc'], fc: ['#0055a4', '#ffffff', '#ef4135'],
-    pal: ['#e9dfc9', '#ddd0b5', '#d4c6a8', '#e6dcc6', '#cbbd9f', '#efe6d2'], hK: 0.62, towerP: 0, skyMax: 70, desc: 'דרך שער הניצחון, מתחת למגדל אייפל, שייט על הסיין מתחת לגשרים ודאייה מהגגות', realistic: true },
-  { id: 'london', flag: '🇬🇧', name: 'לונדון', en: 'LONDON', theme: 'city', tod: 'overcast', lm: ['bigben', 'eye'], fc: ['#012169', '#ffffff', '#c8102e'],
-    pal: ['#8e4a3a', '#a0583f', '#7a3f33', '#b8a88c', '#c9bfae', '#6e6a66'], hK: 0.8, towerP: 0.04, skyMax: 150,
-    bridge: { gothic: true, col: '#d8cdb6', cable: '#4f8fc0' }, real: 'london',
-    desc: 'לונדון האמיתית: רחובות לפי מפה אמיתית – The Mall, וייטהול, הביג בן, שייט וצלילה בתמזה, סנט פול, הסיטי וקפיצה בגשר המצודה' },
-  { id: 'rome', flag: '🇮🇹', name: 'רומא', en: 'ROMA', theme: 'city', tod: 'day', lm: ['colosseum', 'dome'], trees: 'umbrella', fc: ['#009246', '#ffffff', '#ce2b37'],
-    pal: ['#d9a066', '#c98b55', '#e3b77d', '#cf9a6b', '#b8774a', '#e8c79a'], hK: 0.5, towerP: 0, skyMax: 45, real: 'rome', indoorTop: 30,
-    desc: 'רומא האמיתית: כיכר פטרוס, קסטל סנט’אנג’לו, שייט וצלילה בטיבר, קפיצה בפונטה פלטינו, הוויטוריאנו, הפורום והקולוסיאום' },
-  { id: 'moscow', flag: '🇷🇺', name: 'מוסקבה', en: 'MOSCOW', theme: 'snow', tod: 'snowDusk', lm: ['basil', 'kremlin'], skyline: true, fc: ['#ffffff', '#0039a6', '#d52b1e'],
-    pal: ['#e9d3a6', '#d9b48a', '#f0e6d2', '#c98e74', '#b9c2c9', '#e6d7b8'], hK: 0.9, towerP: 0.06, skyMax: 140, real: 'moscow',
-    desc: 'מוסקבה האמיתית: מוסקבה-סיטי, נובי ארבאט, הכיכר האדומה והקרמלין, שייט וצלילה בנהר מוסקבה וקפיצה בגשר קרסנוחולמסקי' },
-  { id: 'venice', flag: '🇮🇹', name: 'ונציה', en: 'VENEZIA', theme: 'city', tod: 'day', lm: ['campanile', 'palazzo'], fc: ['#009246', '#ffffff', '#ce2b37'],
-    pal: ['#e8c9a0', '#d98e6a', '#efd9b5', '#c97b5a', '#f0e2c8', '#d9b48c'], hK: 0.3, skyMax: 28, desc: 'מרוץ סירות בלגונה מול מגדל סן מרקו' },
-
   { id: 'nyc', flag: '🇺🇸', name: 'ניו יורק', en: 'NEW YORK', theme: 'city', tod: 'day', tod2: 'night', lm: ['empire', 'liberty'], fc: ['#b22234', '#ffffff', '#3c3b6e'],
     hK: 1.5, towerP: 0.3, skyMax: 380, desc: 'אמפייר סטייט, פסל החירות ויער של גורדי שחקים' },
   { id: 'rio', flag: '🇧🇷', name: 'ריו דה ז׳נרו', en: 'RIO', theme: 'city', tod: 'day', lm: ['christ', 'sugarloaf'], trees: 'palm', fc: ['#009c3b', '#ffdf00', '#002776'],
@@ -483,6 +468,21 @@ const CITIES = [
     desc: 'מקדשי אנגקור וואט ששורשי העצים בולעים' },
   { id: 'borneo', flag: '🇲🇾', name: 'בורנאו', en: 'BORNEO', theme: 'jungle', tod: 'jungle', lm: ['waterfall'], fc: ['#cc0001', '#ffffff', '#010066'],
     desc: 'מרוץ סירות בנהר ג׳ונגל סבוך' },
+
+  { id: 'paris', flag: '🇫🇷', name: 'פריז', en: 'PARIS', theme: 'city', tod: 'sunset', lm: ['eiffel', 'arc'], fc: ['#0055a4', '#ffffff', '#ef4135'],
+    pal: ['#e9dfc9', '#ddd0b5', '#d4c6a8', '#e6dcc6', '#cbbd9f', '#efe6d2'], hK: 0.62, towerP: 0, skyMax: 70, desc: 'דרך שער הניצחון, מתחת למגדל אייפל, שייט על הסיין מתחת לגשרים ודאייה מהגגות', realistic: true },
+  { id: 'london', flag: '🇬🇧', name: 'לונדון', en: 'LONDON', theme: 'city', tod: 'overcast', lm: ['bigben', 'eye'], fc: ['#012169', '#ffffff', '#c8102e'],
+    pal: ['#8e4a3a', '#a0583f', '#7a3f33', '#b8a88c', '#c9bfae', '#6e6a66'], hK: 0.8, towerP: 0.04, skyMax: 150,
+    bridge: { gothic: true, col: '#d8cdb6', cable: '#4f8fc0' }, real: 'london',
+    desc: 'לונדון האמיתית: רחובות לפי מפה אמיתית – The Mall, וייטהול, הביג בן, שייט וצלילה בתמזה, סנט פול, הסיטי וקפיצה בגשר המצודה' },
+  { id: 'rome', flag: '🇮🇹', name: 'רומא', en: 'ROMA', theme: 'city', tod: 'day', lm: ['colosseum', 'dome'], trees: 'umbrella', fc: ['#009246', '#ffffff', '#ce2b37'],
+    pal: ['#d9a066', '#c98b55', '#e3b77d', '#cf9a6b', '#b8774a', '#e8c79a'], hK: 0.5, towerP: 0, skyMax: 45, real: 'rome', indoorTop: 30,
+    desc: 'רומא האמיתית: כיכר פטרוס, קסטל סנט’אנג’לו, שייט וצלילה בטיבר, קפיצה בפונטה פלטינו, הוויטוריאנו, הפורום והקולוסיאום' },
+  { id: 'moscow', flag: '🇷🇺', name: 'מוסקבה', en: 'MOSCOW', theme: 'snow', tod: 'snowDusk', lm: ['basil', 'kremlin'], skyline: true, fc: ['#ffffff', '#0039a6', '#d52b1e'],
+    pal: ['#e9d3a6', '#d9b48a', '#f0e6d2', '#c98e74', '#b9c2c9', '#e6d7b8'], hK: 0.9, towerP: 0.06, skyMax: 140, real: 'moscow',
+    desc: 'מוסקבה האמיתית: מוסקבה-סיטי, נובי ארבאט, הכיכר האדומה והקרמלין, שייט וצלילה בנהר מוסקבה וקפיצה בגשר קרסנוחולמסקי' },
+  { id: 'venice', flag: '🇮🇹', name: 'ונציה', en: 'VENEZIA', theme: 'city', tod: 'day', lm: ['campanile', 'palazzo'], fc: ['#009246', '#ffffff', '#ce2b37'],
+    pal: ['#e8c9a0', '#d98e6a', '#efd9b5', '#c97b5a', '#f0e2c8', '#d9b48c'], hK: 0.3, skyMax: 28, desc: 'מרוץ סירות בלגונה מול מגדל סן מרקו' },
 ];
 // 🎢 עולם 6: פארקי רכבות הרים (בדיוניים) – כל המסלול הוא מסילת רכבת הרים ענקית
 WORLDS.push({ icon: '🎢', name: 'עולם רכבות ההרים', desc: 'מסילות ענק, ירידות תלולות, לולאות ושיגורים לאוויר' });
@@ -2294,6 +2294,20 @@ function planFeatures(cfg) {
     if (o.gapD != null) o.gapD *= RW;
     TR.obst.push(o);
   });
+  if (cfg.sky) {                                                  // ✈️ מכשולי אוויר – בין הטבעות: כדורים פורחים, ספינות אוויר, להקות ציפורים וענני סערה
+    const cnt = clamp(7 + Math.floor(n / 3), 7, 18), slots = [];
+    for (let s = TR.startS + 395; s < TR.finishS - 340; s += 130) slots.push(s);
+    for (let k = slots.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [slots[k], slots[j]] = [slots[j], slots[k]]; }
+    slots.slice(0, cnt).forEach((s, k) => {
+      const type = ['balloon', 'birds', 'blimp', 'storm', 'balloon', 'birds'][k % 6], side = rnd() < 0.5 ? -1 : 1;
+      const o = { type, s, om: 0, ph: rnd() * 6.28, k: -1, sky: true, amp: 0, h: 6 };
+      if (type === 'balloon') Object.assign(o, { d0: side * (2 + rnd() * 13), w: 2.3, l: 2.3 });
+      else if (type === 'blimp') Object.assign(o, { d0: side * (7 + rnd() * 5), w: 5.2, l: 2.4 });
+      else if (type === 'birds') Object.assign(o, { d0: 0, amp: 13, w: 1.8, l: 1.3, om: 0.55 + rnd() * 0.5 + n * 0.01 });
+      else Object.assign(o, { d0: side * (6 + rnd() * 6), w: 5.5, l: 5 });
+      TR.obst.push(o);
+    });
+  }
   TR.obst.sort((a, b) => a.s - b.s);
   // נקודות ביקורת – 4 שערים לאורך המסלול, במקומות פנויים
   const span = TR.finishS - TR.startS;
@@ -5479,6 +5493,9 @@ const Records = {
         if (D.resume && D.resume.level >= 1) D.resume.level = mg(D.resume.level);
         D.stg6 = true;
       }
+      if (!this.data.ord2) {                                                    // סדר העולמות השתנה (אמריקה ראשונה, אירופה חמישית): מספר השלבים הפתוחים נשמר,
+        this.data.best = {}; delete this.data.resume; this.data.ord2 = true;    // אבל שיאי הזמן ומרוץ שנשמר באמצע שייכים למסלולים הישנים – מתאפסים
+      }
     } catch (e) {}
   },
   save() { try { localStorage.setItem(CFG.STORAGE, JSON.stringify(this.data)); } catch (e) {} },
@@ -6613,8 +6630,12 @@ function obstacleCheck(b) {
       if (b.crashed <= 0 && Math.abs(b.s - o.s) < 0.8 && Math.abs(b.d - obstD(o, t)) < 0.55 && b.y < 3) zap(b);
       continue;
     }
+    if (o.type === 'storm') {                                          // ענן סערה: ברק מחשמל את מי שטס דרכו
+      if (b.crashed <= 0 && Math.abs(b.s - o.s) < o.l && Math.abs(b.d - o.d0) < o.w) { sparks.spawn(b.x, b.y + 0.9, b.z, 20); crash(b, Math.random() < .5 ? -1 : 1, '⛈️ נפגעת מברק בענן סערה!'); return; }
+      continue;
+    }
     const od = obstD(o, t), bottom = obstBottom(o, t);
-    const baseY = game.env.sea ? -0.3 : 0;
+    const baseY = game.env.sea ? -0.3 : o.sky ? skyAlt(o.s) - 1 : 0;
     if (b.y > bottom + o.h + baseY || b.y + 1.5 < bottom) continue;
     const dd = b.d - od, ds = b.s - o.s, ox = o.w + CAR_HW - Math.abs(dd), os = o.l + CAR_HL - Math.abs(ds);
     if (ox <= 0 || os <= 0) continue;
@@ -6740,6 +6761,35 @@ function passRings(b) {
 }
 function buildSky() {
   const rnd = TR.rnd, cols = [0x38e8ff, 0xffe066, 0xff5bd0, 0x7dff7a];
+  // מכשולי האוויר
+  const sm = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .8, flatShading: true, ...o });
+  const part = (g, geo, mat, x, y, z, sx = 1, sy = sx, sz = sx) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); g.add(m); return m; };
+  const ball = new THREE.IcosahedronGeometry(1, 2), cube = new THREE.BoxGeometry(1, 1, 1), BCOL = [0xef4444, 0xf59e0b, 0x22c55e, 0x3b82f6, 0xec4899];
+  TR.skyObst = TR.obst.filter(o => o.sky);
+  TR.skyObst.forEach((o, k) => {
+    const p = trackPos(o.s, o.d0), g = new THREE.Group(); o.m = g; o.my = skyAlt(o.s) + 1;
+    g.position.set(p.x, o.my, p.z); g.rotation.y = p.h; world.add(g);
+    if (o.type === 'balloon') {
+      part(g, ball, sm(BCOL[k % 5]), 0, 2.3, 0, 2.5, 2.9, 2.5); part(g, ball, sm(0xffffff), 0, 2.3, 0, 2.52, 0.5, 2.52);
+      part(g, cube, sm(0x7a5230), 0, -1.6, 0, 0.9, 0.7, 0.9);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) part(g, cube, sm(0x2b2118), sx * 0.4, -0.75, sz * 0.4, 0.04, 1.1, 0.04);
+    } else if (o.type === 'blimp') {
+      part(g, ball, sm(0xcbd5e1, { flatShading: false, metalness: .3 }), 0, 0.6, 0, o.w, 2.2, 2.3);
+      part(g, cube, sm(BCOL[k % 5]), 0, 0.6, 0, o.w * 1.3, 0.5, 2.36);
+      for (const sd of [-1, 1]) part(g, cube, sm(0xef4444), sd * (o.w - 0.6), 0.6, -1.6, 0.15, 2.6, 1.6);
+      part(g, cube, sm(0x334155), 0, -1.7, 0, 2.2, 0.7, 1.0);
+    } else if (o.type === 'birds') {
+      o.wings = [];
+      [[0, 0, 0.8], [-0.9, 0.3, 0], [0.9, 0.3, 0], [-1.6, 0.6, -0.8], [1.6, 0.6, -0.8]].forEach(([x, y, z]) => {
+        part(g, cube, sm(0x1f2937), x, y, z, 0.22, 0.2, 0.7);
+        for (const sd of [-1, 1]) { const w = part(g, cube, sm(0x374151), x + sd * 0.42, y + 0.05, z, 0.8, 0.06, 0.4); w.userData = { sd, x: x }; o.wings.push(w); }
+      });
+    } else {
+      const dark = sm(0x3b4252, { transparent: true, opacity: .92 });
+      for (let j = 0; j < 5; j++) part(g, ball, dark, (j - 2) * 2.2, 1.2 + (j % 2) * 0.8, (j % 2 ? -1 : 1) * 1.2, 3.4, 2.3, 3.2);
+      o.bolt = part(g, cube, new THREE.MeshBasicMaterial({ color: 0xfff27a, toneMapped: false }), 0, -1.6, 0, 0.25, 4.2, 0.25); o.bolt.rotation.z = 0.25;
+    }
+  });
   TR.rings = [];
   for (let s = TR.startS + 330, k = 0; s < TR.finishS - 290; s += 130, k++) {
     const d = [-10, 0, 10, 0][k % 4], p = trackPos(s, d);
@@ -6803,7 +6853,7 @@ function aiControl(b, dt) {
   }
   // התחמקות ממכשולים לפי המיקום הצפוי שלהם ברגע ההגעה
   for (const o of TR.obst) {
-    const ds = o.s - b.s; if (ds < 1 || o.dead || o.type === 'seamine' && Math.abs(o.y - b.y) > 3) continue; if (ds > Math.max(45, b.speed * 1.5)) break;
+    const ds = o.s - b.s; if (ds < 1 || o.dead || o.type === 'seamine' && Math.abs(o.y - b.y) > 3) continue; if (ds > Math.max(45, b.speed * (o.sky ? 3.4 : 1.5))) break;   // מכשולי אוויר רחבים – מתחילים להתחמק מוקדם
     const ta = game.t + ds / Math.max(6, b.speed);
     if (o.type === 'pitFull' || o.type === 'icePatch' || o.type === 'river' || o.type === 'roofGap' || o.type === 'spikes') continue;
     if (o.type === 'roadblock') { if (ds < 40) b.targetD = o.gapD; break; }                 // מחסום: עוברים בפרצה             // רמפה (מהירות למטה) / קרח – נוסעים דרכו
@@ -7231,6 +7281,12 @@ function updateHUD() {
    ========================================================= */
 function updateDynamic() {
   if (!world) return;
+  if (TR.skyObst) for (const o of TR.skyObst) {                        // ✈️ מכשולי אוויר: ציפורים חוצות ומנופפות, כדורים מתנדנדים, ברקים מהבהבים
+    const tt = game.t;
+    if (o.type === 'birds') { const p = trackPos(o.s, obstD(o, tt)); o.m.position.set(p.x, o.my, p.z); o.m.rotation.y = p.h + (Math.cos(o.om * tt + o.ph) > 0 ? 1.57 : -1.57); for (const w of o.wings) w.rotation.z = w.userData.sd * Math.sin(tt * 11 + o.ph) * 0.6; }
+    else if (o.type === 'balloon') o.m.position.y = o.my + Math.sin(tt * 0.8 + o.ph) * 0.35;
+    else if (o.type === 'storm') o.bolt.visible = Math.sin(tt * 7 + o.ph) > 0.55;
+  }
   const D = world.userData, t = game.t, sea = game.env.sea;
   const baseY = sea ? 0.3 : 0;
   for (const o of TR.obst) {
