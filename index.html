@@ -628,7 +628,14 @@ function waveH(x, z, t) {
 /* =========================================================
    רנדרר, סצנה, תאורה
    ========================================================= */
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = (() => {
+  try { return new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+  catch (e) {                                                        // הדפדפן לא מצליח להפעיל גרפיקה תלת-ממדית (WebGL) – מסבירים במקום להשאיר כפתורים שלא מגיבים
+    const el = document.getElementById('err');
+    el.innerHTML = 'הדפדפן לא מצליח להפעיל גרפיקה תלת-ממדית (WebGL) 😕<br><br>סגור את <b>כל</b> חלונות הדפדפן ופתח אותו מחדש.<br>אם זה לא עוזר: בהגדרות הדפדפן ← מערכת ← הפעל "האצת גרפיקה / האצת חומרה", ואז הפעל מחדש.';
+    el.classList.remove('hidden'); throw e;
+  }
+})();
 renderer.setPixelRatio(Math.min(1.75, devicePixelRatio));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
