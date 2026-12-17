@@ -59,6 +59,10 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .bub span{background:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
 .bub.sel span{background:#fff3b0}
 .bub.ask{background:#2f6fb5}.bub.ask span{background:#e6f1ff}
+.plist{display:flex;flex-direction:column;gap:5px;margin:10px auto 4px;max-width:560px}.prowb{display:flex;justify-content:space-between;gap:10px;background:#fff;border:2px solid #d8deea;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700}.prowb.on{border-color:#1f6f54;background:#eaf7f0}.prowb span:last-child{color:#5b6781;font-weight:600;font-size:13.5px}
+#menu .prow{max-width:560px;margin:6px auto}
+#cross{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px #000;display:none;pointer-events:none}
+.ico{flex:0 0 auto!important;min-width:54px!important}
 #coach{background:#ffd23f;color:#17233d;font-weight:800;font-size:16px;border-radius:10px;padding:6px 12px;margin-bottom:6px;min-height:34px}
 .prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow kbd{background:#17233d;color:#fff;border-radius:6px;padding:4px 9px;font-weight:800}.prow input{flex:1;font:inherit;font-size:16px;padding:7px;border:2px solid #c9d1e3;border-radius:8px;direction:rtl}.prow select{font:inherit;padding:7px;border:2px solid #c9d1e3;border-radius:8px}
 .phr button kbd{background:#17233d;color:#fff;border-radius:5px;padding:0 6px;font-family:inherit}
@@ -72,9 +76,10 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 @keyframes pulse{from{box-shadow:0 0 0 0 rgba(214,69,47,.7)}to{box-shadow:0 0 0 12px rgba(214,69,47,0)}}
 .bub.edge::after{content:attr(data-arrow);position:absolute;top:-20px;left:0;right:0;text-align:center;color:#fff;font-size:18px;text-shadow:0 1px 4px #000}
 #toast{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(23,35,61,.93);color:#fff;border-radius:12px;padding:7px 14px;font-size:15px;font-weight:700;max-width:92%;text-align:center;display:none}
-#dock{background:#fffdf6;border-radius:12px;padding:8px 10px;margin-top:6px;min-height:176px}
+#dock{background:#fffdf6;border-radius:12px;padding:8px 10px;margin-top:6px;min-height:150px}
 #powers{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-#powers button{flex:1;min-width:96px;border:2px solid #c9d1e3;background:#fff;border-radius:10px;font-size:14px;font-weight:800;padding:6px}
+#powers button kbd,.acts button kbd{background:#17233d;color:#fff;border-radius:5px;padding:0 5px;font-family:inherit;font-size:12px}
+#powers button{flex:1;min-width:84px;border:2px solid #c9d1e3;background:#fff;border-radius:10px;font-size:14px;font-weight:800;padding:6px}
 #powers button:disabled{opacity:.4;cursor:not-allowed}
 .hint{color:#5b6781;font-size:15px;padding:14px 4px;text-align:center}
 .q{font-size:17px;font-weight:800;margin:2px 0 5px}
@@ -99,7 +104,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
       <h1>🎩 המלמד</h1>
       <p><b>אתה המלמד בתלמוד תורה, ורואים הכול דרך העיניים שלך.</b><br>יש לך שתי כיתות: <b>ה'1 המצטיינת</b>, ששקטה אבל מלאה באתגרים משלה, ו<b>ה'2 השובבה</b>, שלא נותנת רגע של שקט. וחוץ מהן יש גם תפילה בבית הכנסת, תורנות בחצר, חדר אוכל ושיחות אצל המנהל.</p>
       <p><b>איך משחקים:</b> הולכים עם W A S D ומסתכלים בגרירת העכבר. רווח מוליך לתלמיד שצריך אותך, ו-1, 2, 3 בוחרים תגובה. שורה צהובה מעל המסך תגיד לך תמיד מה לעשות עכשיו.</p><p>השנה מתחילה ביום היכרות עם התלמידים, וממשיכה בימי לימוד, חידון, מבחנים, אסיפת הורים, טיול שנתי ומסיבה.</p>
-      <p id="menuInfo" style="color:#5b6781;font-size:15px"></p><p id="voiceInfo" style="color:#5b6781;font-size:14px"></p><button class="big" id="bStart">מתחילים את היום</button><div class="row"><button class="ghost" id="bPhrM">✏️ המשפטים שלי</button></div>
+      <div id="players"></div><p id="menuInfo" style="color:#5b6781;font-size:15px"></p><p id="voiceInfo" style="color:#5b6781;font-size:14px"></p><button class="big" id="bStart">מתחילים את היום</button><div class="row"><button class="ghost" id="bPhrM">✏️ המשפטים שלי</button></div>
     </div>
   </div>
 
@@ -118,7 +123,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
     </div>
     <div id="sub"></div>
     <div id="coach"></div>
-    <div id="wrap"><canvas id="cv"></canvas><div id="bubs"></div><div id="toast"></div></div>
+    <div id="wrap"><canvas id="cv"></canvas><div id="bubs"></div><div id="cross"></div><div id="toast"></div></div>
     <div id="dock"><div id="powers"></div><div id="dq"></div></div>
   </div>
 </div>
@@ -129,10 +134,10 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 import * as THREE from 'three';
 const $=s=>document.querySelector(s);
 const cv=$('#cv');
-const KEY='melamed_v2';
+const KEY='melamed_v2';let ALLready=false;
 let save={day:1,pts:0,up:{story:0,nigun:0,prize:0,pat:0},kids:{},seats:{A:null,B:null},jar:{A:0,B:0},jarGoal:{A:100,B:100},score:{A:0,B:0},total:0,phr:[{t:`שקט בבקשה`,ty:'calm'},{t:`יפה מאוד, כל הכבוד!`,ty:'praise'},{t:`כולם לשבת במקומות`,ty:'cmd'},{t:`חיוך! עוד מעט הפסקה`,ty:'humor'}]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){save.day=s.day||1;save.pts=s.pts||0;Object.assign(save.up,s.up||{});save.kids=s.kids||{};Object.assign(save.seats,s.seats||{});Object.assign(save.jar,s.jar||{});Object.assign(save.jarGoal,s.jarGoal||{});Object.assign(save.score,s.score||{});save.total=s.total||0;if(s.phr&&s.phr.length===4)save.phr=s.phr}}catch(e){}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const persist=()=>{try{if(typeof ALL!=='undefined'){ALL.players[ALL.cur]=save;localStorage.setItem('melamed_v3',JSON.stringify(ALL))}}catch(e){}};
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -268,6 +273,9 @@ const SUR={
   principal:{rooms:['A','B'],e:`🚪`,t:`המנהל נכנס פתאום לכיתה ועומד בצד לצפות בשיעור.`,o:[[`ממשיך ללמד כרגיל, ונותן לתלמיד להסביר למנהל מה לומדים`,10,8,10,`המנהל חייך ויצא מרוצה.`],[`עוצר את השיעור ומתנצל על הרעש`,-4,-6,-6,`השיעור נקטע, והתלמידים הרגישו אשמים.`],[`מעמיד את כל הכיתה לכבודו ומחכה שידבר`,6,-3,2,`מנומס, אבל הלך זמן יקר.`]]},
   bird:{rooms:['A','B','zal'],e:`🐦`,t:`ציפור נכנסה מהחלון ועפה בחדר! כולם מצביעים וצועקים.`,o:[[`פותח חלון רחב ומבקש מכולם לשבת בשקט עד שהיא תצא`,14,5,10,`הציפור מצאה את הדרך החוצה.`],[`רודף אחריה עם מטאטא`,-12,-5,4,`הכיתה התפוצצה מצחוק.`],[`מתעלם וממשיך ללמד`,-8,-4,-4,`אף אחד לא הקשיב לאף מילה.`]]},
   dark:{rooms:['A','B','zal','dining'],e:`💡`,t:`הפסקת חשמל! החדר חשוך וכמה ילדים צועקים.`,o:[[`מדבר בקול רגוע: "כולם במקומות. מי שמפחד נותן יד לשכן", ופותח תריסים`,14,2,12,`הקול הרגוע שלך הרגיע את כולם.`],[`צועק "שקט!" בחושך`,4,0,-10,`צעקה בחושך מפחידה עוד יותר.`],[`מוציא את כולם לחצר`,-6,-8,6,`כיף, אבל השיעור הלך.`]]},
+  neighbor:{rooms:['A','B'],e:`🚪`,t:`המלמד מהכיתה השכנה נכנס: "אפשר קצת יותר בשקט? אנחנו באמצע מבחן."`,o:[[`מתנצל בקצרה, ואומר לכיתה: "בואו נראה לו שאנחנו יודעים ללמוד בלחש"`,14,3,6,`הוא יצא עם חיוך, והכיתה לחשה.`],[`"אצלי בכיתה אני מחליט"`,-4,-2,-6,`התלמידים ראו מריבה בין מלמדים.`],[`צועק על הכיתה מולו`,8,0,-12,`הם התביישו בפני אורח.`]]},
+  inspector:{rooms:['A','B'],e:`📋`,t:`המפקח הגיע בהפתעה. הוא עומד בצד ורושם.`,o:[[`ממשיך כרגיל, ושואל שאלה שגם תלמיד חלש יכול לענות עליה`,8,8,10,`המפקח רשם: "כיתה שכולם שותפים בה".`],[`נותן רק למצטיינים לענות`,4,2,-8,`המפקח שם לב מי לא השתתף.`],[`מתרגש ומאבד את חוט השיעור`,-6,-6,-3,`השיעור התפזר.`]]},
+  janitor:{rooms:['A','B','zal','dining'],e:`🔧`,t:`השרת נכנס לתקן את המזגן באמצע השיעור.`,o:[[`"תודה רבה! ילדים, ממשיכים בשקט כדי לא להפריע לו"`,8,3,8,`המזגן תוקן, והשיעור נמשך.`],[`"לא עכשיו, אנחנו באמצע שיעור!"`,2,2,-6,`הוא יצא נעלב, והמזגן נשאר מקולקל.`],[`נותן לכולם לצפות בתיקון`,-8,-6,5,`חצי שיעור הלך על מזגן.`]]},
   drill:{rooms:['A','B','dining'],e:`🚨`,t:`אזעקת תרגיל! צריך לצאת בסדר למרחב המוגן.`,o:[[`"כולם קמים בשקט, שורה ליד הדלת, ואני סופר אתכם"`,16,2,8,`יצאתם ראשונים בבית הספר, ובשקט.`],[`"רוצו מהר!"`,-12,-4,-4,`דחיפות בדלת, ואחד נפל.`],[`ממשיך ללמד, זה רק תרגיל`,-6,-2,-8,`המנהל רשם לך הערה.`]]},
   rain:{rooms:['yard','trip'],e:`🌧️`,t:`גשם חזק מתחיל פתאום באמצע ההפסקה!`,o:[[`"כולם אליי, מתחת לגגון! מי שרואה חבר רחוק קורא לו"`,14,6,10,`כולם נכנסו כמעט יבשים.`],[`רץ פנימה ראשון`,-12,-6,-8,`חצי כיתה נשארה בגשם.`],[`נותן להם להמשיך לשחק בגשם`,-8,4,6,`כיף גדול, ומחר חצי כיתה מצוננת.`]]}
 };
@@ -372,24 +380,6 @@ SAY.test={'📝':`רק מילה אחת...`,'😰':`אני לא זוכר כלום
 SAY.trip={'🧗':`תראו כמה גבוה!`,'🥾':`שם יש מערה! אני הולך לראות.`,'💧':`נגמרו לי המים.`,'🩹':`איי, הברך!`,'😫':`אני לא יכול יותר!`,'🐍':`מצאתי נחש!`,'🥊':`אני ראשון!`};
 SAY.bus={'🏃':`הכדור שלי התגלגל לכביש!`,'🎒':`התיק שלי! שכחתי אותו.`,'🥊':`אני ליד החלון!`,'🤢':`יש לי בחילה...`,'🔢':`...`};
 SAY.party={'🍰':`יאמי, עוגה!`,'🎤':`יש לי דבר תורה.`,'🎶':`הופ הופ הופ!`,'🥤':`אופס... נשפך.`,'🧍':`...`,'🎁':`למה לו יש פרס יותר גדול?`};
-const DAYKIND=n=>n===1?'meet':['normal','quiz','test','parents','trip','party'][(n-2)%6];
-const DAYNAME={meet:`היום הראשון: היכרות`,normal:`יום לימודים רגיל`,quiz:`יום החידון`,test:`יום מבחנים`,parents:`יום אסיפת הורים`,trip:`הטיול השנתי`,party:`מסיבת סוף החודש`};
-function planDay(n){
-  const kind=DAYKIND(n),d=Math.min(1,Math.max(0,n-2)/8),P=[],L=(room,t,board,dur,lines)=>({room,t,board,dur,gap:6.8-2.5*d,pat:11.5-3.2*d,d,lines});
-  const a=SUBJ[(n-1)%4],b=SUBJ[n%4],les=(c,s)=>L(c,s[0],s[1],85,s[2]);
-  const meet=c=>Object.assign(L(c,`היכרות עם כיתה ${c==='A'?"ה'1":"ה'2"}`,`ברוכים הבאים`,110),{meet:true,gap:16,tip:`היום הראשון של השנה. גש קרוב לכל תלמיד כדי להכיר אותו: השם שלו, האופי שלו ומה עובד איתו. כשתכיר את כולם השיעור יסתיים.`});
-  const test=c=>Object.assign(L(c,`מבחן ב${a[1]}`,`מבחן ב${a[1]}`,80),{test:true,pool:'test',tip:`יום מבחן. אין לוח ואין שאלות: הסתובב בין השולחנות, שמור על שקט, ושים לב ללחץ, להעתקות ולמי שלא הבין שאלה.`});
-  const bus=t=>Object.assign(L('bus',t,'',60),{gap:8});
-  if(kind==='meet'){P.push(meet('A'),Object.assign(L('yard',`ההפסקה הראשונה`,'',40),{gap:9}),meet('B'));return P}
-  if(kind==='trip'){P.push(bus(`עולים להסעה לטיול`),L('trip',`הטיול השנתי: המסלול`,'',80),Object.assign(L('trip',`פיקניק בטבע`,'',55),{}),bus(`חוזרים הביתה`));return P}
-  P.push(L('zal',`תפילת שחרית`,'',50),kind==='test'?test('A'):les('A',a),L('yard',`הפסקת עשר`,'',45),kind==='test'?test('B'):les('B',a));
-  if(kind==='party'){P.push(Object.assign(L('dining',`מסיבת סוף החודש`,'',70),{party:true,pool:'party',tip:`מסיבה לשתי הכיתות: עוגה, ריקודים ופרסים. שמחה גדולה, אבל שלא תצא משליטה, ושאף אחד לא יישאר בצד.`}),bus(`הסעה הביתה`));return P}
-  P.push(L('dining',`ארוחת צהריים`,'',45));
-  if(kind==='quiz')P.push(Object.assign(L('zal',`חידון בין הכיתות`,'',75),{quiz:true,gap:9,tip:`שתי הכיתות יחד. שאל שאלות עם הכפתור שאלה לכיתה ובחר מי עונה. כל תשובה נכונה היא נקודה לכיתה שלו. תן לשתי הכיתות לענות, אחרת הכיתה השנייה תמחה.`}));
-  else if(kind==='parents')P.push({room:'office',t:`אסיפת הורים`,story:'parents',d,tip:`ארבעה אבות נכנסים אחד אחד. מה שתאמר להם ישפיע על הקשר שלך עם הבן שלהם.`});
-  else{if(n%4===2)P.push({room:'office',t:`שיחה עם המנהל`,story:0,d});P.push(n%2?les('B',b):les('A',b))}
-  return P;
-}
 const PARENT={clown:[`בבית הוא רציני, ואצלך הוא ליצן הכיתה. למה?`,`"הוא מחפש תשומת לב. אתן לו תפקיד שבו מותר לו להצחיק"`,`"כי הוא לא מחונך"`,`"כל הילדים ככה"`],stub:[`הוא אומר שבכיתה רק פוקדים עליו.`,`"אתחיל לתת לו לבחור בין שתי אפשרויות"`,`"מי שלא מקשיב נענש"`,`"אבדוק את זה"`],
   dream:[`הוא לא זוכר מה למדו היום. הוא בכלל מקשיב?`,`"אושיב אותו קרוב אליי, ואשאל אותו שאלה אישית בכל שיעור"`,`"הוא פשוט עצלן"`,`"ככה זה ילדים חולמים"`],live:[`הוא חוזר הביתה עם המון אנרגיה. הוא מפריע בכיתה?`,`"אתן לו תפקידים עם תנועה: לחלק דפים, לנקות את הלוח"`,`"כן, כל הזמן"`,`"קצת, לא נורא"`],
   genius:[`הוא אומר שמשעמם לו. אולי להקפיץ אותו כיתה?`,`"קודם אתן לו שאלות עיון ותפקיד של עוזר הוראה"`,`"שילמד לשבת בשקט"`,`"נחשוב על זה"`],perf:[`הוא בכה כל הערב בגלל טעות אחת במבחן.`,`"נלמד אותו יחד שטעות היא חלק מהלימוד. אשבח אותו על הדרך, לא רק על הציון"`,`"שילמד יותר, ולא יטעה"`,`"זה יעבור לו"`],
@@ -431,18 +421,20 @@ function talkStart(k){
 function talkChoose(j){
   const k=G.talk;if(!k||!TALKQ[j])return;const t=k.trait,fl=D.flags[k.name]||(D.flags[k.name]={});fl.talked=true;
   const gain=j===0?6:j===1?(k.d.rap<45?13:5):(t==='shy'||t==='dream'||t==='stub'?11:6);rapAdd(k,gain);G.B=clamp(G.B+3);
-  say(null,TALKQ[j],true);const kk=k,line=TALKA[t][j];setTimeout(()=>{if(G&&G.kids.includes(kk))say(kk,line)},1400);
-  toast(`💬 ${k.name}: "${line}" (קשר ${gain>=10?'עלה מאוד':'עלה'})`,4200);sfx.good();G.talk=null;persist();idleDock();
+  let line=TALKA[t][j];if(j===1&&!k.d.st&&k.d.rap>=50){k.d.st=1;k.d.sp=0;line=STORY[t][0]}else storyAdd(k,1);
+  say(null,TALKQ[j],true);const kk=k;setTimeout(()=>{if(G&&G.kids.includes(kk))say(kk,line)},1400);
+  toast(k.d.st===1&&line===STORY[t][0]?`📖 ${k.name} פתח את הלב: "${line}" עכשיו אתה יודע מה עומד מאחורי ההתנהגות שלו. עזור לו: תגובות טובות, מילה טובה, שאלה בכיתה.`:`💬 ${k.name}: "${line}" (קשר ${gain>=10?'עלה מאוד':'עלה'})`,6000);sfx.good();G.talk=null;persist();idleDock();
 }
 function coachText(){
   if(!G)return'';const r=G.room;
-  if(G.mode==='hall')return`➡️ לך לדלת עם החץ הצהוב. הליכה: W A S D. להסתכל: גרירת עכבר. גלגלת: זום.`;
+  if(G.mode==='hall')return locked?`➡️ לך לדלת עם החץ הצהוב: W A S D. העכבר מזיז את המבט. Tab משחרר את העכבר.`:`🖱️ לחץ על המסך כדי שהעכבר יזיז את המבט, ואז לך לדלת עם החץ הצהוב (W A S D).`;
   if(G.mode==='story')return`🖱️ קרא ובחר תשובה: 1, 2 או 3.`;
   if(G.mode!=='play')return'';
+  if(G.judge)return`🤔 התשובה נכונה? לחץ 1 אם כן, 2 אם לא.`;
   if(G.talk)return`💬 בחר מה לומר לתלמיד.`;
-  if(G.panel)return`🖱️ בחר תגובה: 1, 2 או 3. השעון עוצר בינתיים.`;
+  if(G.panel)return`⌨️ בחר תגובה במקשים 1, 2 או 3. השעון עוצר בינתיים.`;
   if(G.writing>0)return`✍️ כותב על הלוח...`;
-  if(G.asking)return`✋ לחץ על אחת הידיים כדי לבחור מי עונה.`;
+  if(G.asking)return`✋ כוון את המבט לאחת הידיים ולחץ, כדי לבחור מי עונה.`;
   if(G.evs.length)return`❗ תלמיד צריך אותך: לחץ רווח כדי לגשת אליו.`;
   if(G.meet)return`👋 גש קרוב לכל תלמיד כדי להכיר אותו. נשארו ${G.kids.length-G.met.size}.`;
   if(r==='bus')return`🚌 הילדים עולים להסעה. השגח שאף אחד לא בורח.`;
@@ -450,15 +442,97 @@ function coachText(){
   if(G.test)return`🤫 מבחן: הסתובב בין השולחנות ושמור על שקט.`;
   if(G.lines&&G.written<G.lines.length)return CAM.z>.2?`✍️ לחץ B כדי לכתוב את השורה הבאה על הלוח.`:`✍️ חזור ללוח בקדמת הכיתה כדי לכתוב את השורה הבאה.`;
   if(G.lines)return`❓ לחץ R כדי לשאול שאלה, או עבור בין התלמידים לבדוק מחברות.`;
+  if(G.focus)return`👤 ${G.focus.name}: בחר פעולה במקשים 1 עד 4, או המשך ללכת.`;
   return`👀 הסתובב בין התלמידים. עמידה ליד תלמיד פותחת את הכרטיס שלו.`;
 }
 function drawPBoard(){
   const b=G.pboard;if(!b)return;const g=b.g,w=320,h=400;g.fillStyle='#fffdf2';g.fillRect(0,0,w,h);g.lineWidth=10;g.strokeStyle='#c79a2b';g.strokeRect(0,0,w,h);txt(g,'לוח הנקודות',w/2,34,'bold 30px','#7a5a10');
   G.kids.forEach((k,i)=>{const y=74+i*26;g.font='bold 20px "Segoe UI","Heebo",Arial,sans-serif';g.textAlign='right';g.textBaseline='middle';g.direction='rtl';g.fillStyle='#17233d';g.fillText(k.name,w-22,y);g.textAlign='left';g.fillStyle='#d99a00';g.fillText('★'.repeat(Math.min(8,k.d.pts))+(k.d.pts>8?'+':''),20,y)});b.t.needsUpdate=true;
 }
+/* ---------- calendar: months, seasons, holidays ---------- */
+const MONTHS=[`אלול`,`תשרי`,`חשוון`,`כסלו`,`טבת`,`שבט`,`אדר`,`ניסן`,`אייר`,`סיוון`,`תמוז`],HOLI={12:'chanuka',21:'purim',27:'lag',33:'final'};
+const yday=n=>((n-1)%33)+1,monthOf=n=>MONTHS[Math.floor((yday(n)-1)/3)],seasonOf=n=>{const m=Math.floor((yday(n)-1)/3);return m<3?'autumn':m<6?'winter':m<9?'spring':'summer'};
+const DAYKIND=n=>{if(n===1)return'meet';const y=yday(n);if(HOLI[y])return HOLI[y];let c=0;for(let i=2;i<=y;i++)if(!HOLI[i])c++;return['normal','quiz','test','parents','trip','party'][(Math.max(1,c)-1)%6]};
+const DAYNAME={meet:`היכרות`,normal:`יום רגיל`,quiz:`יום החידון`,test:`יום מבחנים`,parents:`אסיפת הורים`,trip:`הטיול השנתי`,party:`מסיבת סוף החודש`,chanuka:`חנוכה`,purim:`פורים`,lag:`ל"ג בעומר`,final:`סוף השנה`};
+const SEASON={autumn:[0xa9ad6c,0xc9762b,0xd9a43a,0xa9cfe8],winter:[0x7f9a74,0x3d6e45,0x4a7a4f,0xb3c2cd],spring:[0x8fc46f,0x3f8f4f,0x5aad5f,0x9fd3f5],summer:[0xb9b36a,0x3f8f4f,0x4a9d5a,0x8fcaf2]};
+EV.chanuka=EV.party.concat([[`🕎`,`{n} רוצה להדליק את החנוכייה בעצמו, עם גפרורים.`,[[`מדליק יחד איתו, יד על יד, והוא מברך בקול`,6,6,10,`הוא הדליק בבטחה, וכולם ענו אמן.`],[`"גפרורים זה לא לילדים!"`,3,0,-8,`הוא נעלב והלך לשבת בצד.`],[`נותן לו את הגפרורים`,-12,-3,2,`זה היה מסוכן מאוד.`]]],
+  [`🍩`,`{n} אכל חמש סופגניות, וכואבת לו הבטן.`,[[`מושיב אותו בצד עם כוס מים, ומזכיר לכולם: אחת לכל אחד`,4,3,8,`הוא התאושש אחרי כמה דקות.`],[`"מגיע לך"`,0,0,-9,`הוא יושב ובוכה.`],[`מתעלם`,-3,-4,-5,`עוד שניים אכלו יותר מדי.`]]]]);
+EV.megila=EV.zal.concat([[`📣`,`כולם מרעישים ברעשנים גם כשלא מזכירים את המן.`,[[`"רעשנים רק כשאני מרים יד", והופך את זה למשחק`,10,6,9,`כולם מחכים ליד שלך.`],[`מחרים את כל הרעשנים`,8,-2,-12,`פורים בלי רעשנים. עצוב.`],[`נותן להם להרעיש`,-9,-5,2,`אף אחד לא שמע את המגילה.`]]]]);
+EV.lag=EV.trip.concat([[`🔥`,`{n} מתקרב מדי למדורה עם מקל.`,[[`מרחיק אותו מיד, ומסמן קו שאסור לעבור`,12,2,4,`הקו נשמר כל הערב.`],[`צועק עליו מרחוק`,4,0,-4,`הוא זז, לאט מדי.`],[`סומך עליו`,-16,-5,-3,`ניצוץ עף לו על השרוול. נס שלא קרה כלום.`]]]]);
+Object.assign(ACTX,{'🕎':'hand','🍩':'hungry','🔥':'wander','📣':'noise'});
+SAY.chanuka=Object.assign({},SAY.party,{'🕎':`אני רוצה להדליק!`,'🍩':`אוי, הבטן שלי...`});SAY.megila=Object.assign({},SAY.zal,{'📣':`רררעש! רררעש!`});SAY.lag=Object.assign({},SAY.trip,{'🔥':`תראו איזה אש!`});
+function planDay(n){
+  const kind=DAYKIND(n),d=Math.min(1,Math.max(0,n-2)/10),P=[],L=(room,t,board,dur,lines)=>({room,t,board,dur,gap:6.8-2.5*d,pat:11.5-3.2*d,d,lines});
+  const a=SUBJ[(n-1)%4],b=SUBJ[n%4],les=(c,s)=>L(c,s[0],s[1],85,s[2]);
+  const meet=c=>Object.assign(L(c,`היכרות עם כיתה ${c==='A'?"ה'1":"ה'2"}`,`ברוכים הבאים`,110),{meet:true,gap:16,tip:`היום הראשון של השנה. גש קרוב לכל תלמיד כדי להכיר אותו: השם שלו, האופי שלו ומה עובד איתו. כשתכיר את כולם השיעור יסתיים.`});
+  const test=c=>Object.assign(L(c,`מבחן ב${a[1]}`,`מבחן ב${a[1]}`,80),{test:true,pool:'test',tip:`יום מבחן. אין לוח ואין שאלות: הסתובב בין השולחנות, שמור על שקט, ושים לב ללחץ, להעתקות ולמי שלא הבין שאלה.`});
+  const bus=t=>Object.assign(L('bus',t,'',60),{gap:8}),party=(t,o)=>Object.assign(L('dining',t,'',70),{party:true,pool:'party',tip:`שמחה גדולה לשתי הכיתות. שלא תצא משליטה, ושאף אחד לא יישאר בצד.`},o||{});
+  const morning=()=>P.push(L('zal',`תפילת שחרית`,'',50),les('A',a),L('yard',`הפסקת עשר`,'',45),les('B',a));
+  if(kind==='meet'){P.push(meet('A'),Object.assign(L('yard',`ההפסקה הראשונה`,'',40),{gap:9}),meet('B'));return P}
+  if(kind==='trip'){P.push(bus(`עולים להסעה לטיול`),L('trip',`הטיול השנתי: המסלול`,'',80),L('trip',`פיקניק בטבע`,'',55),bus(`חוזרים הביתה`));return P}
+  if(kind==='lag'){P.push(bus(`נוסעים למדורה`),Object.assign(L('trip',`מדורת ל"ג בעומר`,'',80),{holiday:'lag',pool:'lag',tip:`מדורה גדולה בשדה. שמחה וניגונים, אבל האש מסוכנת: אף אחד לא מתקרב מדי.`}),L('trip',`חץ וקשת בשדה`,'',55),bus(`חוזרים הביתה`));return P}
+  if(kind==='purim'){P.push(Object.assign(L('zal',`קריאת המגילה`,'',60),{pool:'megila',tip:`כולם מחופשים. צריך לשמוע כל מילה מהמגילה, ולהרעיש רק כשמזכירים את המן.`}),Object.assign(L('yard',`שוק פורים`,'',50),{}),party(`סעודת פורים`,{holiday:'purim'}));return P}
+  if(kind==='chanuka'){morning();P.push(party(`מסיבת חנוכה`,{holiday:'chanuka',pool:'chanuka'}));return P}
+  if(kind==='final'){morning();P.push(party(`מסיבת סיום השנה`,{holiday:'final'}));return P}
+  P.push(L('zal',`תפילת שחרית`,'',50),kind==='test'?test('A'):les('A',a),L('yard',`הפסקת עשר`,'',45),kind==='test'?test('B'):les('B',a));
+  if(kind==='party'){P.push(party(`מסיבת סוף החודש`),bus(`הסעה הביתה`));return P}
+  P.push(L('dining',`ארוחת צהריים`,'',45));
+  if(kind==='quiz')P.push(Object.assign(L('zal',`חידון בין הכיתות`,'',75),{quiz:true,gap:9,tip:`שתי הכיתות יחד. שאל שאלה (R), בחר מי עונה, והחלט אם התשובה נכונה. כל תשובה נכונה היא נקודה לכיתה שלו. תן לשתי הכיתות לענות.`}));
+  else if(kind==='parents')P.push({room:'office',t:`אסיפת הורים`,story:'parents',d,tip:`ארבעה אבות נכנסים אחד אחד. מה שתאמר להם ישפיע על הקשר שלך עם הבן שלהם.`});
+  else{if(n%4===2)P.push({room:'office',t:`שיחה עם המנהל`,story:0,d});P.push(n%2?les('B',b):les('A',b))}
+  return P;
+}
+/* ---------- personal stories ---------- */
+const STORY={clown:[`אני מצחיק כי אני מפחד שיגלו שקשה לי לקרוא.`,`קורא עכשיו בקול מול הכיתה. הוא עדיין מצחיק, אבל בזמן הנכון.`],stub:[`בבית יש לי חמישה אחים גדולים, וכולם מחליטים בשבילי.`,`קיבל אחריות על ספריית הכיתה, והוא מנהל אותה ביד רמה.`],
+  dream:[`בלילה אני לא נרדם, אז ביום אני עייף וחולם.`,`הולך לישון מוקדם יותר, ומקשיב בשיעור.`],live:[`קשה לי לשבת. הרגליים שלי רוצות לרוץ.`,`הוא עכשיו שליח הכיתה, ובין שליחות לשליחות לומד יפה.`],
+  genius:[`אין לי חברים. כולם חושבים שאני שחצן.`,`מלמד חבר בהפסקות, ויש לו חברותא קבועה.`],perf:[`אני מפחד שאם אטעה, אבא יתאכזב ממני.`,`טעה היום בקול מול כולם, חייך ותיקן.`],
+  shy:[`פעם צחקו עליי כשעניתי, ומאז אני שותק.`,`הרים יד בעצמו, בפעם הראשונה השנה.`],dilig:[`אני עוזר לכולם, ואף אחד לא שואל מה שלומי.`,`יודע עכשיו שרואים גם אותו, ולא רק את העבודה שלו.`]};
+function storyAdd(k,v){
+  if(!k||!k.d||k.d.st!==1)return;k.d.sp=(k.d.sp||0)+v;
+  if(k.d.sp>=5){k.d.st=2;k.d.rap=Math.max(k.d.rap,78);save.score[k.cls]+=20;if(D)D.solved.push(k.name);setTimeout(()=>toast(`📖⭐ הסיפור של ${k.name} נפתר: ${k.name} ${STORY[k.trait][1]}`,6000),900);sfx.win()}
+}
+const solvedN=()=>Object.values(save.kids).filter(d=>d.st===2).length;
+/* ---------- real questions ---------- */
+const QBANK=[[`מי בנה את התיבה?`,`נח`,`אברהם`],[`בכמה ימים נברא העולם?`,`בשישה ימים`,`בעשרה ימים`],[`מי היה אחיו של משה?`,`אהרן`,`יהושע`],[`כמה שבטים היו לישראל?`,`שנים עשר`,`עשרה`],[`על איזה הר ניתנה התורה?`,`הר סיני`,`הר הכרמל`],[`מי הוציא את בני ישראל ממצרים?`,`משה רבנו`,`דוד המלך`],[`כמה מכות היו במצרים?`,`עשר`,`שבע`],
+ [`מי הייתה אשתו של אברהם?`,`שרה`,`רבקה`],[`מי היו בניו של יצחק?`,`יעקב ועשו`,`יוסף ובנימין`],[`כמה חומשים יש בתורה?`,`חמישה`,`שישה`],[`מהו החומש הראשון?`,`בראשית`,`שמות`],[`איזו ברכה מברכים על לחם?`,`המוציא לחם מן הארץ`,`בורא פרי העץ`],[`איזו ברכה מברכים על תפוח?`,`בורא פרי העץ`,`בורא פרי האדמה`],[`איזו ברכה מברכים על מים?`,`שהכל נהיה בדברו`,`בורא מיני מזונות`],
+ [`כמה סדרי משנה יש?`,`שישה`,`ארבעה`],[`מי סידר את המשנה?`,`רבי יהודה הנשיא`,`רבי עקיבא`],[`כמה נרות מדליקים בלילה האחרון של חנוכה, בלי השמש?`,`שמונה`,`שבעה`],[`באיזה חג אוכלים מצה?`,`בפסח`,`בסוכות`],[`באיזה חג יושבים בסוכה?`,`בסוכות`,`בשבועות`],[`באיזה חג קוראים את מגילת אסתר?`,`בפורים`,`בחנוכה`],[`במה תוקעים בראש השנה?`,`בשופר`,`בחצוצרה`],
+ [`מי בלע את יונה הנביא?`,`דג גדול`,`אריה`],[`מי ניצח את גוליית?`,`דוד`,`שמשון`],[`מי בנה את בית המקדש הראשון?`,`שלמה המלך`,`דוד המלך`],[`כמה תפילות מתפללים ביום חול?`,`שלוש`,`שתיים`],[`מה אומרים מיד כשקמים בבוקר?`,`מודה אני`,`ברכת המזון`],[`כמה בנים היו ליעקב אבינו?`,`שנים עשר`,`שבעה`],[`את מי זרקו אחיו לבור?`,`את יוסף`,`את בנימין`],[`איזה יום הוא היום השביעי בשבוע?`,`שבת`,`יום ראשון`],[`מי היה הכהן הגדול הראשון?`,`אהרן`,`משה`]];
+function answer(k){
+  if(!G||!G.asking||!G.asking.kids.includes(k)||G.over)return;const t=k.trait,rap=k.d.rap,n=k.name,q=G.asking.q;
+  const fail=m=>{G.B=clamp(G.B-(t==='shy'?3:1));if(t==='shy')rapAdd(k,-4);say(k,t==='shy'?`...`:`מה הייתה השאלה?`);toast('❓ '+m,3200);sfx.mid();if(G.quiz)G.L=clamp(G.L+7);G.lastAns=k;clearAsk()};
+  if(t==='shy'&&rap<45)return fail(`${n} קפא ולא הצליח לענות. הוא עוד לא בוטח בך מספיק.`);
+  if(t==='dream'&&!(k.row===0||rap>=60))return fail(`${n}: "מה הייתה השאלה?" הוא לא הקשיב.`);
+  const ok=Math.random()<({genius:1,perf:.8,shy:.9,clown:.55,stub:.9,dream:.85}[t]||.75);clearAsk();
+  G.judge={k,ok,q};say(k,ok?q[1]:q[2]);
+  $('#dq').innerHTML=`<div class="q">❓ ${q[0]}</div><div class="tip" style="font-size:16px;color:#17233d">${TRAITS[t][0]} ${n} עונה: <b>"${ok?q[1]:q[2]}"</b>. התשובה נכונה?</div><div class="acts"><button data-v="1"><kbd>1</kbd> ✅ נכון</button><button data-v="0"><kbd>2</kbd> ❌ לא נכון</button></div>`;
+  document.querySelectorAll('#dq [data-v]').forEach(b=>b.onclick=()=>judge(b.dataset.v==='1'));
+}
+function judge(v){
+  const J=G&&G.judge;if(!J)return;const k=J.k,t=k.trait,n=k.name,q=J.q;let dO=0,dL=0,dB=0,msg;G.judge=null;
+  if(v===J.ok){
+    if(J.ok){dL=5;dB=2;rapAdd(k,3);msg=`${n} ענה נכון, ואישרת.`;if(t==='shy'){dB=8;rapAdd(k,8);msg=`${n} ענה בשקט, ונכון! כל הכיתה ראתה.`}if(t==='clown'){dB=5;msg=`${n} ענה נכון, והוסיף בדיחה.`}if(t==='genius'&&G.lastAns===k){dL=3;dB=-5;msg=`${n} ענה שוב נכון, והשאר כבר לא מרימים יד.`}storyAdd(k,1);if(G.quiz){G.quiz[k.cls]++;msg+=` נקודה לכיתה ${clsName(k.cls)}!`}}
+    else{dL=3;dB=1;msg=`${n} טעה, ותיקנת אותו בעדינות: ${q[1]}.`;if(t==='perf'){dB=-2;msg=`${n} טעה ונבהל. התשובה: ${q[1]}.`}}
+    sfx.good();
+  }else{
+    if(J.ok){dB=-6;dO=-2;rapAdd(k,-6);msg=`${n} ענה נכון, ואמרת לו שטעה! תלמיד מעיר: "הרב, הוא צדק!"`}
+    else{dL=-3;dO=-3;msg=`התשובה הייתה שגויה, ואישרת אותה. התשובה הנכונה: ${q[1]}.`}
+    sfx.bad();
+  }
+  if(G.quiz){const Q=G.quiz,c=k.cls;dL=14;Q.streak=Q.last===c?Q.streak+1:1;Q.last=c;if(Q.streak>=3){dO-=8;msg+=` כיתה ${clsName(c==='A'?'B':'A')} מוחה: "גם אנחנו רוצים לענות!"`}}
+  G.lastAns=k;G.O=clamp(G.O+dO);G.L=clamp(G.L+dL);G.B=clamp(G.B+dB);toast('❓ '+msg,3600);idleDock();renderPowers();
+}
+/* ---------- players on this computer ---------- */
+const newSave=()=>({day:1,pts:0,up:{story:0,nigun:0,prize:0,pat:0},kids:{},seats:{A:null,B:null},jar:{A:0,B:0},jarGoal:{A:100,B:100},score:{A:0,B:0},total:0,phr:[{t:`שקט בבקשה`,ty:'calm'},{t:`יפה מאוד, כל הכבוד!`,ty:'praise'},{t:`כולם לשבת במקומות`,ty:'cmd'},{t:`חיוך! עוד מעט הפסקה`,ty:'humor'}]});
+let ALL={cur:`שחקן 1`,players:{}};
+try{const a=JSON.parse(localStorage.getItem('melamed_v3')||'null');if(a&&a.players&&Object.keys(a.players).length)ALL=a;else ALL.players[ALL.cur]=save}catch(e){ALL.players[ALL.cur]=save}
+function usePlayer(n){if(!ALL.players[n])ALL.players[n]=newSave();ALL.cur=n;const s=ALL.players[n],b=newSave();for(const k in b)if(s[k]===undefined)s[k]=b[k];save=s;persist()}
+function playersHTML(){
+  const rows=Object.keys(ALL.players).map(n=>[n,ALL.players[n]]).sort((a,b)=>(b[1].total||0)-(a[1].total||0));
+  return `<div class="plist">`+rows.map(([n,s],i)=>`<button class="prowb ${n===ALL.cur?'on':''}" data-n="${esc(n)}"><span>${i===0&&rows.length>1?'🥇 ':''}${esc(n)}</span><span>${RANKS[rankOf(s.total||0)][1]} · ★ ${s.total||0} · יום ${s.day||1} · 📖 ${Object.values(s.kids||{}).filter(d=>d.st===2).length}</span></button>`).join('')+`</div><div class="prow"><input id="newP" maxlength="14" placeholder="שם של שחקן חדש"><button class="ghost" id="addP">➕ הוסף</button></div>`;
+}
 const DOORS=[['zal',-10,-1],['A',-4,-1],['B',2,-1],['dining',8,-1],['office',-8,1],['staff',-1,1],['yard',6,1]];
-function goMenu(){view('menu');closeModal();G=null;ambient(0);if(amb)amb.gain.value=0;$('#bStart').textContent=`מתחילים את יום ${save.day}: ${DAYNAME[DAYKIND(save.day)]}`;$('#bPhrM').onclick=phrEditor;pickVoice();$('#menuInfo').textContent=`📜 ${RANKS[rankOf(save.total)][1]} (★ ${save.total}) · תחרות הכיתות: ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts} נקודות · 🏆 פרס כיתתי: ה'1 ${Math.round(save.jar.A)}/${save.jarGoal.A} · ה'2 ${Math.round(save.jar.B)}/${save.jarGoal.B}`}
-function startDay(){D={n:save.day,plan:planDay(save.day),idx:0,res:[],flags:{},calls:[],prizes:[],from:null};enterHall()}
+function goMenu(){if(ALL.players[ALL.cur]!==save)usePlayer(ALL.cur);view('menu');closeModal();G=null;try{document.exitPointerLock()}catch(e){}$('#players').innerHTML=playersHTML();document.querySelectorAll('#players .prowb').forEach(b=>b.onclick=()=>{usePlayer(b.dataset.n);goMenu()});$('#addP').onclick=()=>{const n=$('#newP').value.trim();if(n){usePlayer(n);goMenu()}};ambient(0);if(amb)amb.gain.value=0;$('#bStart').textContent=`מתחילים: חודש ${monthOf(save.day)}, יום ${save.day} · ${DAYNAME[DAYKIND(save.day)]}`;$('#bPhrM').onclick=phrEditor;pickVoice();$('#menuInfo').textContent=`${ALL.cur}: 📜 ${RANKS[rankOf(save.total)][1]} (★ ${save.total}) · 📖 ${solvedN()}/24 סיפורים · תחרות הכיתות: ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts} נקודות · 🏆 פרס כיתתי: ה'1 ${Math.round(save.jar.A)}/${save.jarGoal.A} · ה'2 ${Math.round(save.jar.B)}/${save.jarGoal.B}`}
+function startDay(){D={n:save.day,plan:planDay(save.day),idx:0,res:[],flags:{},calls:[],prizes:[],solved:[],from:null};enterHall()}
 function baseG(room,st){return{st:st||{},room,mode:'intro',t:0,dur:(st&&st.dur)||0,O:room==='A'?85:room==='B'?60:70,L:0,B:room==='A'?60:70,kids:[],evs:[],next:2.5,panel:null,panelLeft:0,panelMax:1,boost:0,
   ch:{story:1+save.up.story,nigun:1+save.up.nigun,prize:1+save.up.prize},over:false,bag:[],good:0,missN:0,step:0,score:0,maxEv:2,d:(st&&st.d)||0,goto:null,path:[],obs:[],extra:[],bigDone:[],bigAt:[],darkT:0,darkC:0,rainT:0,rainC:0,bird:null,stepT:0,
   pool:(st&&st.pool)||room,writing:0,written:0,lines:(st&&st.lines)||null,askCd:4,asking:null,focus:null,ptsGiven:0,hallT:0,lastAns:null}}
@@ -504,7 +578,7 @@ function endDay(){
   save.day=D.n+1;persist();G=null;ambient(0);if(amb)amb.gain.value=0;view('menu');
   const pct=max?tot/max:0,grade=pct>=.9?`מצוין`:pct>=.75?`טוב מאוד`:pct>=.55?`טוב`:pct>=.35?`כמעט טוב`:`טעון שיפור`,ri=rankOf(save.total),nx=RANKS[ri+1],sc=save.score,lead=sc.A===sc.B?`שוויון`:`כיתה ${clsName(sc.A>sc.B?'A':'B')} מובילה`;
   modal(`<div class="cert"><h4>📜 תעודת מלמד · יום ${D.n}</h4><div class="gr">${grade}</div><div>★ ${tot} מתוך ${max}</div><div style="margin-top:6px"><b>התואר שלך: ${RANKS[ri][1]}</b></div>${nx?`<div class="pbar"><i style="width:${clamp((save.total-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100)}%"></i></div><div style="font-size:13px">עוד ${nx[0]-save.total} כוכבים לתואר "${nx[1]}"</div>`:''}</div>`+D.res.map(r=>`<div class="stg" style="cursor:default"><span>${ROOMS[r.room].e} ${r.t}</span><b>${starStr(r.st)}</b></div>`).join('')+
-    `<p>🏆 תחרות הכיתות: <b>ה'1 ${sc.A} : ${sc.B} ה'2</b> · ${lead}</p><p>הקשר הכי חזק היום: <b>${TRAITS[idOf(best).trait][0]} ${best}</b> (${Math.round(kd(best).rap)}). מי שצריך אותך מחר: <b>${TRAITS[idOf(worst).trait][0]} ${worst}</b> (${Math.round(kd(worst).rap)}).</p>${calls.map(c=>`<p>${c}</p>`).join('')}${D.prizes.map(c=>`<p>🎉 כיתה ${clsName(c)} זכתה בפרס כיתתי.</p>`).join('')}<div class="row"><button class="big" id="nd">ליום ${D.n+1}</button><button class="ghost" id="mx">לתפריט</button></div>`);
+    `<p>🏆 תחרות הכיתות: <b>ה'1 ${sc.A} : ${sc.B} ה'2</b> · ${lead}</p><p>הקשר הכי חזק היום: <b>${TRAITS[idOf(best).trait][0]} ${best}</b> (${Math.round(kd(best).rap)}). מי שצריך אותך מחר: <b>${TRAITS[idOf(worst).trait][0]} ${worst}</b> (${Math.round(kd(worst).rap)}).</p>${calls.map(c=>`<p>${c}</p>`).join('')}${D.prizes.map(c=>`<p>🎉 כיתה ${clsName(c)} זכתה בפרס כיתתי.</p>`).join('')}${D.solved.map(n=>`<p>📖⭐ הסיפור של ${n} נפתר: ${n} ${STORY[idOf(n).trait][1]}</p>`).join('')}<p>📖 סיפורים אישיים שנפתרו: <b>${solvedN()} מתוך 24</b></p>${DAYKIND(D.n)==='final'?`<div class="cert"><h4>🎓 תעודת סוף שנה</h4><div>סיימת שנת לימודים שלמה: ★ ${save.total} כוכבים, ${solvedN()} סיפורים שנפתרו, ותואר "${RANKS[rankOf(save.total)][1]}". השנה הבאה מתחילה מחר, והיא קשה יותר.</div></div>`:''}<div class="row"><button class="big" id="nd">ליום ${D.n+1}</button><button class="ghost" id="mx">לתפריט</button></div>`);
   $('#nd').onclick=()=>{closeModal();startDay()};$('#mx').onclick=goMenu;
 }
 /* ---------- teaching: board, questions, notebooks, rewards ---------- */
@@ -522,40 +596,30 @@ function ask(){
   const free=G.kids.filter(k=>!k.ev&&!k.help&&!k.absent&&!k.out);if(free.length<3)return;
   const W={genius:4,dilig:2.5,live:2,perf:2,clown:1.6,stub:1.2,dream:.7,shy:.6},pick=[];
   while(pick.length<3){let tot=0;const c=free.filter(k=>!pick.includes(k));c.forEach(k=>tot+=W[k.trait]);let r=Math.random()*tot;for(const k of c){r-=W[k.trait];if(r<=0){pick.push(k);break}}}
-  G.asking={kids:pick,left:8};G.askCd=G.quiz?5:13;pick.forEach(k=>{k.hand=true;k.askEl=document.createElement('button');k.askEl.className='bub ask';k.askEl.innerHTML='<span>✋</span>';k.askEl.onclick=()=>answer(k);$('#bubs').appendChild(k.askEl)});
-  toast(`❓ שאלת שאלה. לחץ על ✋ כדי לבחור מי עונה.`);sfx.pop();renderPowers();
+  if(!G.qbag||!G.qbag.length)G.qbag=shuffle(QBANK);
+  G.asking={kids:pick,left:10,q:G.qbag.pop()};G.askCd=G.quiz?5:13;pick.forEach(k=>{k.hand=true;k.askEl=document.createElement('button');k.askEl.className='bub ask';k.askEl.innerHTML='<span>✋</span>';k.askEl.onclick=()=>answer(k);$('#bubs').appendChild(k.askEl)});
+  say(null,G.asking.q[0],true);toast(`❓ ${G.asking.q[0]}  בחר מי עונה (✋).`,5000);sfx.pop();renderPowers();
 }
 function clearAsk(){if(!G||!G.asking)return;G.asking.kids.forEach(k=>{k.hand=false;if(k.askEl)k.askEl.remove();k.askEl=null});G.asking=null}
-function answer(k){
-  if(!G||!G.asking||!G.asking.kids.includes(k)||G.over)return;const t=k.trait,rap=k.d.rap,n=k.name;let dO=0,dL=0,dB=0,msg;
-  if(t==='genius'){if(G.lastAns===k){dL=3;dB=-5;msg=`${n} ענה שוב תשובה מושלמת, והשאר כבר לא מרימים יד.`}else{dL=6;dB=1;msg=`${n} ענה תשובה מושלמת.`}}
-  else if(t==='perf'){if(Math.random()<.8){dL=5;dB=2;rapAdd(k,3);msg=`${n} ענה נכון ונרגע.`}else{dL=1;dB=-3;msg=`${n} טעה בתשובה ונבהל מאוד.`}}
-  else if(t==='shy'){if(rap>=45){dL=5;dB=8;rapAdd(k,10);msg=`${n} ענה בשקט, ונכון! כל הכיתה ראתה.`}else{dB=-3;rapAdd(k,-4);msg=`${n} קפא ולא הצליח לענות. הוא עוד לא בוטח בך מספיק.`}}
-  else if(t==='clown'){dB=5;dO=-3;dL=Math.random()<.5?4:0;msg=dL?`${n} ענה נכון, עם בדיחה בסוף.`:`${n} ענה בבדיחה, והכיתה צחקה.`}
-  else if(t==='stub'){dL=5;if(rap<60){dO=-2;msg=`${n} ענה נכון, והתווכח על הניסוח.`}else msg=`${n} ענה נכון ובלי ויכוח.`;rapAdd(k,3)}
-  else if(t==='dream'){if(k.row===0||rap>=60){dL=5;dB=4;rapAdd(k,5);msg=`${n} הקשיב וענה יפה.`}else{dB=-1;msg=`${n}: "מה הייתה השאלה?"`}}
-  else{if(Math.random()<.75){dL=5;dB=2;msg=`${n} ענה נכון.`}else{dL=2;msg=`${n} כמעט ענה נכון.`}rapAdd(k,2)}
-  if(G.quiz){const q=G.quiz,c=k.cls;if(dL>=4){q[c]++;msg+=` נקודה לכיתה ${clsName(c)}!`}dL=14;q.streak=q.last===c?q.streak+1:1;q.last=c;if(q.streak>=3){dO-=8;msg+=` כיתה ${clsName(c==='A'?'B':'A')} מוחה: "גם אנחנו רוצים לענות!"`}}
-  say(k,dL>=4?`אני יודע!`:`אממ...`);
-  G.lastAns=k;G.O=clamp(G.O+dO);G.L=clamp(G.L+dL);G.B=clamp(G.B+dB);dL>=4?sfx.good():sfx.mid();toast('❓ '+msg,3000);clearAsk();
-}
 function setFocus(){
   if(!G||G.mode!=='play'||G.panel||G.over){G.focus=null;return}
-  if(G.talk)return;
+  if(G.talk||G.judge)return;
   let best=null,bd=2.3;const fx=-Math.sin(CAM.yaw),fz=-Math.cos(CAM.yaw);
   for(const k of G.kids){if(k.absent||k.out||k.ev||!k.d)continue;const dx=k.x+(k.ox||0)-CAM.x,dz=k.z+(k.oz||0)-CAM.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.6){bd=d;best=k}}
   if(best!==G.focus){G.focus=best;best?cardDock(best):idleDock();
     if(best&&G.meet&&!G.met.has(best.name)){G.met.add(best.name);G.L=G.met.size/G.kids.length*100;rapAdd(best,2);say(best,`שלום הרב, אני ${best.name}.`);const T=TRAITS[best.trait];toast(`${T[0]} ${best.name} · ${T[1]}: ${T[2]}`,4200);sfx.good()}}
 }
 function cardDock(k){
-  const T=TRAITS[k.trait],r=relOf(k.name),fl=D.flags[k.name]||(D.flags[k.name]={}),cls=G.room==='A'||G.room==='B',B=(a,l,dis)=>`<button data-a="${a}" ${dis?'disabled':''}>${l}</button>`;
-  $('#dq').innerHTML=`<div class="q">${T[0]} ${k.name} · ${T[1]} <small>🤝 קשר ${Math.round(k.d.rap)} · ⭐ ${k.d.pts}</small></div><div class="tip">${T[2]}${r.f.length?` חבר של ${r.f.join(', ')}.`:''}${r.r.length?` רב הרבה עם ${r.r.join(', ')}.`:''}</div>
-  <div class="acts">${B('point','⭐ נקודה',k.gotPt||G.ptsGiven>=6)}${cls?B('book','📓 מחברת',k.checked):''}${B('noteG','📝 פתק טוב',fl.noteG)}${B('noteB','📝 פתק הערה',fl.noteB)}${cls?B('move','🔀 לשורה הראשונה',k.moved||k.row===0):''}${(OUT(G.room)||G.room==='dining')?B('talk','💬 שיחה אישית',fl.talked):''}${!OUT(G.room)?B('out','🚪 להוציא',k.sent):''}</div>`;
-  document.querySelectorAll('#dq .acts button').forEach(b=>b.onclick=()=>kidAct(k,b.dataset.a));
+  const T=TRAITS[k.trait],r=relOf(k.name),fl=D.flags[k.name]||(D.flags[k.name]={}),cls=G.room==='A'||G.room==='B',talk=OUT(G.room)||G.room==='dining';let n=0;
+  const B=(a,l,dis)=>`<button data-a="${a}" ${dis?'disabled':''}><kbd>${++n}</kbd> ${l}</button>`,st=k.d.st===2?`📖⭐ הסיפור שלו נפתר`:k.d.st===1?`📖 אתה יודע מה מטריד אותו (${Math.min(5,Math.floor(k.d.sp||0))}/5)`:`📖 עוד לא סיפר לך מה מטריד אותו`;
+  $('#dq').innerHTML=`<div class="q">${T[0]} ${k.name} · ${T[1]} <small>🤝 ${Math.round(k.d.rap)} · ⭐ ${k.d.pts} · ${st}</small></div><div class="tip">${T[2]}${r.f.length?` חבר של ${r.f.join(', ')}.`:''}${r.r.length?` רב הרבה עם ${r.r.join(', ')}.`:''}</div>
+  <div class="acts">${B('point','⭐ נקודה',k.gotPt||G.ptsGiven>=6)}${talk?B('talk','💬 שיחה',fl.talked):cls?B('book','📓 מחברת',k.checked):''}${B('noteG','📝 פתק טוב',fl.noteG)}${G.more?B('noteB','📝 פתק הערה',fl.noteB)+(cls?B('move','🔀 לשורה ראשונה',k.moved||k.row===0):'')+(!OUT(G.room)?B('out','🚪 להוציא',k.sent):''):B('more','⚙️ עונשים…',false)}</div>`;
+  document.querySelectorAll('#dq .acts button').forEach(b=>b.onclick=()=>{if(b.dataset.a==='more'){G.more=true;cardDock(k)}else kidAct(k,b.dataset.a)});
 }
 function kidAct(k,a){
   if(!G||G.mode!=='play'||G.over||k.ev)return;const n=k.name,t=k.trait,fl=D.flags[n]||(D.flags[n]={});let msg='';
   if(a==='talk')return talkStart(k);
+  if(a==='point')storyAdd(k,.5);if(a==='noteG')storyAdd(k,1);if(a==='book')storyAdd(k,.5);
   if(a==='point'){k.gotPt=true;G.ptsGiven++;k.d.pts++;rapAdd(k,6);G.B=clamp(G.B+3);jarAdd(2);msg=`⭐ נקודה ל${n}. יש לו עכשיו ${k.d.pts}.`;sfx.good()}
   if(a==='book'){k.checked=true;const r=Math.random();
     if(t==='genius'){G.L=clamp(G.L+3);G.B=clamp(G.B+4);rapAdd(k,4);msg=`📓 ${n} כבר סיים הכול. נתת לו שאלת אתגר.`}
@@ -569,20 +633,20 @@ function kidAct(k,a){
   if(a==='move'){const f=G.kids.find(o=>o.row===0&&o.col===k.col);if(f&&f!==k){for(const [p,q] of [[k,f]]){const px=p.x,pz=p.z;p.ox+=px-q.x;p.oz+=pz-q.z;q.ox+=q.x-px;q.oz+=q.z-pz;p.x=q.x;p.z=q.z;q.x=px;q.z=pz;p.mesh.position.set(p.x,0,p.z);q.mesh.position.set(q.x,0,q.z);[p.row,q.row]=[q.row,p.row]}
       const s=seatsOf(G.room),ia=s.indexOf(k.name),ib=s.indexOf(f.name);[s[ia],s[ib]]=[s[ib],s[ia]];k.moved=true;k.calm=true;rapAdd(k,t==='dream'?1:-3);if(t==='dream')G.L=clamp(G.L+2);G.O=clamp(G.O+4);msg=`🔀 ${n} עבר לשורה הראשונה, ו${f.name} עבר אחורה.`+(t==='dream'?` עכשיו הוא סוף סוף שומע.`:'');sfx.mid()}}
   if(a==='out'){k.sent=true;k.out=true;k.backAt=G.t+22;G.O=clamp(G.O+10);G.B=clamp(G.B-6);G.L=clamp(G.L-2);rapAdd(k,t==='stub'?-18:t==='shy'||t==='perf'?-20:-12);jarAdd(-5);msg=`🚪 ${n} יוצא מהכיתה. שקט יותר, אבל הוא מפסיד את השיעור.`;sfx.bad()}
-  drawPBoard();persist();if(msg)toast(msg,3200);G.focus=null;
+  drawPBoard();G.more=false;persist();if(msg)toast(msg,3200);G.focus=null;
 }
 function renderPowers(){
-  const off=!G||G.room==='office'||G.room==='hall';
-  $('#powers').innerHTML=off?'':(G.quiz?`<button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}>❓ שאלה לכיתה · ה'1 ${G.quiz.A} : ${G.quiz.B} ה'2</button>`:'')+(G.lines?`<button id="bWrite" ${G.written>=G.lines.length||G.writing>0?'disabled':''}>✍️ לכתוב על הלוח ${G.written}/${G.lines.length}</button><button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}>❓ שאלה לכיתה</button>`:'')+Object.keys(POW).map(k=>`<button data-k="${k}" title="${POW[k][2]}" ${G.ch[k]>0?'':'disabled'}>${POW[k][0]} ${POW[k][1]} ×${G.ch[k]}</button>`).join('');
-  document.querySelectorAll('#powers button[data-k]').forEach(b=>b.onclick=()=>usePower(b.dataset.k));
-  if(!off&&G.lines){$('#bWrite').onclick=writeBoard;$('#bAsk').onclick=ask}
-  if(!off&&G.quiz)$('#bAsk').onclick=ask;
+  const off=!G||G.room==='office'||G.room==='hall';if(off){$('#powers').innerHTML='';return}
+  let h='';
+  if(G.quiz)h+=`<button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}><kbd>R</kbd> ❓ שאלה · ה'1 ${G.quiz.A} : ${G.quiz.B} ה'2</button>`;
+  if(G.lines)h+=`<button id="bWrite" ${G.written>=G.lines.length||G.writing>0?'disabled':''}><kbd>B</kbd> ✍️ לוח ${G.written}/${G.lines.length}</button><button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}><kbd>R</kbd> ❓ שאלה</button>`;
+  h+=save.phr.map((p,i)=>`<button data-p="${i}" title="${PTYPE[p.ty]}"><kbd>${'ZXCV'[i]}</kbd> ${esc(p.t)}</button>`).join('');
+  h+=Object.keys(POW).map(k=>`<button class="ico" data-k="${k}" title="${POW[k][1]}: ${POW[k][2]}" ${G.ch[k]>0?'':'disabled'}>${POW[k][0]}${G.ch[k]}</button>`).join('')+`<button class="ico" id="bPhr" title="לערוך את המשפטים">✏️</button>`;
+  $('#powers').innerHTML=h;
+  document.querySelectorAll('#powers [data-k]').forEach(b=>b.onclick=()=>usePower(b.dataset.k));document.querySelectorAll('#powers [data-p]').forEach(b=>b.onclick=()=>phrase(+b.dataset.p));$('#bPhr').onclick=phrEditor;
+  if(G.lines)$('#bWrite').onclick=writeBoard;if(G.lines||G.quiz)$('#bAsk').onclick=ask;
 }
-function idleDock(){
-  if(G)G.focus=null;if(!G||G.room==='office'||G.room==='hall'){if(G&&G.room==='office')$('#dq').innerHTML='';return}
-  $('#dq').innerHTML=`<div class="acts phr">`+save.phr.map((p,i)=>`<button data-p="${i}"><kbd>${'ZXCV'[i]}</kbd> ${esc(p.t)}</button>`).join('')+`<button id="bPhr" title="לערוך את המשפטים" style="flex:0 0 48px;min-width:48px">✏️</button></div><div class="hint" style="padding:6px 4px 0">אלה המשפטים שלך. אומרים אותם במקשים Z X C V, ועורכים בעיפרון.</div>`;
-  document.querySelectorAll('#dq [data-p]').forEach(b=>b.onclick=()=>phrase(+b.dataset.p));$('#bPhr').onclick=phrEditor;
-}
+function idleDock(){if(G)G.focus=null;$('#dq').innerHTML=''}
 function toast(s,ms=2400){const t=$('#toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
 function spawn(){
@@ -591,7 +655,7 @@ function spawn(){
   if(!G.bag.length)G.bag=shuffle(EV[G.pool]);
   let def=G.bag.pop(),act=actOf(def[0]);
   const cls=G.room==='A'||G.room==='B'?G.room:null,adj=cls?adjPairs(cls):[];
-  const wOf=k=>(PREF[k.trait].includes(def[0])?3.5:1)*(1.7-k.d.rap/100)*(k.calm?.3:1)*(k.row===0?.7:1);let tot=0;free.forEach(k=>tot+=wOf(k));let rr=Math.random()*tot,kid=free[0];for(const k of free){rr-=wOf(k);if(rr<=0){kid=k;break}}
+  const wOf=k=>(PREF[k.trait].includes(def[0])?3.5:1)*(1.7-k.d.rap/100)*(k.calm?.3:1)*(k.row===0?.7:1)*(k.d.st===2?.4:1);let tot=0;free.forEach(k=>tot+=wOf(k));let rr=Math.random()*tot,kid=free[0];for(const k of free){rr-=wOf(k);if(rr<=0){kid=k;break}}
   const wantPair=act==='fight'||act==='race'?-1:act==='talk'||act==='laugh'||act==='peek'?1:0;let forced=null;
   if(wantPair){const c=adj.filter(a=>a[2]===wantPair).map(a=>[free.find(k=>k.name===a[0]),free.find(k=>k.name===a[1])]).filter(a=>a[0]&&a[1]);if(c.length&&Math.random()<.75){const pr=rnd(c);kid=pr[0];forced=pr[1]}}
   if(act==='late'){const ab=G.kids.find(k=>k.absent);if(ab)kid=ab;else{if(!G.bag.length)G.bag=shuffle(EV[G.pool]).filter(d=>d!==def);def=G.bag.pop();act=actOf(def[0])}}
@@ -638,14 +702,15 @@ function spawnBig(){
   const c=Object.keys(SUR).filter(k=>SUR[k].rooms.includes(G.room)&&!G.bigDone.includes(k));if(!c.length)return;
   const key=rnd(c),S=SUR[key];G.bigDone.push(key);
   let kid={i:0,name:'',x:0,z:OUT(G.room)?-5:-3.6,ox:0,oz:0,ay:2.2,ev:null};
-  if(key==='principal'&&scene){kid={i:0,name:'',x:-4.8,z:G.ZB+.9,stand:true,skin:0xf0c9a0,kip:0x15181f,ev:null,shirt:0x1b2130,beard:1};kidMesh(kid,G.room);kid.mesh.scale.set(1.3,1.3,1.3);kid.tag.visible=false;kid.face=0;G.extra.push(kid)}
-  const pat=G.st.pat+5,ev={def:[S.e,S.t,S.o],kid,other:kid,act:key,hact:'',big:key,left:pat,pat,text:S.t,props:[]};
+  const AD={principal:[0x1b2130,1],neighbor:[0x2b3556,0],inspector:[0x3a3a3a,1],janitor:[0x3b6ea5,0]}[key];
+  if(AD&&scene){kid={i:0,name:'',x:-4.8,z:G.ZB+.9,stand:true,skin:0xf0c9a0,kip:0x15181f,ev:null,shirt:AD[0],beard:AD[1],adult:1};kidMesh(kid,G.room);kid.mesh.scale.set(1.3,1.3,1.3);kid.tag.visible=false;kid.face=0;G.extra.push(kid)}
+  const pat=G.st.pat+5,ev={def:[S.e,S.t,S.o],kid,other:kid,act:AD?'principal':key,hact:'',big:key,adult:!!AD,left:pat,pat,text:S.t,props:[]};
   kid.ev=ev;G.evs.push(ev);
   ev.el=document.createElement('button');ev.el.className='bub big';ev.el.innerHTML='<span>'+S.e+'</span>';ev.el.onclick=()=>{if(ev.el.classList.contains('edge'))CAM.yawT=Math.atan2(-(kid.x+kid.ox-CAM.x),-(kid.z+kid.oz-CAM.z));else openEv(ev)};$('#bubs').appendChild(ev.el);
-  const hs={chaos:['sing','drum','walk','giggle','sing','chat','drum'],principal:['attn'],bird:['look'],dark:['chat','stress','chat'],rain:['shelter'],drill:['lineup']}[key];
+  const hs={chaos:['sing','drum','walk','giggle','sing','chat','drum'],principal:['attn'],neighbor:['attn'],inspector:['attn'],janitor:['look'],bird:['look'],dark:['chat','stress','chat'],rain:['shelter'],drill:['lineup']}[key];
   G.kids.forEach(o=>{if(!o.ev&&!o.help&&!o.absent){o.help=ev;o.hact=hs[(o.i*5+3)%hs.length]}});
   if(key==='dark')G.darkT=1;if(key==='rain')G.rainT=1;if(key==='bird'&&scene)makeBird(ev);
-  key==='principal'?ACTSND.late():sfx.alarm();toast('❗ '+S.t,3600);
+  AD?ACTSND.late():sfx.alarm();toast('❗ '+S.t,3600);
 }
 function apply(dO,dL,dB){
   const gs=1-.3*(G.d||0);if(dO>0)dO*=gs;if(dB>0)dB*=gs;G.O=clamp(G.O+dO);G.L=clamp(G.L+dL*(G.lines?.28:.4));G.B=clamp(G.B+dB);dO=Math.round(dO);dB=Math.round(dB);
@@ -657,7 +722,7 @@ function choose(j){
   if(G.mode==='story')return storyChoose(j);
   const ev=G.panel;if(!ev||!ev.opts[j])return;const o=ev.opts[j];
   const k=ev.big?null:ev.kid,m=traitMod(k,o),dl=apply(m[0],m[1],m[2]),sum=o[1]+o[2]+o[3];
-  if(sum>=12){G.good++;sfx.good();jarAdd(1.5);rapAdd(k,k&&k.trait==='shy'?9:5)}else if(sum>=0){sfx.mid();rapAdd(k,1)}else{sfx.bad();rapAdd(k,-5)}
+  if(sum>=12){G.good++;sfx.good();jarAdd(1.5);rapAdd(k,k&&k.trait==='shy'?9:5);storyAdd(k,1)}else if(sum>=0){sfx.mid();rapAdd(k,1)}else{sfx.bad();rapAdd(k,-5)}
   {const q=o[0].match(/"([^"]+)"/);if(q)say(null,q[1],true);if(k){const kk=k,rt=rnd(REACT[sum>=12?'good':sum>=0?'mid':'bad']);setTimeout(()=>{if(G&&G.kids.includes(kk))say(kk,rt)},q?1500:300)}}
   toast((sum>=12?'✅ ':sum>=0?'➖ ':'❌ ')+o[4]+(m[3]?` ${TRAITS[k.trait][0]} ${k.name} ${TRAITS[k.trait][1]}: ${m[3]}.`:'')+(dl?'  ('+dl+')':''),3800);closeEv(ev);
 }
@@ -714,7 +779,7 @@ function update(dt){
   if(G.mode==='hall')return hallUpdate(dt);
   if(G.mode!=='play'||G.over)return;
   setFocus();
-  if(G.panel||G.talk)return;
+  if(G.panel||G.talk||G.judge)return;
   G.t+=dt;const k=1+.7*G.d,n=G.evs.length,r=G.room;
   if(G.phrN>0)G.phrN=Math.max(0,G.phrN-dt/14);
   if(r==='bus'){G.boardT-=dt;if(G.boardT<=0){G.boardT=G.dur*.05;const c=G.kids.filter(o=>!o.ev&&!o.help&&!o.out&&!o.absent).sort((a,b)=>Math.hypot(a.x-G.exitPos[0],a.z-G.exitPos[1])-Math.hypot(b.x-G.exitPos[0],b.z-G.exitPos[1]));if(c.length)c[0].out=true}G.L=G.kids.filter(o=>o.absent).length/G.kids.length*100}
@@ -740,7 +805,7 @@ function hud(){
   {const ct=coachText(),ce=$('#coach');if(ce.textContent!==ct)ce.textContent=ct}
   const set=(id,v)=>{const m=$(id);m.querySelector('.bar i').style.width=v+'%';m.querySelector('.lab span:last-child').textContent=Math.round(v)+'%'};
   set('#mO',G.O);set('#mL',G.L);set('#mB',G.B);
-  if(D){const P=D.plan[Math.min(D.idx,D.plan.length-1)],c=G.room==='A'||G.room==='B'?G.room:null;$('#sub').textContent=`יום ${D.n} (${DAYNAME[DAYKIND(D.n)]}) · ${D.idx+1}/${D.plan.length}: ${P.t}`+(c?` · 🏆 פרס כיתתי ${Math.round(save.jar[c])}/${save.jarGoal[c]}`:'')+` · ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts}`}
+  if(D){const P=D.plan[Math.min(D.idx,D.plan.length-1)],c=G.room==='A'||G.room==='B'?G.room:null;$('#sub').textContent=`חודש ${monthOf(D.n)} · יום ${D.n} (${DAYNAME[DAYKIND(D.n)]}) · ${D.idx+1}/${D.plan.length}: ${P.t}`}
   if(G.room==='hall'){const left=Math.max(0,Math.ceil(25-G.hallT));$('#clock').textContent=`🔔 0:${String(left).padStart(2,'0')}`;$('#clock').style.color=left<=8?'#d6452f':'#1c2333';return}
   if(G.room==='office')$('#clock').textContent=`שאלה ${Math.min(G.step+1,4)}/4`;
   else{const left=Math.max(0,Math.ceil(G.dur-G.t));$('#clock').textContent=`🔔 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;$('#clock').style.color=left<=10?'#d6452f':'#1c2333'}
@@ -786,19 +851,28 @@ function kidMesh(k,room){
   mk('ear',()=>new THREE.SphereGeometry(.028,10,8),sk,-.117,-.012,0,head).scale.set(.5,1,.8);mk('ear',null,sk,.117,-.012,0,head).scale.set(.5,1,.8);
   mk('nose',()=>new THREE.SphereGeometry(.02,10,8),sk,0,-.022,.122,head).scale.set(.9,1.1,1);
   k.eyes=[];for(const sx of [-1,1]){const e=new THREE.Group();e.position.set(sx*.046,.022,.1);head.add(e);k.eyes.push(e);
-    mk('eyeW',()=>new THREE.SphereGeometry(.027,12,10),0xffffff,0,0,0,e).scale.set(1,1,.6);mk('pupil',()=>new THREE.SphereGeometry(.015,10,8),0x2a1a10,0,0,.014,e).scale.set(1,1,.6);
+    mk('eyeW',()=>new THREE.SphereGeometry(.027,12,10),0xffffff,0,0,0,e).scale.set(1,1,.6);mk('iris',()=>new THREE.SphereGeometry(.02,10,8),[0x5b3a21,0x3b6ea5,0x4a7a4f,0x6b4a2b][k.i%4],0,0,.0105,e).scale.set(1,1,.6);mk('pupil',()=>new THREE.SphereGeometry(.011,10,8),0x15100c,0,0,.0175,e).scale.set(1,1,.6);mk('glint',()=>new THREE.SphereGeometry(.004,6,5),0xffffff,.006,.007,.024,e);
     const br=mk('brow',()=>new THREE.BoxGeometry(.05,.009,.012),hairC,sx*.046,.064,.112,head);br.rotation.z=-sx*.12;(k.brows=k.brows||[]).push(br);
     mk('cheek',()=>new THREE.SphereGeometry(.022,8,6),0xf2a58f,sx*.075,-.035,.092,head).scale.set(1,.7,.4)}
   k.smile=mk('smile',()=>new THREE.TorusGeometry(.03,.006,6,12,Math.PI),0x9a4a3a,0,-.052,.108,head);
   k.mo=mk('mouth',()=>new THREE.SphereGeometry(.022,12,10),0x4a1414,0,-.066,.106,head);
   if(k.i%5===2){for(const sx of [-1,1])mk('glass',()=>new THREE.TorusGeometry(.034,.0045,6,18),0x222222,sx*.046,.022,.118,head);mk('bridge',()=>new THREE.BoxGeometry(.026,.006,.006),0x222222,0,.026,.122,head)}
   if(k.beard)mk('beard',()=>new THREE.SphereGeometry(.1,14,10),0xbdbdbd,0,-.085,.05,head).scale.set(1.05,.9,.9);
-  const hand=(lo,L)=>mk('hand',()=>new THREE.SphereGeometry(.046,12,10),sk,0,-L-.015,0,lo),shoe=(lo,L)=>mk('shoe',()=>new THREE.BoxGeometry(.1,.065,.2),0x15181f,0,-L-.01,.045,lo);
+  const hand=(lo,L)=>{const h=new THREE.Group();h.position.set(0,-L-.01,0);lo.add(h);mk('palm',()=>new THREE.BoxGeometry(.07,.07,.034),sk,0,-.012,0,h);for(let f=0;f<4;f++)mk('fing',()=>new THREE.CapsuleGeometry(.0085,.03,3,6),sk,-.027+f*.018,-.065,.002,h);mk('thumb',()=>new THREE.CapsuleGeometry(.01,.026,3,6),sk,.043,-.02,.012,h).rotation.z=.6;return h},shoe=(lo,L)=>{mk('shoe',()=>new THREE.BoxGeometry(.1,.065,.2),0x15181f,0,-L-.01,.045,lo);mk('sole',()=>new THREE.BoxGeometry(.106,.016,.208),0xeeeeee,0,-L-.048,.045,lo)};
   const [aL,eL]=limb(sp,-.165,.31,.043,shirt,shirt,hand),[aR,eR]=limb(sp,.165,.31,.043,shirt,shirt,hand),[lL,nL]=limb(b,-.07,0,.058,pants,pants,shoe),[lR,nR]=limb(b,.07,0,.058,pants,pants,shoe);
   k.j={b,sp,head,aL,eL,aR,eR,lL,nL,lR,nR};
   const tag=nameSprite(k.name);tag.position.set(0,.8,0);sp.add(tag);k.tag=tag;
   for(const sx of [-1,1]){mk('shd',()=>new THREE.SphereGeometry(.058,10,8),shirt,sx*.16,.3,0,sp);mk('tz',()=>new THREE.BoxGeometry(.012,.17,.012),0xffffff,sx*.1,-.07,.085,b);mk('tz',null,0xffffff,sx*.125,-.06,.07,b)}
-  mk('btn',()=>new THREE.BoxGeometry(.014,.26,.008),0xcfd4dc,0,.13,.101,sp);mk('fr',()=>new THREE.BoxGeometry(.17,.04,.05),hairC,0,.088,.082,head).rotation.x=-.3;
+  mk('btn',()=>new THREE.BoxGeometry(.014,.26,.008),0xcfd4dc,0,.13,.101,sp);
+  mk('belt',()=>new THREE.CylinderGeometry(.135,.135,.03,16),0x1a1410,0,.045,0,b).scale.set(1.15,1,.85);
+  if(k.i%4===1&&!k.adult&&!k.shirt){const v=mk('vest',()=>new THREE.CapsuleGeometry(.131,.17,6,14),[0x1c2a4a,0x5a1a1a,0x23583f][k.i%3],0,.125,0,sp);v.scale.set(1.2,1,.82)}
+  if(k.i%3===1){mk('tuft',()=>new THREE.SphereGeometry(.05,8,6),hairC,-.1,.05,.03,head);mk('tuft',null,hairC,.1,.05,.03,head)}
+  if(k.i%3===2)for(let c=0;c<7;c++)mk('curl',()=>new THREE.SphereGeometry(.045,8,6),hairC,.09*Math.cos(c*.9),.085+.02*Math.sin(c*2),-.02+.09*Math.sin(c*.9),head);
+  if(k.i%3===0)mk('kband',()=>new THREE.TorusGeometry(.098,.008,6,18),[0xe3b94a,0xffffff,0x3b6ea5][k.i%3+((k.i/3)|0)%3-((k.i%3))],0,.103,-.03,head).rotation.x=Math.PI/2-.3;
+  if(D&&DAYKIND(D.n)==='purim'&&!k.adult){const c=[0xd6452f,0x2f6fb5,0xf2c230,0x8a4fb5][k.i%4];
+    if(k.i%3===0){const h=new THREE.Mesh(new THREE.ConeGeometry(.09,.24,12),M(c));h.position.set(0,.25,-.02);head.add(h);mk('pom',()=>new THREE.SphereGeometry(.03,8,6),0xffffff,0,.37,-.02,head)}
+    else if(k.i%3===1){const cr=new THREE.Mesh(new THREE.CylinderGeometry(.1,.09,.08,10,1,true),M(0xf2c230));cr.position.set(0,.16,-.02);head.add(cr);mk('nose2',()=>new THREE.SphereGeometry(.028,8,6),0xd6452f,0,-.02,.14,head)}
+    else{const cp=new THREE.Mesh(new THREE.BoxGeometry(.36,.42,.02),M(c));cp.position.set(0,.1,-.13);sp.add(cp)}}mk('fr',()=>new THREE.BoxGeometry(.17,.04,.05),hairC,0,.088,.082,head).rotation.x=-.3;
   k.chair=null;k.item=null;
   if(!k.stand){
     const ch=new THREE.Group();g.add(ch);k.chair=ch;const cb=(w,h,d,x,y,z)=>{const m=box(w,h,d,0x8a6a45,x,y,z,ch);m.castShadow=true};
@@ -824,13 +898,13 @@ function startAct(ev){
   if(a==='ball'||a==='dribble')ev.pr=prop(ev,sm(.15,0xffffff));
   if(a==='throwfood')ev.pr=prop(ev,sm(.045,0x5fa84a));
   if(a==='spill'){const c=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.1,12),M(0x9fd3f5));c.rotation.z=1.5;c.position.set(.22,.635,.4);prop(ev,c,k.mesh);const p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.006,20),M(0xf29a2e));p.position.set(.36,.604,.42);p.scale.set(1.2,1,.7);prop(ev,p,k.mesh)}
-  if(a==='wander'){const road=G.room==='bus';ev.tx=(k.x>0?1:-1)*(road?7:11);ev.tz=road?-11.6:-8.5}
+  if(a==='wander'){const road=G.room==='bus';ev.tx=(k.x>0?1:-1)*(road?7:11);ev.tz=road?-11.6:-8.5;if(ev.def[0]==='🔥'){ev.tx=-3+1.1*(k.x>-3?1:-1);ev.tz=-6}}
   if(a==='shrug'&&k.item)k.item.visible=false;
   if(a==='late'){k.absent=false;k.mesh.visible=true;const m=prop(ev,bx(.24,.3,.12,0x1c3d6e),k.j.b);m.position.set(0,.22,-.16)}
 }
 function endAct(ev){
   (ev.props||[]).forEach(m=>{if(m.parent)m.parent.remove(m)});ev.props=[];
-  if(ev.big&&G){if(ev.big==='dark')G.darkT=0;if(ev.big==='rain')G.rainT=0;if(ev.big==='bird'&&G.bird)G.bird.out=true;if(ev.big==='principal')ev.kid.leaving=true;G.kids.forEach(k=>{if(k.help===ev)k.hact=null})}
+  if(ev.big&&G){if(ev.big==='dark')G.darkT=0;if(ev.big==='rain')G.rainT=0;if(ev.big==='bird'&&G.bird)G.bird.out=true;if(ev.adult)ev.kid.leaving=true;G.kids.forEach(k=>{if(k.help===ev)k.hact=null})}
   if(ev.act==='snatch'&&ev.other)ev.other.kipM.visible=true;if(ev.kid.item)ev.kid.item.visible=true;
   if(G)G.kids.forEach(k=>{if(k.help===ev)k.help=null});
 }
@@ -935,9 +1009,10 @@ function buildScene(){
     box(3,1.1,.06,0x8a6a45,-11,1.7,-2.17);plane(2.8,.95,tex(512,176,(g,w,h)=>{g.fillStyle='#f3e6c4';g.fillRect(0,0,w,h);txt(g,'לוח מודעות',w/2,40,'bold 40px','#7a5433');txt(g,`יום ${D.n}: ${D.plan.map(p=>p.t.split(':')[0]).slice(0,4).join(' · ')}`,w/2,110,'26px','#3a2a17')}),-11,1.7,-2.13,0);
     for(let i=0;i<8;i++)box(.5,1.5,.3,[0x3b6ea5,0xb5532f,0x23583f,0x8a6a1c][i%4],4.2+i*.55,.75,2.02);
   }else if(OUT(r)){
-    const trip=r==='trip',bus=r==='bus';scene.background=new THREE.Color(0x9fd3f5);
-    const gr=new THREE.Mesh(new THREE.PlaneGeometry(140,140),M(trip?0x9db56f:0x8fb774));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);G.ZB=-11;G.ZF=9;
-    const tree=(x,z,q=1)=>{const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2*q,.28*q,2.2*q,10),M(0x7a5433));tr.position.set(x,1.1*q,z);tr.castShadow=true;scene.add(tr);sph(1.5*q,0x3f8f4f,x,3.1*q,z).castShadow=true;sph(1*q,0x4a9d5a,x+.8*q,2.6*q,z+.3)};
+    const trip=r==='trip',bus=r==='bus',SE=SEASON[D?seasonOf(D.n):'spring'];scene.background=new THREE.Color(SE[3]);
+    const gr=new THREE.Mesh(new THREE.PlaneGeometry(140,140),M(SE[0]));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);G.ZB=-11;G.ZF=9;
+    if(D&&seasonOf(D.n)==='spring')for(let i=0;i<60;i++)sph(.07,[0xf2c230,0xd6452f,0xffffff,0xb56fd6][i%4],((i*37)%50)-25,.06,((i*53)%40)-22);
+    const tree=(x,z,q=1)=>{const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2*q,.28*q,2.2*q,10),M(0x7a5433));tr.position.set(x,1.1*q,z);tr.castShadow=true;scene.add(tr);sph(1.5*q,SE[1],x,3.1*q,z).castShadow=true;sph(1*q,SE[2],x+.8*q,2.6*q,z+.3)};
     if(trip){
       box(3.2,.02,60,0xc9b48a,0,.01,-4).receiveShadow=true;
       for(let x=-13;x<=13;x+=2.1){const m=sph(1.5+((x*7+20)%3)*.3,0x8d8f94,x,.5,-12);m.scale.y=1.35}
@@ -998,6 +1073,8 @@ function buildScene(){
       setAdult(0x1b2130,1);
     }
   }
+  if(G.st&&G.st.holiday==='lag'){for(let i=0;i<5;i++){const lg=box(.16,.16,1.2,0x5c3d22,-3,.12,-6);lg.rotation.y=i*1.26;lg.rotation.x=.25}G.fire=[];for(let i=0;i<5;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.28-.03*i,1.1-.12*i,8),new THREE.MeshBasicMaterial({color:[0xff7a1a,0xffb21a,0xff4d1a,0xffd23f,0xff8a2a][i]}));f.position.set(-3+.18*Math.cos(i*1.3),.65,-6+.18*Math.sin(i*1.3));scene.add(f);G.fire.push(f)}}
+  if(G.st&&G.st.holiday==='chanuka'){box(1.4,.9,.6,0x8a5c30,0,.45,.9);box(1.1,.06,.12,0xe3b94a,0,.95,.9);for(let i=0;i<9;i++){const h=i===4?.34:.24;const c=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,h,8),M(0xffffff));c.position.set(-.48+i*.12,.98+h/2,.9);scene.add(c);const f=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),new THREE.MeshBasicMaterial({color:0xffb21a}));f.position.set(-.48+i*.12,1.01+h,.9);f.scale.y=1.6;scene.add(f)}}
   if(G.st&&G.st.party)for(let i=0;i<16;i++){sph(.2,[0xd6452f,0x2f6fb5,0xf2c230,0x2f9e6e,0x8a4fb5][i%5],-5.6+i*.75,2.8+.14*Math.sin(i*2),-1.4-((i*3)%6)*1.3);box(.01,.5,.01,0x888888,-5.6+i*.75,2.45,-1.4-((i*3)%6)*1.3)}
   G.kids.forEach(k=>kidMesh(k,r));G.lights=[scene.children[0],dl];G.li=[2.1,1.9];G.bg0=scene.background.clone();
   if(r==='A'||r==='B')G.obs=G.kids.map(k=>[k.x-.55,k.x+.55,k.z-.4,k.z+.8]);else if(r==='zal'||r==='dining')G.obs=[-2.8,-4.6,-6.4].map(z=>[-5.5,5.5,z-.4,z+.9]);
@@ -1015,7 +1092,7 @@ function collide(){
 function camUpdate(dt){
   if(!G)return;let mv=0,pT=null;const a=1-Math.exp(-7*dt);
   if(G.goto&&!G.evs.includes(G.goto))G.goto=null;
-  if(G.panel||G.talk){const k=G.panel?G.panel.kid:G.talk,kx=k.x+(k.ox||0),kz=k.z+(k.oz||0),d=Math.hypot(kx-CAM.x,kz-CAM.z)||1;CAM.yawT=Math.atan2(-(kx-CAM.x),-(kz-CAM.z));const hy=k.cur?k.cur.by+.55:(k.ay||1.2);pT=-Math.atan2(1.62-hy,d)*.9}
+  if(G.panel||G.talk||G.judge){const k=G.panel?G.panel.kid:(G.talk||G.judge.k),kx=k.x+(k.ox||0),kz=k.z+(k.oz||0),d=Math.hypot(kx-CAM.x,kz-CAM.z)||1;CAM.yawT=Math.atan2(-(kx-CAM.x),-(kz-CAM.z));const hy=k.cur?k.cur.by+.55:(k.ay||1.2);pT=-Math.atan2(1.62-hy,d)*.9}
   else if(G.goto){const w=G.path[0],dx=w[0]-CAM.x,dz=w[1]-CAM.z,d=Math.hypot(dx,dz),st=Math.min(d,6.5*dt);if(d>1e-4){CAM.x+=dx/d*st;CAM.z+=dz/d*st}mv=1;
     const k=G.goto.kid,last=G.path.length===1;CAM.yawT=last&&d<1.6?Math.atan2(-(k.x+(k.ox||0)-CAM.x),-(k.z+(k.oz||0)-CAM.z)):Math.atan2(-dx,-dz);pT=-.15;
     if(d<.1){G.path.shift();if(!G.path.length)showPanel(G.goto)}}
@@ -1056,6 +1133,7 @@ function makeBird(ev){
 function animate(t,dt){
   for(const k of G.kids)if(k.mesh&&!k.absent)pose(k,t,dt);
   for(const k of G.extra){if(!k.mesh.visible)continue;pose(k,t,dt);if(k.leaving&&Math.hypot(k.ox,k.oz)<.15)k.mesh.visible=false}
+  if(G.fire)G.fire.forEach((f,i)=>{f.scale.y=1+.25*Math.sin(t*9+i*2);f.scale.x=f.scale.z=1+.12*Math.sin(t*7+i)});
   const a=1-Math.exp(-3*dt);G.darkC+=(G.darkT-G.darkC)*a;G.rainC+=(G.rainT-G.rainC)*a;
   if(G.lights){const f=1-.86*G.darkC-.35*G.rainC;G.lights[0].intensity=G.li[0]*f;G.lights[1].intensity=G.li[1]*f;scene.background.copy(G.bg0).lerp(new THREE.Color(G.rainC>.01?0x7d8a96:0x14141c),Math.max(G.darkC*.9,G.rainC*.8))}
   if(G.rain){G.rain.visible=G.rainC>.03;G.rain.material.opacity=G.rainC*.8;if(G.rain.visible){const p=G.rain.geometry.attributes.position;for(let i=0;i<p.count;i+=2){let y=p.getY(i)-11*dt;if(y<0)y+=9;p.setY(i,y);p.setY(i+1,y-.35)}p.needsUpdate=true}}
@@ -1075,11 +1153,21 @@ function loop(ts){
 requestAnimationFrame(loop);
 
 /* ---------- input ---------- */
-let drag=null;
+let drag=null,locked=false;
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;$('#cross').style.display=locked?'block':'none'});
+document.addEventListener('mousemove',e=>{if(!locked||!G||G.panel||G.talk||G.judge||G.writing>0)return;CAM.yaw-=e.movementX*.0026;CAM.pitch=clamp(CAM.pitch-e.movementY*.0022,-.75,.45);CAM.yawT=null;CAM.pitchT=null});
+function centerClick(){
+  if(!G||G.mode!=='play'||G.panel||G.talk||G.judge)return;const w=cv.clientWidth/2,h=cv.clientHeight/2;let best=null,bd=1e9,isAsk=false;
+  for(const ev of G.evs){const p=project(ev.kid,.2);if(p.behind)continue;const d=Math.hypot(p.x-w,p.y-h);if(d<bd){bd=d;best=ev;isAsk=false}}
+  if(G.asking)for(const k of G.asking.kids){const p=project(k,.3);if(p.behind)continue;const d=Math.hypot(p.x-w,p.y-h);if(d<bd){bd=d;best=k;isAsk=true}}
+  if(best&&bd<cv.clientWidth*.22)isAsk?answer(best):openEv(best);
+}
+cv.addEventListener('mousedown',e=>{if(locked&&e.button===0)centerClick()});
+cv.addEventListener('click',()=>{if(!locked&&G&&(G.mode==='play'||G.mode==='hall')&&cv.requestPointerLock){try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}});
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(!drag||!G||G.panel)return;CAM.yaw+=(e.clientX-drag.x)*.0068;CAM.pitch=clamp(CAM.pitch+(e.clientY-drag.y)*.004,-.75,.45);CAM.yawT=null;CAM.pitchT=null;drag.x=e.clientX;drag.y=e.clientY});
+cv.addEventListener('pointermove',e=>{if(locked||!drag||!G||G.panel)return;CAM.yaw+=(e.clientX-drag.x)*.0068;CAM.pitch=clamp(CAM.pitch+(e.clientY-drag.y)*.004,-.75,.45);CAM.yawT=null;CAM.pitchT=null;drag.x=e.clientX;drag.y=e.clientY});
 const endDrag=e=>{
-  if(!drag)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy);drag=null;
+  if(!drag)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy);drag=null;if(locked)return;
   if(moved>8||!G||G.mode!=='play'||G.panel)return;
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
   for(const ev of G.evs){const p=project(ev.kid,-.1);if(p.behind)continue;const d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=ev}}
@@ -1087,7 +1175,7 @@ const endDrag=e=>{
 };
 cv.addEventListener('wheel',e=>{e.preventDefault();CAM.fovT=clamp((CAM.fovT||60)+Math.sign(e.deltaY)*7,26,72)},{passive:false});
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=>drag=null);
-addEventListener('keydown',e=>{if(!G)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3'].includes(e.code)){const n=+e.code.slice(-1)-1;G.talk?talkChoose(n):choose(n)}keys[e.code]=true;
+addEventListener('keydown',e=>{if(!G)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3','Digit4','Digit5','Digit6','Digit7'].includes(e.code)){const n=+e.code.slice(-1)-1;if(G.judge)judge(n===0);else if(G.talk)talkChoose(n);else if(G.panel||G.mode==='story')choose(n);else if(G.focus){const bs=document.querySelectorAll('#dq .acts button');if(bs[n]&&!bs[n].disabled)bs[n].click()}}if(e.code==='Tab'){e.preventDefault();try{document.exitPointerLock()}catch(_){}}keys[e.code]=true;
   if(G.mode==='play'&&!e.repeat){const pi='ZXCV'.indexOf(e.code.slice(-1));if(/^Key[ZXCV]$/.test(e.code))phrase(pi);if(e.code==='KeyB')writeBoard();if(e.code==='KeyR')ask()}
   if((e.code==='Space'||e.code==='KeyF')&&G.mode==='play'&&!G.panel){const ev=G.evs.slice().sort((a,b)=>a.left-b.left)[0];if(ev)openEv(ev)}
   if($('#game').classList.contains('on')&&/^(Arrow|Key[WASDQEFZXCVBR]|Space)/.test(e.code)){e.preventDefault();if(G.goto&&/^(ArrowUp|ArrowDown|Key[WASD])/.test(e.code)){if(G.goto.el)G.goto.el.classList.remove('sel');G.goto=null}}});
@@ -1095,7 +1183,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{f
 $('#bStart').onclick=()=>{beep(1,.01,'sine',.001);startDay()};
 $('#bMute').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}muted=!muted;$('#bMute').textContent=muted?'🔇':'🔊'};
 $('#bQuit').onclick=()=>{if(confirm('לצאת לתפריט? ההתקדמות של היום הנוכחי לא תישמר.'))goMenu()};goMenu();
-window.__T={phrase,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
+window.__T={judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
 </script>
 </body>
 </html>
