@@ -443,14 +443,14 @@ function talkChoose(j){
 }
 function coachText(){
   if(!G)return'';const r=G.room;
-  if(G.mode==='hall')return locked?`➡️ לך לדלת עם החץ הצהוב: W A S D. העכבר מזיז את המבט. Tab משחרר את העכבר.`:`🖱️ לחץ על המסך כדי שהעכבר יזיז את המבט, ואז לך לדלת עם החץ הצהוב (W A S D).`;
+  if(G.mode==='hall')return`➡️ לך לדלת עם החץ הצהוב. הליכה: W A S D. להסתכל: גרירת עכבר או החצים. גלגלת: זום.`;
   if(G.mode==='story')return`🖱️ קרא ובחר תשובה: 1, 2 או 3.`;
   if(G.mode!=='play')return'';
   if(G.judge)return`🤔 התשובה נכונה? לחץ 1 אם כן, 2 אם לא.`;
   if(G.talk)return`💬 בחר מה לומר לתלמיד.`;
   if(G.panel)return`⌨️ בחר תגובה במקשים 1, 2 או 3. השעון עוצר בינתיים.`;
   if(G.writing>0)return`✍️ כותב על הלוח...`;
-  if(G.asking)return`✋ כוון את המבט לאחת הידיים ולחץ, כדי לבחור מי עונה.`;
+  if(G.asking)return`✋ לחץ על אחת הידיים כדי לבחור מי עונה.`;
   if(G.evs.length)return`❗ תלמיד צריך אותך: לחץ רווח כדי לגשת אליו.`;
   if(G.meet)return`👋 גש קרוב לכל תלמיד כדי להכיר אותו. נשארו ${G.kids.length-G.met.size}.`;
   if(r==='bus')return`🚌 הילדים עולים להסעה. השגח שאף אחד לא בורח.`;
@@ -1182,7 +1182,7 @@ function centerClick(){
   if(best&&bd<cv.clientWidth*.22)isAsk?answer(best):openEv(best);
 }
 cv.addEventListener('mousedown',e=>{if(locked&&e.button===0)centerClick()});
-cv.addEventListener('click',()=>{if(!locked&&G&&(G.mode==='play'||G.mode==='hall')&&cv.requestPointerLock){try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}});
+
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(locked||!drag||!G||G.panel)return;CAM.yaw+=(e.clientX-drag.x)*.0068;CAM.pitch=clamp(CAM.pitch+(e.clientY-drag.y)*.004,-.75,.45);CAM.yawT=null;CAM.pitchT=null;drag.x=e.clientX;drag.y=e.clientY});
 const endDrag=e=>{
