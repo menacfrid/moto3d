@@ -398,17 +398,33 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const PTYPE={calm:`🤫 הרגעה`,praise:`👏 שבח`,cmd:`☝️ הוראה`,humor:`😄 הומור`};
 function phrEditor(){
   modal(`<h3>✏️ המשפטים שלי</h3><p>כתוב ארבעה משפטים שלך. בזמן השיעור אומרים אותם במקשים Z, X, C, V. סוג המשפט קובע את ההשפעה שלו.</p>`+save.phr.map((p,i)=>`<div class="prow"><kbd>${'ZXCV'[i]}</kbd><input id="pt${i}" maxlength="40" value="${esc(p.t)}"><select id="py${i}">${Object.keys(PTYPE).map(k=>`<option value="${k}" ${k===p.ty?'selected':''}>${PTYPE[k]}</option>`).join('')}</select></div>`).join('')+
-    `<p class="snotes">🤫 הרגעה מעלה סדר ומאריכה את הסבלנות · 👏 שבח מעלה חיות וקשר · ☝️ הוראה מעלה סדר מהר, על חשבון חיות · 😄 הומור מעלה חיות, על חשבון קצת סדר. משפט שחוזרים עליו שוב ושוב נחלש.</p><div class="row"><button class="big" id="pok">שמור</button></div>`);
+    `<p class="snotes"><b>הכיתה מבינה את המילים שלך:</b> שקט · לשבת · לעמוד · ידיים · כפיים · לשיר · לפתוח חומש · הפסקה · בואו אליי · לכבות את האור · כל הכבוד · חיוך. אם תכתוב שם של תלמיד, רק הוא יגיב.</p><p class="snotes">🤫 הרגעה מעלה סדר ומאריכה את הסבלנות · 👏 שבח מעלה חיות וקשר · ☝️ הוראה מעלה סדר מהר, על חשבון חיות · 😄 הומור מעלה חיות, על חשבון קצת סדר. משפט שחוזרים עליו שוב ושוב נחלש.</p><div class="row"><button class="big" id="pok">שמור</button></div>`);
   $('#pok').onclick=()=>{save.phr.forEach((p,i)=>{p.t=$('#pt'+i).value.trim()||p.t;p.ty=$('#py'+i).value});persist();closeModal();if(G&&G.mode==='play'&&!G.panel)idleDock()};
 }
+const NOISY=['talk','laugh','drum','shout','noise','sing','snatch','fight','race','handhop'],AWAY=['walk','run','dribble','climb','wander','queue','brag','point'];
+const PWORDS=[[/שקט|ששש|להקשיב|הקשיבו|דממה/,'hush',`הכיתה משתתקת ומסתכלת עליך`],[/לשבת|שבו|למקומות|למקום/,'sit',`מי שקם חוזר למקום שלו`],[/לעמוד|קומו|עמדו|לקום/,'standup',`כולם נעמדים`],[/ידיים|להצביע|אצבע/,'hand',`כולם מרימים יד`],
+  [/כפיים|מחיאות/,'clap',`כולם מוחאים כפיים`],[/לשיר|שירו|שיר |ניגון|נשיר/,'sing',`כולם שרים`],[/חומש|ספר|לפתוח|לכתוב|מחברת|סידור/,'write',`כולם פותחים וכותבים`],[/הפסקה|פרס|הפתעה/,'handhop',`התלמידים קופצים משמחה`],
+  [/אליי|בואו|לבוא|שורה|להסתדר|להתאסף/,'gather',`התלמידים מתאספים סביבך`],[/לכבות|חושך|כבו/,'dark',`האור כבה לכמה שניות`],[/כל הכבוד|יפה|מצוין|נהדר|נפלא|גאה/,'clap',`התלמידים מחייכים ומוחאים כפיים`],[/חיוך|לחייך|בדיחה|מצחיק/,'giggle',`הכיתה צוחקת`]];
 function phrase(i){
-  if(!G||G.mode!=='play'||G.over||G.panel||G.talk)return;const p=save.phr[i];if(!p)return;G.phrCd=G.phrCd||[0,0,0,0];
+  if(!G||G.mode!=='play'||G.over||G.panel||G.talk||G.judge)return;const p=save.phr[i];if(!p)return;G.phrCd=G.phrCd||[0,0,0,0];
   if(G.phrCd[i]>G.t)return toast(`עוד רגע, המשפט הזה נאמר ממש עכשיו.`,1400);G.phrCd[i]=G.t+8;const e=1/(1+(G.phrN||0)*.35);G.phrN=(G.phrN||0)+1;
   say(null,p.t,true);sfx.mid();
-  if(p.ty==='calm'){G.O=clamp(G.O+5*e);G.evs.forEach(v=>v.left=Math.min(v.pat,v.left+1.5*e));if(e<.5)G.B=clamp(G.B-2)}
-  if(p.ty==='praise'){G.B=clamp(G.B+5*e);G.O=clamp(G.O+1);if(G.focus)rapAdd(G.focus,3)}
+  // who hears it: a student named in the sentence, or everyone
+  const named=G.kids.filter(k=>!k.absent&&p.t.includes(k.name)),who=named.length?named:G.kids.filter(k=>!k.absent);
+  const hit=PWORDS.find(w=>w[0].test(p.t)),act=hit?hit[1]:{calm:'hush',praise:'clap',cmd:'sit',humor:'giggle'}[p.ty];let note=hit?hit[2]:{hush:`הכיתה משתתקת ומסתכלת עליך`,clap:`התלמידים מחייכים ומוחאים כפיים`,sit:`מי שקם חוזר למקום שלו`,giggle:`הכיתה צוחקת`}[act];
+  if(p.ty==='calm'){G.O=clamp(G.O+5*e);if(e<.5)G.B=clamp(G.B-2)}
+  if(p.ty==='praise'){G.B=clamp(G.B+5*e);G.O=clamp(G.O+1);named.concat(G.focus?[G.focus]:[]).forEach(k=>rapAdd(k,3))}
   if(p.ty==='cmd'){G.O=clamp(G.O+7*e);G.B=clamp(G.B-2)}
   if(p.ty==='humor'){G.B=clamp(G.B+6*e);G.O=clamp(G.O-2);G.kids.forEach(k=>{if(k.trait==='clown')rapAdd(k,1)})}
+  let solved=0;
+  if(act==='hush'){G.hush=G.t+4;G.evs.forEach(v=>{if(!v.big&&NOISY.includes(v.act)&&who.includes(v.kid)){v.hushUntil=G.t+4*e+1;v.left=Math.min(v.pat,v.left+2*e)}})}
+  if(act==='sit'||act==='gather'){G.evs.slice().forEach(v=>{if(!v.big&&AWAY.includes(v.act)&&who.includes(v.kid)&&Math.random()<.75*e+.1){apply(4,0,0);closeEv(v);solved++}})}
+  if(act==='dark'){G.darkT=1;const g=G;setTimeout(()=>{if(G===g&&!G.evs.some(v=>v.big==='dark'))G.darkT=0},4500)}
+  if(act==='write')G.L=clamp(G.L+2*e);if(act==='sing'){G.B=clamp(G.B+3*e);ACTSND.sing()}if(act==='clap')for(let c=0;c<6;c++)beep(900+Math.random()*500,.03,'square',.03,c*.16);if(act==='giggle')ACTSND.laugh();if(act==='handhop')G.O=clamp(G.O-2);
+  const ract=act==='hush'?'attn':act==='sit'?'attn':act==='dark'?'chat':act,dur=act==='gather'?7:act==='write'?5:3.5;
+  who.forEach(k=>{if(!k.ev&&!k.help&&!k.out)k.react={act:ract,until:G.t+dur,cx:CAM.x,cz:CAM.z,cy:CAM.yaw}});
+  if(named.length)note=`${named.map(k=>k.name).join(' ו')}: `+note;
+  toast(`🗣️ "${p.t}" · ${note}`+(solved?` (${solved} חזרו למקום)`:''),3000);
 }
 const TALKQ=[`מה שלומך היום?`,`ראיתי שלפעמים קשה לך. רוצה לספר?`,`במה אתה הכי טוב?`];
 const TALKA={clown:[`מצוין! שמעת את הבדיחה על הפיל?`,`אני צוחק כדי שלא ישימו לב שלא הבנתי.`,`להצחיק! וגם בכדורגל.`],stub:[`בסדר.`,`כולם תמיד אומרים לי מה לעשות.`,`אני לא מוותר אף פעם.`],dream:[`הא? טוב... חשבתי על חלליות.`,`אני מנסה להקשיב, ופתאום אני במקום אחר.`,`לצייר ולהמציא סיפורים.`],live:[`מעולה! אפשר כבר לרוץ?`,`קשה לי לשבת כל כך הרבה זמן.`,`אני הכי מהיר בכיתה!`],
@@ -796,7 +812,7 @@ function update(dt){
   G.O=clamp(G.O);G.B=clamp(G.B);
   if(G.boost>0)G.boost-=dt;
   G.L=clamp(G.L+(G.quiz||G.meet||r==='bus'?0:1)*100/(G.dur*(G.lines?1.6:.8+.22*G.d))*dt*(G.lines&&CAM.z<-1.9?.5:1)*(.35+.65*G.O/100)*(.6+.4*G.B/100)*(G.boost>0?2:1));
-  for(const ev of G.evs.slice()){ev.left-=dt;if(ev.left<=0)miss(ev)}
+  for(const ev of G.evs.slice()){if(!(ev.hushUntil>G.t))ev.left-=dt;if(ev.left<=0)miss(ev)}
   G.next-=dt;if(G.next<=0&&G.evs.length<G.maxEv){spawn();G.next=G.st.gap*.85*(.7+.6*Math.random())}
   if(G.L>=100)endLesson('done');else if(G.O<=0)endLesson('order');else if(G.B<=0)endLesson('bond');else if(G.t>=G.dur)endLesson('bell');
 }
@@ -910,7 +926,7 @@ function endAct(ev){
 }
 function pose(k,t,dt){
   const s=Math.sin,j=k.j,st=k.stand,src=k.ev||k.help,role=k.ev?0:1,sel=G.panel&&(G.panel.kid===k),t0=t;
-  let act=src?(role?(k.hact||src.hact):src.act):null;const p=src?(role?src.kid:src.other):null;if(k.out&&!k.ev)act='exit';else if(!src&&k.hand)act='hand';else if(!src&&G.test&&!st)act='write';
+  let act=src?(role?(k.hact||src.hact):src.act):null;const p=src?(role?src.kid:src.other):null;if(k.out&&!k.ev)act='exit';else if(!src&&k.hand)act='hand';else if(!src&&k.react&&G.t<k.react.until)act=k.react.act;else if(!src&&G.test&&!st)act='write';if(src&&!src.big&&src.hushUntil>G.t)act='attn';
   if(src&&src.tSel!=null)t=src.tSel;
   const ph=k.i*1.7,side=k.x>0?-1:1,ev=src;
   const ac=Math.atan2(CAM.x-k.x-(k.ox||0),CAM.z-k.z-(k.oz||0)),gz=clamp(st?Math.atan2(Math.sin(ac-k.face),Math.cos(ac-k.face)):ac,-1.1,1.1)*.55+s(t*.45+ph)*.12;
@@ -922,6 +938,9 @@ function pose(k,t,dt){
   const at=(tx,tz)=>Math.hypot(tx-k.ox,tz-k.oz)<.15;
   switch(act){
     case'talk':T.ry=dirP*.5;T.hy=dirP*.6;T.hx=0;T.mo=.5+.5*s(t*11+role*2);if(!role){T.aRx=-1.2+.25*s(t*5);T.eR=-1.3}break;
+    case'clap':{const c=s(t*16);T.aLx=T.aRx=-1.25;T.eL=T.eR=-1.2;T.aLz=.32+.14*c;T.aRz=-.32-.14*c;T.hx=-.05;T.mo=.5;if(!st)T.by+=Math.abs(s(t*8))*.015}break;
+    case'standup':stand();T.hy=gz;break;
+    case'gather':{const R=k.react,a=R.cy+(G.kids.indexOf(k)-(G.kids.length-1)/2)*.2,tx=R.cx-3.2*Math.sin(a),tz=R.cz-3.2*Math.cos(a);stand();T.bx=tx-k.x;T.bz=tz-k.z;if(at(T.bx,T.bz))T.ry=Math.atan2(R.cx-tx,R.cz-tz)}break;
     case'write':T.hx=.42;T.rx=.2;T.aRx=-.85;T.eR=-.95;T.aRz=.05*s(t*7+ph);T.hy=0;break;
     case'sit':T.by=.2;T.rx=-.1;T.lL=-1.5;T.nL=.2;T.lR=-1.5;T.nR=.25;T.aLx=T.aRx=.5;T.eL=T.eR=-.2;T.hx=.3;T.mo=.4;sad=noWalk=true;break;
     case'wander':stand();run=true;T.bx=ev.tx-k.x;T.bz=ev.tz-k.z;if(at(T.bx,T.bz)){T.hy=.9*s(t*1.5);T.ry=Math.PI}break;
@@ -1147,7 +1166,7 @@ function loop(ts){
   if(G){update(dt);if(G&&scene&&renderer){
     const w=cv.clientWidth,h=cv.clientHeight;if(w&&h&&(w!==lastW||h!==lastH)){lastW=w;lastH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
     {const ft=CAM.fovT||60;if(Math.abs(camera.fov-ft)>.1){camera.fov+=(ft-camera.fov)*.2;camera.updateProjectionMatrix()}}
-    animate(ts/1000,dt);renderer.render(scene,camera);updateBubbles();hud();ambient(G.mode==='play'&&!G.over?.015+(100-G.O)/100*.11+G.evs.length*.02+(G.rainC||0)*.12:0)}}
+    animate(ts/1000,dt);renderer.render(scene,camera);updateBubbles();hud();ambient(G.mode==='play'&&!G.over?(G.hush>G.t?.25:1)*(.015+(100-G.O)/100*.11+G.evs.length*.02+(G.rainC||0)*.12):0)}}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
