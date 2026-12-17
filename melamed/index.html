@@ -59,6 +59,9 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .bub span{background:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
 .bub.sel span{background:#fff3b0}
 .bub.ask{background:#2f6fb5}.bub.ask span{background:#e6f1ff}
+#coach{background:#ffd23f;color:#17233d;font-weight:800;font-size:16px;border-radius:10px;padding:6px 12px;margin-bottom:6px;min-height:34px}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow kbd{background:#17233d;color:#fff;border-radius:6px;padding:4px 9px;font-weight:800}.prow input{flex:1;font:inherit;font-size:16px;padding:7px;border:2px solid #c9d1e3;border-radius:8px;direction:rtl}.prow select{font:inherit;padding:7px;border:2px solid #c9d1e3;border-radius:8px}
+.phr button kbd{background:#17233d;color:#fff;border-radius:5px;padding:0 6px;font-family:inherit}
 #sub{color:#dfe7f7;font-size:14px;font-weight:700;padding:0 6px 5px;min-height:20px}
 .tip{font-size:14px;color:#5b6781;margin:0 0 6px}.q small{font-weight:700;color:#5b6781;font-size:13px;margin-right:8px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{flex:1;min-width:108px;border:2px solid #c9d1e3;background:#fff;border-radius:10px;font-size:14.5px;font-weight:800;padding:8px 4px}.acts button:hover{border-color:#1f6f54;background:#f0fbf6}.acts button:disabled{opacity:.35;cursor:not-allowed}
@@ -95,8 +98,8 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
       <div style="font-size:15px;font-weight:700">בס"ד</div>
       <h1>🎩 המלמד</h1>
       <p><b>אתה המלמד בתלמוד תורה, ורואים הכול דרך העיניים שלך.</b><br>יש לך שתי כיתות: <b>ה'1 המצטיינת</b>, ששקטה אבל מלאה באתגרים משלה, ו<b>ה'2 השובבה</b>, שלא נותנת רגע של שקט. וחוץ מהן יש גם תפילה בבית הכנסת, תורנות בחצר, חדר אוכל ושיחות אצל המנהל.</p>
-      <p>כל משחק הוא יום לימודים שלם: הצלצול נשמע, ואתה הולך בעצמך במסדרון מחדר לחדר. לכל תלמיד יש אופי משלו, והקשר שלך איתו נשמר מיום ליום. הולכים בכיתה עם W A S D או החצים, מסתכלים סביב בגרירת העכבר, ניגשים לתלמיד, בוחרים איך להגיב, ומספיקים את החומר לפני הצלצול.</p>
-      <p id="menuInfo" style="color:#5b6781;font-size:15px"></p><p id="voiceInfo" style="color:#5b6781;font-size:14px"></p><button class="big" id="bStart">מתחילים את היום</button>
+      <p><b>איך משחקים:</b> הולכים עם W A S D ומסתכלים בגרירת העכבר. רווח מוליך לתלמיד שצריך אותך, ו-1, 2, 3 בוחרים תגובה. שורה צהובה מעל המסך תגיד לך תמיד מה לעשות עכשיו.</p><p>השנה מתחילה ביום היכרות עם התלמידים, וממשיכה בימי לימוד, חידון, מבחנים, אסיפת הורים, טיול שנתי ומסיבה.</p>
+      <p id="menuInfo" style="color:#5b6781;font-size:15px"></p><p id="voiceInfo" style="color:#5b6781;font-size:14px"></p><button class="big" id="bStart">מתחילים את היום</button><div class="row"><button class="ghost" id="bPhrM">✏️ המשפטים שלי</button></div>
     </div>
   </div>
 
@@ -114,6 +117,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
       <button id="bMute" title="צליל">🔊</button><button id="bQuit" title="חזרה לתפריט">🏫</button>
     </div>
     <div id="sub"></div>
+    <div id="coach"></div>
     <div id="wrap"><canvas id="cv"></canvas><div id="bubs"></div><div id="toast"></div></div>
     <div id="dock"><div id="powers"></div><div id="dq"></div></div>
   </div>
@@ -126,8 +130,8 @@ import * as THREE from 'three';
 const $=s=>document.querySelector(s);
 const cv=$('#cv');
 const KEY='melamed_v2';
-let save={day:1,pts:0,up:{story:0,nigun:0,prize:0,pat:0},kids:{},seats:{A:null,B:null},jar:{A:0,B:0},jarGoal:{A:100,B:100},score:{A:0,B:0},total:0};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){save.day=s.day||1;save.pts=s.pts||0;Object.assign(save.up,s.up||{});save.kids=s.kids||{};Object.assign(save.seats,s.seats||{});Object.assign(save.jar,s.jar||{});Object.assign(save.jarGoal,s.jarGoal||{});Object.assign(save.score,s.score||{});save.total=s.total||0}}catch(e){}
+let save={day:1,pts:0,up:{story:0,nigun:0,prize:0,pat:0},kids:{},seats:{A:null,B:null},jar:{A:0,B:0},jarGoal:{A:100,B:100},score:{A:0,B:0},total:0,phr:[{t:`שקט בבקשה`,ty:'calm'},{t:`יפה מאוד, כל הכבוד!`,ty:'praise'},{t:`כולם לשבת במקומות`,ty:'cmd'},{t:`חיוך! עוד מעט הפסקה`,ty:'humor'}]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){save.day=s.day||1;save.pts=s.pts||0;Object.assign(save.up,s.up||{});save.kids=s.kids||{};Object.assign(save.seats,s.seats||{});Object.assign(save.jar,s.jar||{});Object.assign(save.jarGoal,s.jarGoal||{});Object.assign(save.score,s.score||{});save.total=s.total||0;if(s.phr&&s.phr.length===4)save.phr=s.phr}}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -265,7 +269,7 @@ const SUR={
   bird:{rooms:['A','B','zal'],e:`🐦`,t:`ציפור נכנסה מהחלון ועפה בחדר! כולם מצביעים וצועקים.`,o:[[`פותח חלון רחב ומבקש מכולם לשבת בשקט עד שהיא תצא`,14,5,10,`הציפור מצאה את הדרך החוצה.`],[`רודף אחריה עם מטאטא`,-12,-5,4,`הכיתה התפוצצה מצחוק.`],[`מתעלם וממשיך ללמד`,-8,-4,-4,`אף אחד לא הקשיב לאף מילה.`]]},
   dark:{rooms:['A','B','zal','dining'],e:`💡`,t:`הפסקת חשמל! החדר חשוך וכמה ילדים צועקים.`,o:[[`מדבר בקול רגוע: "כולם במקומות. מי שמפחד נותן יד לשכן", ופותח תריסים`,14,2,12,`הקול הרגוע שלך הרגיע את כולם.`],[`צועק "שקט!" בחושך`,4,0,-10,`צעקה בחושך מפחידה עוד יותר.`],[`מוציא את כולם לחצר`,-6,-8,6,`כיף, אבל השיעור הלך.`]]},
   drill:{rooms:['A','B','dining'],e:`🚨`,t:`אזעקת תרגיל! צריך לצאת בסדר למרחב המוגן.`,o:[[`"כולם קמים בשקט, שורה ליד הדלת, ואני סופר אתכם"`,16,2,8,`יצאתם ראשונים בבית הספר, ובשקט.`],[`"רוצו מהר!"`,-12,-4,-4,`דחיפות בדלת, ואחד נפל.`],[`ממשיך ללמד, זה רק תרגיל`,-6,-2,-8,`המנהל רשם לך הערה.`]]},
-  rain:{rooms:['yard'],e:`🌧️`,t:`גשם חזק מתחיל פתאום באמצע ההפסקה!`,o:[[`"כולם אליי, מתחת לגגון! מי שרואה חבר רחוק קורא לו"`,14,6,10,`כולם נכנסו כמעט יבשים.`],[`רץ פנימה ראשון`,-12,-6,-8,`חצי כיתה נשארה בגשם.`],[`נותן להם להמשיך לשחק בגשם`,-8,4,6,`כיף גדול, ומחר חצי כיתה מצוננת.`]]}
+  rain:{rooms:['yard','trip'],e:`🌧️`,t:`גשם חזק מתחיל פתאום באמצע ההפסקה!`,o:[[`"כולם אליי, מתחת לגגון! מי שרואה חבר רחוק קורא לו"`,14,6,10,`כולם נכנסו כמעט יבשים.`],[`רץ פנימה ראשון`,-12,-6,-8,`חצי כיתה נשארה בגשם.`],[`נותן להם להמשיך לשחק בגשם`,-8,4,6,`כיף גדול, ומחר חצי כיתה מצוננת.`]]}
 };
 const NA=[`עקיבא`,`רפאל`,`לוי`,`נתנאל`,`יוסי`,`שמעון`,`הלל`,`אליהו`,`נחום`,`מאיר`,`פינחס`,`ישראל`];
 const NB=[`בנצי`,`אריה`,`דובי`,`אברמי`,`יענקי`,`שמואלי`,`חיים`,`צבי`,`גדליה`,`אהרן`,`נתי`,`איציק`];
@@ -296,8 +300,8 @@ const YARD=[[-80,4],[-55,6],[-35,3.5],[-20,7],[-5,4.5],[10,7.5],[25,3.5],[40,6],
 function makeKids(room){
   const names=room==='A'?seatsOf('A'):room==='B'?seatsOf('B'):seatsOf('A').slice(0,6).flatMap((n,i)=>[n,seatsOf('B')[i]]);
   const skins=[0xf2cfa6,0xeac08f,0xf6d9b8,0xdcae80],kips=[0x15181f,0x1c2a4a,0x4a1c26,0x15181f];
-  return names.map((n,s)=>{const o=idOf(n),i=o.id+(o.cls==='B'?1:0);let x,z;if(room==='yard'){const a=YARD[s][0]*Math.PI/180,r=YARD[s][1];x=r*Math.sin(a);z=-r*Math.cos(a)}else{x=-3.6+(s%4)*2.4;z=-2.8-Math.floor(s/4)*1.8}
-    return{i,name:n,cls:o.cls,trait:o.trait,d:kd(n),col:s%4,row:room==='yard'?9:Math.floor(s/4),x,z,stand:room==='yard',skin:skins[i%4],kip:kips[(i*7)%4],ev:null}});
+  return names.map((n,s)=>{const o=idOf(n),i=o.id+(o.cls==='B'?1:0);let x,z;if(OUT(room)){const a=YARD[s][0]*Math.PI/180,r=YARD[s][1];x=r*Math.sin(a);z=-r*Math.cos(a)}else{x=-3.6+(s%4)*2.4;z=-2.8-Math.floor(s/4)*1.8}
+    return{i,name:n,cls:o.cls,trait:o.trait,d:kd(n),col:s%4,row:OUT(room)?9:Math.floor(s/4),x,z,stand:OUT(room),skin:skins[i%4],kip:kips[(i*7)%4],ev:null}});
 }
 /* ---------- students: traits, friends, seats ---------- */
 const TRAITS={clown:[`🤡`,`הליצן`,`צחוק וחום עובדים איתו. צעקות רק מגבירות אותו.`],stub:[`🪨`,`העקשן`,`תן לו כבוד ותפקיד. כשפוקדים עליו הוא מתעקש.`],dream:[`☁️`,`החולם`,`צריך קרבה ויחס אישי. כשמתעלמים ממנו הוא נעלם.`],live:[`⚡`,`הנמרץ`,`ילד טוב עם הרבה אנרגיה.`],
@@ -329,23 +333,138 @@ const rankOf=t=>{let i=0;RANKS.forEach((r,j)=>{if(t>=r[0])i=j});return i};
 const clsName=c=>c==='A'?"ה'1":"ה'2";
 const SUBJ=[[`חומש: פרשת השבוע`,`חומש`,[`פסוק א: קריאה בטעמים`,`רש"י: ביאור המילים`,`מה קשה בפסוק?`,`התשובה והמסקנה`,`חזרה בעל פה`]],[`משנה: מסכת ברכות`,`משנה`,[`משנה א: קריאה`,`ביאור המילים`,`המקרה`,`הדין`,`סיכום וחזרה`]],
   [`גמרא: אלו מציאות`,`גמרא`,[`קושיית הגמרא`,`התירוץ`,`ראיה מהברייתא`,`המסקנה`,`חזרה בחברותא`]],[`הלכה: קיצור שולחן ערוך`,`הלכה`,[`הלכה א`,`הלכה ב`,`דוגמה מהחיים`,`שאלות ותשובות`,`סיכום`]]];
+/* ---------- special days: test, trip, bus, party, parents, first day ---------- */
+const OUT=r=>r==='yard'||r==='trip'||r==='bus';
+ROOMS.trip={n:`הטיול השנתי`,e:`🥾`,goal:`🥾 טיול`,tip:`כולם בחוץ, בלי קירות. שים לב מי מתרחק, מי מטפס ומי התעייף. הבטיחות קודמת לכול.`};
+ROOMS.bus={n:`ההסעה`,e:`🚌`,goal:`🚌 עלייה להסעה`,tip:`הילדים עולים להסעה אחד אחד. השגח שאף אחד לא רץ לכביש ושלא שוכחים אף אחד.`};
+EV.test=[
+ [`📝`,`{n} מציץ למבחן של {m}.`,[[`ניגש בשקט ומזיז אותו שולחן אחד, בלי מילה`,8,2,2,`הוא הבין, וחזר לדף שלו.`],[`קורע לו את המבחן`,4,-4,-12,`כל הכיתה קפאה.`],[`מעלים עין`,-4,-6,-2,`מחר יציצו עוד שניים.`]]],
+ [`😰`,`{n} בוהה בדף ולא כותב כלום.`,[[`לוחש: "תתחיל מהשאלה שאתה יודע"`,1,6,9,`הוא התחיל לכתוב.`],[`"נו, תכתוב כבר"`,0,-1,-8,`הוא נלחץ עוד יותר.`],[`משאיר אותו`,0,-5,-4,`הדף נשאר ריק.`]]],
+ [`❓`,`{n} מרים יד: "הרב, לא הבנתי את שאלה 3."`,[[`מסביר את השאלה בלי לגלות את התשובה`,2,6,6,`עכשיו הוא יודע מה שואלים.`],[`"במבחן לא שואלים"`,1,-2,-7,`הוא דילג על השאלה.`],[`לוחש לו את התשובה`,-3,-5,2,`זה כבר לא מבחן.`]]],
+ [`⚡`,`{n} סיים אחרי עשר דקות ומתחיל להפריע.`,[[`נותן לו שאלת בונוס`,6,3,7,`הוא שקוע בה עד הצלצול.`],[`"שב בשקט עד הסוף"`,3,0,-6,`הוא יושב ומתופף באצבעות.`],[`שולח אותו החוצה לשחק`,-5,-2,3,`כולם רוצים לצאת אחריו.`]]],
+ [`😢`,`{n} בוכה: "שכחתי הכול!"`,[[`"תנשום. אתה יודע יותר ממה שנדמה לך"`,1,4,10,`הוא נזכר בשאלה הראשונה.`],[`"היית צריך ללמוד"`,0,-2,-10,`הוא הניח את הראש על השולחן.`],[`נותן לו לא לגשת למבחן`,0,-6,1,`הוא הוקל, ולא התמודד.`]]],
+ [`💬`,`{n} לוחש ל{m} באמצע המבחן.`,[[`עומד ביניהם עד שנרגעים`,9,2,1,`הלחישות נפסקו.`],[`מוריד לשניהם נקודות`,5,-2,-8,`אחד מהם רק ביקש מחק.`],[`מתעלם`,-8,-3,0,`הלחישות התפשטו.`]]],
+ [`📚`,`{n} מחזיק פתק מתחת לשולחן.`,[[`לוקח את הפתק בשקט, ומדבר איתו אחרי המבחן`,7,3,3,`בלי בושה מול כולם, ועם שיחה רצינית אחר כך.`],[`מכריז על זה בפני כל הכיתה`,4,0,-14,`הוא לא ירים את הראש שבוע.`],[`לא רואה, לא שומע`,-5,-6,-2,`המבחן איבד את הערך שלו.`]]]];
+EV.trip=[
+ [`🧗`,`{n} מטפס על סלע גבוה.`,[[`מוריד אותו מיד, ומראה איפה מותר לטפס`,9,3,3,`בטיחות קודם כול.`],[`צועק לו מרחוק`,3,0,-4,`הוא ירד לאט מדי.`],[`מקווה שלא ייפול`,-12,-5,-2,`זה היה קרוב מאוד.`]]],
+ [`🥾`,`{n} התרחק מהקבוצה והולך לכיוון אחר.`,[[`רץ אליו, מחזיר אותו, וממנה לו בן זוג להמשך הדרך`,10,4,6,`מעכשיו הולכים בזוגות.`],[`צועק לו לחזור`,4,0,-3,`הוא חזר, אחרי דקה ארוכה.`],[`ממשיך, הוא ישיג אותנו`,-14,-6,-4,`ילד אחד לבד בשטח. מסוכן.`]]],
+ [`💧`,`{n} סיים את כל המים ומתלונן שהוא צמא.`,[[`נותן לו מהבקבוק שלך ומזכיר לכולם לשתות`,3,5,9,`כולם עצרו לשתות.`],[`"היית צריך לחשוב על זה"`,0,-2,-8,`הוא ממשיך ללכת צמא.`],[`מבקש מחבר לחלוק איתו`,2,3,5,`חבר טוב נתן לו.`]]],
+ [`🩹`,`{n} מעד על אבן ונפצע בברך.`,[[`ניגש, מרגיע, שוטף ושם פלסטר מהתיק`,5,5,10,`הוא קם והמשיך.`],[`"לא קרה כלום, קום"`,0,-2,-8,`הוא צולע ושותק.`],[`עוצר את כל הטיול`,-3,-8,0,`כולם כועסים עליו.`]]],
+ [`😫`,`{n} יושב על האדמה: "אני לא יכול יותר!"`,[[`"עוד חמש דקות יש תצפית מדהימה. בוא, אני הולך לידך"`,4,6,9,`הוא קם והלך איתך.`],[`"קום, כולם הולכים"`,2,1,-7,`הוא קם, עם דמעות.`],[`סוחב לו את התיק כל הדרך`,0,2,3,`עזר, ועכשיו עוד שלושה מבקשים.`]]],
+ [`🐍`,`{n} מצא נחש קטן ורוצה להרים אותו!`,[[`"לא נוגעים! כולם שלושה צעדים אחורה", ומסביר על בעלי חיים בטבע`,10,6,8,`שיעור טבע שלא ישכחו.`],[`צורח בבהלה`,-6,-3,-5,`עכשיו כולם צורחים.`],[`נותן לו להסתכל מקרוב`,-12,-4,3,`זה היה מסוכן מאוד.`]]],
+ [`🥊`,`{n} ו{m} רבים מי הולך ראשון בשביל.`,[[`קובע תורות: כל עשר דקות מתחלף המוביל`,8,3,6,`שניהם הסכימו.`],[`שניהם הולכים אחרונים`,5,-2,-7,`הם ממשיכים לריב מאחור.`],[`לא מתערב`,-7,-3,-2,`זה נגמר בדחיפה.`]]]];
+EV.bus=[
+ [`🏃`,`{n} רץ לכיוון הכביש!`,[[`רץ, תופס לו את היד ומסביר על סכנת הכביש`,12,2,4,`הוא הבין כמה זה מסוכן.`],[`צועק "עצור!"`,5,0,-3,`הוא נעצר ברגע האחרון.`],[`סומך עליו שיחזור`,-16,-6,-4,`נהג אחד צפר בבהלה.`]]],
+ [`🎒`,`{n} שכח את התיק בכיתה.`,[[`שולח אותו עם חבר להביא, והנהג מחכה דקה`,4,-2,6,`חזרו בריצה עם התיק.`],[`"תביא מחר"`,2,2,-7,`שיעורי הבית נשארו בכיתה.`],[`הולך בעצמך להביא, ומשאיר את כולם לבד`,-10,-6,2,`כשחזרת היה בלגן שלם.`]]],
+ [`🥊`,`{n} ו{m} רבים על המקום ליד החלון.`,[[`קובע: בהלוך אחד, בחזור השני`,8,3,6,`הוגן, וכולם עלו.`],[`שניהם יושבים ליד הנהג`,6,1,-6,`שקט, ושניהם חמוצים.`],[`שיסתדרו לבד`,-7,-3,-2,`זה נמשך כל הנסיעה.`]]],
+ [`🤢`,`{n} אומר שיש לו בחילה בנסיעות.`,[[`מושיב אותו מקדימה ליד חלון פתוח, עם שקית ליתר ביטחון`,3,4,9,`הוא הגיע הביתה בשלום.`],[`"זה רק בראש שלך"`,0,-1,-9,`באמצע הנסיעה התברר שלא.`],[`מושיב אותו מאחור`,-2,-3,-5,`מאחור מיטלטלים הכי הרבה.`]]],
+ [`🔢`,`ספרת את הילדים, וחסר אחד! {n} לא נמצא.`,[[`עוצר הכול, קורא בשמות, ומוצא אותו מאחורי העץ`,10,3,5,`לא נוסעים בלי כולם.`],[`"נוסעים, הוא בטח כבר בפנים"`,-18,-8,-8,`זה הדבר הכי מסוכן שאפשר לעשות.`],[`שולח את כל הילדים לחפש`,-8,-2,2,`עכשיו חסרים שלושה.`]]]];
+EV.party=[
+ [`🍰`,`{n} לקח שלוש פרוסות עוגה, ולאחרים לא נשאר.`,[[`"בוא תהיה אחראי החלוקה, שיהיה לכולם"`,8,3,7,`הוא חילק בגאווה.`],[`לוקח לו מהצלחת מול כולם`,4,0,-9,`הוא יצא מהמסיבה.`],[`מוותר, זו מסיבה`,-5,-3,-3,`שלושה ילדים נשארו בלי עוגה.`]]],
+ [`🎤`,`{n} רוצה לומר דבר תורה, ואף אחד לא מקשיב.`,[[`מבקש שקט, ומכבד אותו כמו רב קטן`,8,7,10,`הוא אמר, וכולם מחאו כפיים.`],[`"אחר כך, אין זמן"`,0,-3,-9,`הוא קיפל את הדף והתיישב.`],[`נותן לו לדבר ברעש`,-3,-4,-6,`אף אחד לא שמע מילה.`]]],
+ [`🎶`,`כולם רוקדים על הספסלים!`,[[`יורד איתם לרקוד במעגל על הרצפה`,8,5,10,`ריקוד גדול, ובטוח.`],[`מפסיק את המוזיקה`,8,-2,-10,`המסיבה נגמרה באמצע.`],[`מצלם ולא מתערב`,-10,-3,3,`ספסל אחד נשבר.`]]],
+ [`🥤`,`{n} שפך מיץ על כל השולחן.`,[[`"קורה. קח מגבון, אני עוזר לך"`,6,4,8,`ניקו יחד בחצי דקה.`],[`"תמיד אתה!"`,1,0,-10,`הוא לא התכוון.`],[`מנקה בעצמך בלי לומר מילה`,2,1,1,`נקי, והוא לא למד כלום.`]]],
+ [`🧍`,`{n} יושב בצד ולא משתתף במסיבה.`,[[`מזמין אותו לעזור לך בחלוקת הפרסים`,2,6,10,`הוא חילק, וחייך.`],[`"לך תרקוד"`,0,-1,-6,`הוא נשאר לשבת.`],[`משאיר אותו בשקט`,0,-3,-5,`הוא הלך הביתה עצוב.`]]],
+ [`🎁`,`{n} כועס שקיבל פרס קטן יותר.`,[[`מסביר שכל הפרסים שווים, ומציע להחליף עם חבר שמסכים`,6,2,7,`הוא החליף, ונרגע.`],[`"תגיד תודה ותשתוק"`,3,0,-10,`הוא זרק את הפרס.`],[`נותן לו עוד פרס`,-4,-2,-3,`עכשיו כולם רוצים עוד פרס.`]]]];
+const ACTX={'🧗':'climb','🧍':'alone','🩹':'hurt','💧':'hungry','😫':'sit','🐍':'point','🥊':'fight','🥾':'wander','🏃':'wander','🎒':'shrug','🤢':'hungry','🔢':'alone','📝':'peek','😰':'stress','❓':'hand','⚡':'done','😢':'cry','💬':'talk','📚':'under','🍰':'eat','🎤':'hand','🎶':'sing','🥤':'spill','🎁':'refuse'};
+const actOf=e=>(ACT[G.pool]||ACT[G.room]||{})[e]||ACTX[e]||'hand';
+SAY.test={'📝':`רק מילה אחת...`,'😰':`אני לא זוכר כלום.`,'❓':`הרב, לא הבנתי את שאלה שלוש.`,'⚡':`סיימתי! קל מדי.`,'😢':`שכחתי הכול!`,'💬':`יש לך מחק?`,'📚':`אף אחד לא רואה...`};
+SAY.trip={'🧗':`תראו כמה גבוה!`,'🥾':`שם יש מערה! אני הולך לראות.`,'💧':`נגמרו לי המים.`,'🩹':`איי, הברך!`,'😫':`אני לא יכול יותר!`,'🐍':`מצאתי נחש!`,'🥊':`אני ראשון!`};
+SAY.bus={'🏃':`הכדור שלי התגלגל לכביש!`,'🎒':`התיק שלי! שכחתי אותו.`,'🥊':`אני ליד החלון!`,'🤢':`יש לי בחילה...`,'🔢':`...`};
+SAY.party={'🍰':`יאמי, עוגה!`,'🎤':`יש לי דבר תורה.`,'🎶':`הופ הופ הופ!`,'🥤':`אופס... נשפך.`,'🧍':`...`,'🎁':`למה לו יש פרס יותר גדול?`};
+const DAYKIND=n=>n===1?'meet':['normal','quiz','test','parents','trip','party'][(n-2)%6];
+const DAYNAME={meet:`היום הראשון: היכרות`,normal:`יום לימודים רגיל`,quiz:`יום החידון`,test:`יום מבחנים`,parents:`יום אסיפת הורים`,trip:`הטיול השנתי`,party:`מסיבת סוף החודש`};
 function planDay(n){
-  const d=Math.min(1,(n-1)/6),P=[],L=(room,t,board,dur,lines)=>({room,t,board,dur,gap:6.8-2.5*d,pat:11.5-3.2*d,d,lines});
-  const a=SUBJ[(n-1)%4],b=SUBJ[n%4];
-  P.push(L('zal',`תפילת שחרית`,'',50),L('A',a[0],a[1],85,a[2]),L('yard',`הפסקת עשר`,'',45),L('B',a[0],a[1],85,a[2]),L('dining',`ארוחת צהריים`,'',45));
-  if(n%2===0)P.push({room:'office',t:n%4===0?`לקראת מסיבת הסיום`:`שיחה עם המנהל`,story:n%4===0?1:0,d});
-  if(n%3===0)P.push(Object.assign(L('zal',`חידון בין הכיתות`,'',75),{quiz:true,gap:9,tip:`שתי הכיתות יחד. שאל שאלות עם הכפתור שאלה לכיתה ובחר מי עונה. כל תשובה נכונה היא נקודה לכיתה שלו. תן לשתי הכיתות לענות, אחרת הכיתה השנייה תמחה.`}));
-  else P.push(n%2?L('B',b[0],b[1],85,b[2]):L('A',b[0],b[1],85,b[2]));return P;
+  const kind=DAYKIND(n),d=Math.min(1,Math.max(0,n-2)/8),P=[],L=(room,t,board,dur,lines)=>({room,t,board,dur,gap:6.8-2.5*d,pat:11.5-3.2*d,d,lines});
+  const a=SUBJ[(n-1)%4],b=SUBJ[n%4],les=(c,s)=>L(c,s[0],s[1],85,s[2]);
+  const meet=c=>Object.assign(L(c,`היכרות עם כיתה ${c==='A'?"ה'1":"ה'2"}`,`ברוכים הבאים`,110),{meet:true,gap:16,tip:`היום הראשון של השנה. גש קרוב לכל תלמיד כדי להכיר אותו: השם שלו, האופי שלו ומה עובד איתו. כשתכיר את כולם השיעור יסתיים.`});
+  const test=c=>Object.assign(L(c,`מבחן ב${a[1]}`,`מבחן ב${a[1]}`,80),{test:true,pool:'test',tip:`יום מבחן. אין לוח ואין שאלות: הסתובב בין השולחנות, שמור על שקט, ושים לב ללחץ, להעתקות ולמי שלא הבין שאלה.`});
+  const bus=t=>Object.assign(L('bus',t,'',60),{gap:8});
+  if(kind==='meet'){P.push(meet('A'),Object.assign(L('yard',`ההפסקה הראשונה`,'',40),{gap:9}),meet('B'));return P}
+  if(kind==='trip'){P.push(bus(`עולים להסעה לטיול`),L('trip',`הטיול השנתי: המסלול`,'',80),Object.assign(L('trip',`פיקניק בטבע`,'',55),{}),bus(`חוזרים הביתה`));return P}
+  P.push(L('zal',`תפילת שחרית`,'',50),kind==='test'?test('A'):les('A',a),L('yard',`הפסקת עשר`,'',45),kind==='test'?test('B'):les('B',a));
+  if(kind==='party'){P.push(Object.assign(L('dining',`מסיבת סוף החודש`,'',70),{party:true,pool:'party',tip:`מסיבה לשתי הכיתות: עוגה, ריקודים ופרסים. שמחה גדולה, אבל שלא תצא משליטה, ושאף אחד לא יישאר בצד.`}),bus(`הסעה הביתה`));return P}
+  P.push(L('dining',`ארוחת צהריים`,'',45));
+  if(kind==='quiz')P.push(Object.assign(L('zal',`חידון בין הכיתות`,'',75),{quiz:true,gap:9,tip:`שתי הכיתות יחד. שאל שאלות עם הכפתור שאלה לכיתה ובחר מי עונה. כל תשובה נכונה היא נקודה לכיתה שלו. תן לשתי הכיתות לענות, אחרת הכיתה השנייה תמחה.`}));
+  else if(kind==='parents')P.push({room:'office',t:`אסיפת הורים`,story:'parents',d,tip:`ארבעה אבות נכנסים אחד אחד. מה שתאמר להם ישפיע על הקשר שלך עם הבן שלהם.`});
+  else{if(n%4===2)P.push({room:'office',t:`שיחה עם המנהל`,story:0,d});P.push(n%2?les('B',b):les('A',b))}
+  return P;
+}
+const PARENT={clown:[`בבית הוא רציני, ואצלך הוא ליצן הכיתה. למה?`,`"הוא מחפש תשומת לב. אתן לו תפקיד שבו מותר לו להצחיק"`,`"כי הוא לא מחונך"`,`"כל הילדים ככה"`],stub:[`הוא אומר שבכיתה רק פוקדים עליו.`,`"אתחיל לתת לו לבחור בין שתי אפשרויות"`,`"מי שלא מקשיב נענש"`,`"אבדוק את זה"`],
+  dream:[`הוא לא זוכר מה למדו היום. הוא בכלל מקשיב?`,`"אושיב אותו קרוב אליי, ואשאל אותו שאלה אישית בכל שיעור"`,`"הוא פשוט עצלן"`,`"ככה זה ילדים חולמים"`],live:[`הוא חוזר הביתה עם המון אנרגיה. הוא מפריע בכיתה?`,`"אתן לו תפקידים עם תנועה: לחלק דפים, לנקות את הלוח"`,`"כן, כל הזמן"`,`"קצת, לא נורא"`],
+  genius:[`הוא אומר שמשעמם לו. אולי להקפיץ אותו כיתה?`,`"קודם אתן לו שאלות עיון ותפקיד של עוזר הוראה"`,`"שילמד לשבת בשקט"`,`"נחשוב על זה"`],perf:[`הוא בכה כל הערב בגלל טעות אחת במבחן.`,`"נלמד אותו יחד שטעות היא חלק מהלימוד. אשבח אותו על הדרך, לא רק על הציון"`,`"שילמד יותר, ולא יטעה"`,`"זה יעבור לו"`],
+  shy:[`הוא לא מדבר בכיתה. הוא בסדר?`,`"הוא יודע הרבה. אתן לו לענות קודם בשקט, לידי, ולאט לאט מול כולם"`,`"אני אכריח אותו לענות בקול"`,`"הוא פשוט ילד שקט"`],dilig:[`הוא לומד יפה. יש משהו לשפר?`,`"הוא מצוין. אבקש ממנו לעזור לחבר, וזה יחזק גם אותו"`,`"שיעזוב את החברים וילמד עוד"`,`"לא, הכול מושלם"`]};
+function buildParents(){
+  const all=NA.concat(NB).sort((x,y)=>kd(x).rap-kd(y).rap),pick=[all[0],all[all.length-1]];for(const n of shuffle(all)){if(pick.length>=4)break;if(!pick.includes(n)&&!pick.some(p=>idOf(p).trait===idOf(n).trait))pick.push(n)}
+  return pick.map(n=>{const t=idOf(n).trait,T=PARENT[t],rap=kd(n).rap,pre=rap<40?` (והוא גם אמר לי שהרב לא אוהב אותו.)`:rap>70?` (ודרך אגב, הוא מדבר עליך בבית רק טובות.)`:'';
+    return[`אבא של ${n}: "${T[0]}"${pre}`,[[T[1],3,`האבא יצא מהחדר רגוע, ו${n} ירגיש את זה מחר.`,n],[T[2],0,`האבא נפגע, וזה יגיע גם אל ${n}.`,n],[T[3],1,`האבא לא קיבל תשובה של ממש.`,n]]]});
+}
+function setAdult(shirt,beard){
+  if(G.adult&&G.adult.mesh)scene.remove(G.adult.mesh);
+  const pk={i:0,name:'',x:0,z:-3.4,stand:false,skin:0xf0c9a0,kip:0x15181f,ev:null,shirt,beard,sc:1.3};kidMesh(pk,'office');pose(pk,0,1);pk.tag.visible=false;G.adult=pk;
+}
+/* ---------- quick phrases, personal talk, coach ---------- */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PTYPE={calm:`🤫 הרגעה`,praise:`👏 שבח`,cmd:`☝️ הוראה`,humor:`😄 הומור`};
+function phrEditor(){
+  modal(`<h3>✏️ המשפטים שלי</h3><p>כתוב ארבעה משפטים שלך. בזמן השיעור אומרים אותם במקשים Z, X, C, V. סוג המשפט קובע את ההשפעה שלו.</p>`+save.phr.map((p,i)=>`<div class="prow"><kbd>${'ZXCV'[i]}</kbd><input id="pt${i}" maxlength="40" value="${esc(p.t)}"><select id="py${i}">${Object.keys(PTYPE).map(k=>`<option value="${k}" ${k===p.ty?'selected':''}>${PTYPE[k]}</option>`).join('')}</select></div>`).join('')+
+    `<p class="snotes">🤫 הרגעה מעלה סדר ומאריכה את הסבלנות · 👏 שבח מעלה חיות וקשר · ☝️ הוראה מעלה סדר מהר, על חשבון חיות · 😄 הומור מעלה חיות, על חשבון קצת סדר. משפט שחוזרים עליו שוב ושוב נחלש.</p><div class="row"><button class="big" id="pok">שמור</button></div>`);
+  $('#pok').onclick=()=>{save.phr.forEach((p,i)=>{p.t=$('#pt'+i).value.trim()||p.t;p.ty=$('#py'+i).value});persist();closeModal();if(G&&G.mode==='play'&&!G.panel)idleDock()};
+}
+function phrase(i){
+  if(!G||G.mode!=='play'||G.over||G.panel||G.talk)return;const p=save.phr[i];if(!p)return;G.phrCd=G.phrCd||[0,0,0,0];
+  if(G.phrCd[i]>G.t)return toast(`עוד רגע, המשפט הזה נאמר ממש עכשיו.`,1400);G.phrCd[i]=G.t+8;const e=1/(1+(G.phrN||0)*.35);G.phrN=(G.phrN||0)+1;
+  say(null,p.t,true);sfx.mid();
+  if(p.ty==='calm'){G.O=clamp(G.O+5*e);G.evs.forEach(v=>v.left=Math.min(v.pat,v.left+1.5*e));if(e<.5)G.B=clamp(G.B-2)}
+  if(p.ty==='praise'){G.B=clamp(G.B+5*e);G.O=clamp(G.O+1);if(G.focus)rapAdd(G.focus,3)}
+  if(p.ty==='cmd'){G.O=clamp(G.O+7*e);G.B=clamp(G.B-2)}
+  if(p.ty==='humor'){G.B=clamp(G.B+6*e);G.O=clamp(G.O-2);G.kids.forEach(k=>{if(k.trait==='clown')rapAdd(k,1)})}
+}
+const TALKQ=[`מה שלומך היום?`,`ראיתי שלפעמים קשה לך. רוצה לספר?`,`במה אתה הכי טוב?`];
+const TALKA={clown:[`מצוין! שמעת את הבדיחה על הפיל?`,`אני צוחק כדי שלא ישימו לב שלא הבנתי.`,`להצחיק! וגם בכדורגל.`],stub:[`בסדר.`,`כולם תמיד אומרים לי מה לעשות.`,`אני לא מוותר אף פעם.`],dream:[`הא? טוב... חשבתי על חלליות.`,`אני מנסה להקשיב, ופתאום אני במקום אחר.`,`לצייר ולהמציא סיפורים.`],live:[`מעולה! אפשר כבר לרוץ?`,`קשה לי לשבת כל כך הרבה זמן.`,`אני הכי מהיר בכיתה!`],
+  genius:[`בסדר. קראתי אתמול ספר שלם.`,`משעמם לי כשחוזרים על אותו דבר.`,`גמרא וחשבון.`],perf:[`בסדר, אבל טעיתי אתמול בשאלה אחת...`,`אני מפחד לטעות.`,`כתיבה מסודרת.`],shy:[`...בסדר.`,`אני יודע את התשובות, אבל מתבייש להגיד.`,`...אני מנגן בחליל.`],dilig:[`ברוך השם, טוב!`,`לפעמים אני לא מספיק לסיים.`,`לסכם את השיעור.`]};
+function talkStart(k){
+  if(!G||G.mode!=='play'||G.over||G.panel)return;G.talk=k;
+  $('#dq').innerHTML=`<div class="q">💬 שיחה אישית עם ${k.name}</div>`+TALKQ.map((q,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd><b>${q}</b></button>`).join('');
+  document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>talkChoose(+b.dataset.j));
+}
+function talkChoose(j){
+  const k=G.talk;if(!k||!TALKQ[j])return;const t=k.trait,fl=D.flags[k.name]||(D.flags[k.name]={});fl.talked=true;
+  const gain=j===0?6:j===1?(k.d.rap<45?13:5):(t==='shy'||t==='dream'||t==='stub'?11:6);rapAdd(k,gain);G.B=clamp(G.B+3);
+  say(null,TALKQ[j],true);const kk=k,line=TALKA[t][j];setTimeout(()=>{if(G&&G.kids.includes(kk))say(kk,line)},1400);
+  toast(`💬 ${k.name}: "${line}" (קשר ${gain>=10?'עלה מאוד':'עלה'})`,4200);sfx.good();G.talk=null;persist();idleDock();
+}
+function coachText(){
+  if(!G)return'';const r=G.room;
+  if(G.mode==='hall')return`➡️ לך לדלת עם החץ הצהוב. הליכה: W A S D. להסתכל: גרירת עכבר. גלגלת: זום.`;
+  if(G.mode==='story')return`🖱️ קרא ובחר תשובה: 1, 2 או 3.`;
+  if(G.mode!=='play')return'';
+  if(G.talk)return`💬 בחר מה לומר לתלמיד.`;
+  if(G.panel)return`🖱️ בחר תגובה: 1, 2 או 3. השעון עוצר בינתיים.`;
+  if(G.writing>0)return`✍️ כותב על הלוח...`;
+  if(G.asking)return`✋ לחץ על אחת הידיים כדי לבחור מי עונה.`;
+  if(G.evs.length)return`❗ תלמיד צריך אותך: לחץ רווח כדי לגשת אליו.`;
+  if(G.meet)return`👋 גש קרוב לכל תלמיד כדי להכיר אותו. נשארו ${G.kids.length-G.met.size}.`;
+  if(r==='bus')return`🚌 הילדים עולים להסעה. השגח שאף אחד לא בורח.`;
+  if(G.quiz)return`❓ לחץ R כדי לשאול שאלה, ובחר מי עונה. תן לשתי הכיתות.`;
+  if(G.test)return`🤫 מבחן: הסתובב בין השולחנות ושמור על שקט.`;
+  if(G.lines&&G.written<G.lines.length)return CAM.z>.2?`✍️ לחץ B כדי לכתוב את השורה הבאה על הלוח.`:`✍️ חזור ללוח בקדמת הכיתה כדי לכתוב את השורה הבאה.`;
+  if(G.lines)return`❓ לחץ R כדי לשאול שאלה, או עבור בין התלמידים לבדוק מחברות.`;
+  return`👀 הסתובב בין התלמידים. עמידה ליד תלמיד פותחת את הכרטיס שלו.`;
+}
+function drawPBoard(){
+  const b=G.pboard;if(!b)return;const g=b.g,w=320,h=400;g.fillStyle='#fffdf2';g.fillRect(0,0,w,h);g.lineWidth=10;g.strokeStyle='#c79a2b';g.strokeRect(0,0,w,h);txt(g,'לוח הנקודות',w/2,34,'bold 30px','#7a5a10');
+  G.kids.forEach((k,i)=>{const y=74+i*26;g.font='bold 20px "Segoe UI","Heebo",Arial,sans-serif';g.textAlign='right';g.textBaseline='middle';g.direction='rtl';g.fillStyle='#17233d';g.fillText(k.name,w-22,y);g.textAlign='left';g.fillStyle='#d99a00';g.fillText('★'.repeat(Math.min(8,k.d.pts))+(k.d.pts>8?'+':''),20,y)});b.t.needsUpdate=true;
 }
 const DOORS=[['zal',-10,-1],['A',-4,-1],['B',2,-1],['dining',8,-1],['office',-8,1],['staff',-1,1],['yard',6,1]];
-function goMenu(){view('menu');closeModal();G=null;ambient(0);if(amb)amb.gain.value=0;$('#bStart').textContent=`מתחילים את יום ${save.day}`;pickVoice();$('#menuInfo').textContent=`📜 ${RANKS[rankOf(save.total)][1]} (★ ${save.total}) · תחרות הכיתות: ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts} נקודות · 🏆 פרס כיתתי: ה'1 ${Math.round(save.jar.A)}/${save.jarGoal.A} · ה'2 ${Math.round(save.jar.B)}/${save.jarGoal.B}`}
+function goMenu(){view('menu');closeModal();G=null;ambient(0);if(amb)amb.gain.value=0;$('#bStart').textContent=`מתחילים את יום ${save.day}: ${DAYNAME[DAYKIND(save.day)]}`;$('#bPhrM').onclick=phrEditor;pickVoice();$('#menuInfo').textContent=`📜 ${RANKS[rankOf(save.total)][1]} (★ ${save.total}) · תחרות הכיתות: ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts} נקודות · 🏆 פרס כיתתי: ה'1 ${Math.round(save.jar.A)}/${save.jarGoal.A} · ה'2 ${Math.round(save.jar.B)}/${save.jarGoal.B}`}
 function startDay(){D={n:save.day,plan:planDay(save.day),idx:0,res:[],flags:{},calls:[],prizes:[],from:null};enterHall()}
 function baseG(room,st){return{st:st||{},room,mode:'intro',t:0,dur:(st&&st.dur)||0,O:room==='A'?85:room==='B'?60:70,L:0,B:room==='A'?60:70,kids:[],evs:[],next:2.5,panel:null,panelLeft:0,panelMax:1,boost:0,
   ch:{story:1+save.up.story,nigun:1+save.up.nigun,prize:1+save.up.prize},over:false,bag:[],good:0,missN:0,step:0,score:0,maxEv:2,d:(st&&st.d)||0,goto:null,path:[],obs:[],extra:[],bigDone:[],bigAt:[],darkT:0,darkC:0,rainT:0,rainC:0,bird:null,stepT:0,
-  writing:0,written:0,lines:(st&&st.lines)||null,askCd:4,asking:null,focus:null,ptsGiven:0,hallT:0,lastAns:null}}
+  pool:(st&&st.pool)||room,writing:0,written:0,lines:(st&&st.lines)||null,askCd:4,asking:null,focus:null,ptsGiven:0,hallT:0,lastAns:null}}
 function enterHall(){
   if(D.idx>=D.plan.length)return endDay();
-  closeModal();view('game');const P=D.plan[D.idx];G=baseG('hall');G.mode='hall';G.target=P.room;
+  closeModal();view('game');const P=D.plan[D.idx];G=baseG('hall');if(!DOORS.find(d=>d[0]===P.room))return startPeriod(false);G.mode='hall';G.target=P.room;
   const from=DOORS.find(d=>d[0]===D.from),to=DOORS.find(d=>d[0]===P.room);
   $('#bubs').innerHTML='';Object.assign(CAM,{x:from?from[1]:-12.5,z:from?from[2]*-1.1:0,pitch:-.05,yawT:null});CAM.yaw=Math.atan2(-(to[1]-CAM.x),-(to[2]*-2-CAM.z));
   const pool=shuffle(NA.concat(NB)).slice(0,4);G.kids=pool.map((n,i)=>{const o=idOf(n);return{i:o.id,name:n,cls:o.cls,trait:o.trait,d:kd(n),x:[-6,-5.2,4,4.8][i],z:[1.2,1.3,-1.2,-1.1][i],stand:true,skin:[0xf2cfa6,0xeac08f,0xf6d9b8,0xdcae80][o.id%4],kip:[0x15181f,0x1c2a4a,0x4a1c26,0x15181f][(o.id*7)%4],ev:null}});
@@ -371,11 +490,11 @@ function startPeriod(late){
     $('#go').onclick=()=>beginPeriod(P,late)};render();
 }
 function beginPeriod(P,late){
-  const room=P.room,story=room==='office';closeModal();G=baseG(room,P);G.kids=story?[]:makeKids(room);G.maxEv=P.d>=.6?4:P.d>=.2?3:2;
-  if(!story&&D.n>=2)G.bigAt=(D.n>=5?[.3,.65]:[.45]).map(f=>f*P.dur);
+  const room=P.room,story=room==='office';closeModal();G=baseG(room,P);G.kids=story?[]:makeKids(room);G.maxEv=P.d>=.6?4:P.d>=.2?3:2;G.test=!!P.test;if(P.meet){G.meet=true;G.met=new Set();G.next=22;G.O=G.B=78}if(room==='bus')G.boardT=5;
+  if(!story&&D.n>=2&&!P.meet)G.bigAt=(D.n>=5?[.3,.65]:[.45]).map(f=>f*P.dur);
   if(late){G.O=Math.max(20,G.O-14)}
-  $('#bubs').innerHTML='';Object.assign(CAM,{x:0,z:story?0:.6,yaw:0,pitch:-.12,yawT:null});buildScene();
-  ['#mO','#mL','#mB'].forEach(s=>$(s).style.visibility=story?'hidden':'visible');if(!story)$('#goalLab').textContent=P.quiz?`🏆 חידון`:ROOMS[room].goal;
+  $('#bubs').innerHTML='';Object.assign(CAM,{x:0,z:story||OUT(room)?0:.6,yaw:0,pitch:-.12,yawT:null,fovT:60});buildScene();
+  ['#mO','#mL','#mB'].forEach(s=>$(s).style.visibility=story?'hidden':'visible');if(!story)$('#goalLab').textContent=P.meet?`👋 היכרות`:P.test?`📝 מבחן`:P.party?`🎉 מסיבה`:P.quiz?`🏆 חידון`:ROOMS[room].goal;
   if(P.quiz){G.quiz={A:0,B:0,last:null,streak:0};G.askCd=3}
   renderPowers();idleDock();hud();G.mode=story?'story':'play';if(story)storyStep();else sfx.bell();
 }
@@ -422,18 +541,21 @@ function answer(k){
 }
 function setFocus(){
   if(!G||G.mode!=='play'||G.panel||G.over){G.focus=null;return}
-  let best=null,bd=2.1;const fx=-Math.sin(CAM.yaw),fz=-Math.cos(CAM.yaw);
+  if(G.talk)return;
+  let best=null,bd=2.3;const fx=-Math.sin(CAM.yaw),fz=-Math.cos(CAM.yaw);
   for(const k of G.kids){if(k.absent||k.out||k.ev||!k.d)continue;const dx=k.x+(k.ox||0)-CAM.x,dz=k.z+(k.oz||0)-CAM.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.6){bd=d;best=k}}
-  if(best!==G.focus){G.focus=best;best?cardDock(best):idleDock()}
+  if(best!==G.focus){G.focus=best;best?cardDock(best):idleDock();
+    if(best&&G.meet&&!G.met.has(best.name)){G.met.add(best.name);G.L=G.met.size/G.kids.length*100;rapAdd(best,2);say(best,`שלום הרב, אני ${best.name}.`);const T=TRAITS[best.trait];toast(`${T[0]} ${best.name} · ${T[1]}: ${T[2]}`,4200);sfx.good()}}
 }
 function cardDock(k){
   const T=TRAITS[k.trait],r=relOf(k.name),fl=D.flags[k.name]||(D.flags[k.name]={}),cls=G.room==='A'||G.room==='B',B=(a,l,dis)=>`<button data-a="${a}" ${dis?'disabled':''}>${l}</button>`;
   $('#dq').innerHTML=`<div class="q">${T[0]} ${k.name} · ${T[1]} <small>🤝 קשר ${Math.round(k.d.rap)} · ⭐ ${k.d.pts}</small></div><div class="tip">${T[2]}${r.f.length?` חבר של ${r.f.join(', ')}.`:''}${r.r.length?` רב הרבה עם ${r.r.join(', ')}.`:''}</div>
-  <div class="acts">${B('point','⭐ נקודה',k.gotPt||G.ptsGiven>=6)}${cls?B('book','📓 מחברת',k.checked):''}${B('noteG','📝 פתק טוב',fl.noteG)}${B('noteB','📝 פתק הערה',fl.noteB)}${cls?B('move','🔀 לשורה הראשונה',k.moved||k.row===0):''}${G.room!=='yard'?B('out','🚪 להוציא',k.sent):''}</div>`;
+  <div class="acts">${B('point','⭐ נקודה',k.gotPt||G.ptsGiven>=6)}${cls?B('book','📓 מחברת',k.checked):''}${B('noteG','📝 פתק טוב',fl.noteG)}${B('noteB','📝 פתק הערה',fl.noteB)}${cls?B('move','🔀 לשורה הראשונה',k.moved||k.row===0):''}${(OUT(G.room)||G.room==='dining')?B('talk','💬 שיחה אישית',fl.talked):''}${!OUT(G.room)?B('out','🚪 להוציא',k.sent):''}</div>`;
   document.querySelectorAll('#dq .acts button').forEach(b=>b.onclick=()=>kidAct(k,b.dataset.a));
 }
 function kidAct(k,a){
   if(!G||G.mode!=='play'||G.over||k.ev)return;const n=k.name,t=k.trait,fl=D.flags[n]||(D.flags[n]={});let msg='';
+  if(a==='talk')return talkStart(k);
   if(a==='point'){k.gotPt=true;G.ptsGiven++;k.d.pts++;rapAdd(k,6);G.B=clamp(G.B+3);jarAdd(2);msg=`⭐ נקודה ל${n}. יש לו עכשיו ${k.d.pts}.`;sfx.good()}
   if(a==='book'){k.checked=true;const r=Math.random();
     if(t==='genius'){G.L=clamp(G.L+3);G.B=clamp(G.B+4);rapAdd(k,4);msg=`📓 ${n} כבר סיים הכול. נתת לו שאלת אתגר.`}
@@ -447,7 +569,7 @@ function kidAct(k,a){
   if(a==='move'){const f=G.kids.find(o=>o.row===0&&o.col===k.col);if(f&&f!==k){for(const [p,q] of [[k,f]]){const px=p.x,pz=p.z;p.ox+=px-q.x;p.oz+=pz-q.z;q.ox+=q.x-px;q.oz+=q.z-pz;p.x=q.x;p.z=q.z;q.x=px;q.z=pz;p.mesh.position.set(p.x,0,p.z);q.mesh.position.set(q.x,0,q.z);[p.row,q.row]=[q.row,p.row]}
       const s=seatsOf(G.room),ia=s.indexOf(k.name),ib=s.indexOf(f.name);[s[ia],s[ib]]=[s[ib],s[ia]];k.moved=true;k.calm=true;rapAdd(k,t==='dream'?1:-3);if(t==='dream')G.L=clamp(G.L+2);G.O=clamp(G.O+4);msg=`🔀 ${n} עבר לשורה הראשונה, ו${f.name} עבר אחורה.`+(t==='dream'?` עכשיו הוא סוף סוף שומע.`:'');sfx.mid()}}
   if(a==='out'){k.sent=true;k.out=true;k.backAt=G.t+22;G.O=clamp(G.O+10);G.B=clamp(G.B-6);G.L=clamp(G.L-2);rapAdd(k,t==='stub'?-18:t==='shy'||t==='perf'?-20:-12);jarAdd(-5);msg=`🚪 ${n} יוצא מהכיתה. שקט יותר, אבל הוא מפסיד את השיעור.`;sfx.bad()}
-  persist();if(msg)toast(msg,3200);G.focus=null;
+  drawPBoard();persist();if(msg)toast(msg,3200);G.focus=null;
 }
 function renderPowers(){
   const off=!G||G.room==='office'||G.room==='hall';
@@ -456,22 +578,26 @@ function renderPowers(){
   if(!off&&G.lines){$('#bWrite').onclick=writeBoard;$('#bAsk').onclick=ask}
   if(!off&&G.quiz)$('#bAsk').onclick=ask;
 }
-function idleDock(){if(G)G.focus=null;$('#dq').innerHTML=G&&G.room==='office'?'':`<div class="hint">🚶 W A S D או החצים להליכה · גרירת עכבר להסתכל · רווח = ללכת לאירוע הדחוף ביותר · עמידה ליד תלמיד פותחת את הכרטיס שלו.</div>`}
+function idleDock(){
+  if(G)G.focus=null;if(!G||G.room==='office'||G.room==='hall'){if(G&&G.room==='office')$('#dq').innerHTML='';return}
+  $('#dq').innerHTML=`<div class="acts phr">`+save.phr.map((p,i)=>`<button data-p="${i}"><kbd>${'ZXCV'[i]}</kbd> ${esc(p.t)}</button>`).join('')+`<button id="bPhr" title="לערוך את המשפטים" style="flex:0 0 48px;min-width:48px">✏️</button></div><div class="hint" style="padding:6px 4px 0">אלה המשפטים שלך. אומרים אותם במקשים Z X C V, ועורכים בעיפרון.</div>`;
+  document.querySelectorAll('#dq [data-p]').forEach(b=>b.onclick=()=>phrase(+b.dataset.p));$('#bPhr').onclick=phrEditor;
+}
 function toast(s,ms=2400){const t=$('#toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
 function spawn(){
   let free=G.kids.filter(k=>!k.ev&&!k.help&&!k.absent);if(!free.length)return;
   const far=free.filter(k=>Math.hypot(k.x-CAM.x,k.z-CAM.z)>2.6);if(far.length)free=far;
-  if(!G.bag.length)G.bag=shuffle(EV[G.room]);
-  let def=G.bag.pop(),act=ACT[G.room][def[0]];
+  if(!G.bag.length)G.bag=shuffle(EV[G.pool]);
+  let def=G.bag.pop(),act=actOf(def[0]);
   const cls=G.room==='A'||G.room==='B'?G.room:null,adj=cls?adjPairs(cls):[];
   const wOf=k=>(PREF[k.trait].includes(def[0])?3.5:1)*(1.7-k.d.rap/100)*(k.calm?.3:1)*(k.row===0?.7:1);let tot=0;free.forEach(k=>tot+=wOf(k));let rr=Math.random()*tot,kid=free[0];for(const k of free){rr-=wOf(k);if(rr<=0){kid=k;break}}
   const wantPair=act==='fight'||act==='race'?-1:act==='talk'||act==='laugh'||act==='peek'?1:0;let forced=null;
   if(wantPair){const c=adj.filter(a=>a[2]===wantPair).map(a=>[free.find(k=>k.name===a[0]),free.find(k=>k.name===a[1])]).filter(a=>a[0]&&a[1]);if(c.length&&Math.random()<.75){const pr=rnd(c);kid=pr[0];forced=pr[1]}}
-  if(act==='late'){const ab=G.kids.find(k=>k.absent);if(ab)kid=ab;else{if(!G.bag.length)G.bag=shuffle(EV[G.room]).filter(d=>d!==def);def=G.bag.pop();act=ACT[G.room][def[0]]}}
+  if(act==='late'){const ab=G.kids.find(k=>k.absent);if(ab)kid=ab;else{if(!G.bag.length)G.bag=shuffle(EV[G.pool]).filter(d=>d!==def);def=G.bag.pop();act=actOf(def[0])}}
   let other=null;
   if(act in PAIR){const c=G.kids.filter(o=>o!==kid&&!o.ev&&!o.help&&!o.absent&&(kid.stand||o.z===kid.z)).sort((a,b)=>Math.hypot(a.x-kid.x,a.z-kid.z)-Math.hypot(b.x-kid.x,b.z-kid.z));other=forced||c[0]||null;if(!other)act=kid.stand?'alone':'hand'}
-  if(!other)other=rnd(G.kids.filter(k=>k!==kid&&!k.absent));
+  if(!other)other=rnd(G.kids.filter(k=>k!==kid&&!k.absent))||kid;
   const pat=(G.st.pat+save.up.pat*1.5)*(.8+kid.d.rap/250);
   const ev={def,kid,other,act,hact:PAIR[act]||(GROUP[act]||[])[0]||'',left:pat,pat,text:def[1].replace('{n}',kid.name).replace('{m}',other.name)};
   kid.ev=ev;G.evs.push(ev);sfx.pop();
@@ -480,7 +606,7 @@ function spawn(){
   if(GROUP[act])G.kids.forEach(o=>{if(o!==kid&&!o.ev&&!o.help&&!o.absent&&(!GROUP[act][1]||(o.z===kid.z&&Math.abs(o.x-kid.x)<2.5)))o.help=ev});
   if(scene&&kid.mesh)startAct(ev);
   if(ACTSND[act])ACTSND[act]();
-  say(kid,(SAY[G.room]||{})[def[0]]);
+  say(kid,(SAY[G.pool]||{})[def[0]]);
 }
 function pathTo(ev){
   const k=ev.kid,kx=k.x+(k.ox||0),kz=k.z+(k.oz||0),r=G.room,P=[];
@@ -511,7 +637,7 @@ function showPanel(ev){
 function spawnBig(){
   const c=Object.keys(SUR).filter(k=>SUR[k].rooms.includes(G.room)&&!G.bigDone.includes(k));if(!c.length)return;
   const key=rnd(c),S=SUR[key];G.bigDone.push(key);
-  let kid={i:0,name:'',x:0,z:G.room==='yard'?-5:-3.6,ox:0,oz:0,ay:2.2,ev:null};
+  let kid={i:0,name:'',x:0,z:OUT(G.room)?-5:-3.6,ox:0,oz:0,ay:2.2,ev:null};
   if(key==='principal'&&scene){kid={i:0,name:'',x:-4.8,z:G.ZB+.9,stand:true,skin:0xf0c9a0,kip:0x15181f,ev:null,shirt:0x1b2130,beard:1};kidMesh(kid,G.room);kid.mesh.scale.set(1.3,1.3,1.3);kid.tag.visible=false;kid.face=0;G.extra.push(kid)}
   const pat=G.st.pat+5,ev={def:[S.e,S.t,S.o],kid,other:kid,act:key,hact:'',big:key,left:pat,pat,text:S.t,props:[]};
   kid.ev=ev;G.evs.push(ev);
@@ -550,15 +676,15 @@ function usePower(k){
 
 /* ---------- story mode ---------- */
 function storyStep(){
-  const S=STORIES[G.st.story],q=S[G.step];G.sopts=shuffle(q[1]);
+  const S=G.story||(G.story=G.st.story==='parents'?buildParents():STORIES[G.st.story]),q=S[G.step];G.sopts=shuffle(q[1]);if(G.st.story==='parents'&&scene)setAdult([0x2b3556,0x3a3a3a,0x4a3320,0x1f3d2f][G.step%4],G.step%2);
   $('#dq').innerHTML=`<div class="q">🗝️ ${q[0]}</div>`+G.sopts.map(optHTML).join('');
   document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>storyChoose(+b.dataset.j));hud();
 }
 function storyChoose(j){
-  if(!G.sopts||!G.sopts[j])return;const o=G.sopts[j];G.sopts=null;G.score+=o[1];
+  if(!G.sopts||!G.sopts[j])return;const o=G.sopts[j];G.sopts=null;G.score+=o[1];if(o[3]){const dd=kd(o[3]);dd.rap=clamp(dd.rap+(o[1]===3?10:o[1]?0:-6))}
   o[1]===3?sfx.good():o[1]?sfx.mid():sfx.bad();
   $('#dq').innerHTML=`<div class="q">${o[1]===3?'✅':o[1]?'➖':'❌'} ${o[2]}</div><div class="row"><button class="big" id="nx" style="font-size:18px;padding:8px 26px">המשך</button></div>`;
-  $('#nx').onclick=()=>{G.step++;if(G.step>=STORIES[G.st.story].length){const s=G.score;finish(s>=10?3:s>=7?2:s>=4?1:0,s>=4?`שיחה טובה. צברת ${s} מתוך 12.`:`צברת רק ${s} מתוך 12. כדאי לנסות שוב.`)}else storyStep()};
+  $('#nx').onclick=()=>{G.step++;if(G.step>=G.story.length){const s=G.score;finish(s>=10?3:s>=7?2:s>=4?1:0,s>=4?`שיחה טובה. צברת ${s} מתוך 12.`:`צברת רק ${s} מתוך 12. כדאי לנסות שוב.`)}else storyStep()};
 }
 
 /* ---------- end ---------- */
@@ -583,12 +709,15 @@ function finish(st,msg){
 /* ---------- update ---------- */
 function update(dt){
   if(!G)return;
+  if(G.mode==='play'&&!G.over&&$('#modal').classList.contains('on'))return;
   camUpdate(dt);
   if(G.mode==='hall')return hallUpdate(dt);
   if(G.mode!=='play'||G.over)return;
   setFocus();
-  if(G.panel)return;
+  if(G.panel||G.talk)return;
   G.t+=dt;const k=1+.7*G.d,n=G.evs.length,r=G.room;
+  if(G.phrN>0)G.phrN=Math.max(0,G.phrN-dt/14);
+  if(r==='bus'){G.boardT-=dt;if(G.boardT<=0){G.boardT=G.dur*.05;const c=G.kids.filter(o=>!o.ev&&!o.help&&!o.out&&!o.absent).sort((a,b)=>Math.hypot(a.x-G.exitPos[0],a.z-G.exitPos[1])-Math.hypot(b.x-G.exitPos[0],b.z-G.exitPos[1]));if(c.length)c[0].out=true}G.L=G.kids.filter(o=>o.absent).length/G.kids.length*100}
   if(G.bigAt.length&&G.t>=G.bigAt[0]){G.bigAt.shift();spawnBig()}
   if(G.writing>0){G.writing-=dt;G.next-=dt*.9;if(G.writing<=0){G.written++;drawBoard();G.L=clamp(G.L+5);toast(`✍️ על הלוח: ${G.lines[G.written-1]}`);sfx.mid();renderPowers()}}
   if(G.askCd>0){G.askCd-=dt;if(G.askCd<=0)renderPowers()}
@@ -601,16 +730,17 @@ function update(dt){
   else{G.O-=(.35*k+.8*n)*dt;G.B-=(.25*k+.7*n)*dt}
   G.O=clamp(G.O);G.B=clamp(G.B);
   if(G.boost>0)G.boost-=dt;
-  G.L=clamp(G.L+(G.quiz?0:1)*100/(G.dur*(G.lines?1.6:.8+.22*G.d))*dt*(G.lines&&CAM.z<-1.9?.5:1)*(.35+.65*G.O/100)*(.6+.4*G.B/100)*(G.boost>0?2:1));
+  G.L=clamp(G.L+(G.quiz||G.meet||r==='bus'?0:1)*100/(G.dur*(G.lines?1.6:.8+.22*G.d))*dt*(G.lines&&CAM.z<-1.9?.5:1)*(.35+.65*G.O/100)*(.6+.4*G.B/100)*(G.boost>0?2:1));
   for(const ev of G.evs.slice()){ev.left-=dt;if(ev.left<=0)miss(ev)}
   G.next-=dt;if(G.next<=0&&G.evs.length<G.maxEv){spawn();G.next=G.st.gap*.85*(.7+.6*Math.random())}
   if(G.L>=100)endLesson('done');else if(G.O<=0)endLesson('order');else if(G.B<=0)endLesson('bond');else if(G.t>=G.dur)endLesson('bell');
 }
 function hud(){
   if(!G)return;
+  {const ct=coachText(),ce=$('#coach');if(ce.textContent!==ct)ce.textContent=ct}
   const set=(id,v)=>{const m=$(id);m.querySelector('.bar i').style.width=v+'%';m.querySelector('.lab span:last-child').textContent=Math.round(v)+'%'};
   set('#mO',G.O);set('#mL',G.L);set('#mB',G.B);
-  if(D){const P=D.plan[Math.min(D.idx,D.plan.length-1)],c=G.room==='A'||G.room==='B'?G.room:null;$('#sub').textContent=`יום ${D.n} · ${D.idx+1}/${D.plan.length}: ${P.t}`+(c?` · 🏆 פרס כיתתי ${Math.round(save.jar[c])}/${save.jarGoal[c]}`:'')+` · ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts}`}
+  if(D){const P=D.plan[Math.min(D.idx,D.plan.length-1)],c=G.room==='A'||G.room==='B'?G.room:null;$('#sub').textContent=`יום ${D.n} (${DAYNAME[DAYKIND(D.n)]}) · ${D.idx+1}/${D.plan.length}: ${P.t}`+(c?` · 🏆 פרס כיתתי ${Math.round(save.jar[c])}/${save.jarGoal[c]}`:'')+` · ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts}`}
   if(G.room==='hall'){const left=Math.max(0,Math.ceil(25-G.hallT));$('#clock').textContent=`🔔 0:${String(left).padStart(2,'0')}`;$('#clock').style.color=left<=8?'#d6452f':'#1c2333';return}
   if(G.room==='office')$('#clock').textContent=`שאלה ${Math.min(G.step+1,4)}/4`;
   else{const left=Math.max(0,Math.ceil(G.dur-G.t));$('#clock').textContent=`🔔 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;$('#clock').style.color=left<=10?'#d6452f':'#1c2333'}
@@ -618,7 +748,7 @@ function hud(){
 
 /* ---------- 3D (first person: the teacher's eyes) ---------- */
 let renderer=null;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap}catch(e){renderer=null}
-const camera=new THREE.PerspectiveCamera(72,16/9,.1,150);camera.rotation.order='YXZ';
+const camera=new THREE.PerspectiveCamera(60,16/9,.1,150);camera.rotation.order='YXZ';
 let scene=null,lastW=0,lastH=0;
 const CAM={x:0,z:0,yaw:0,pitch:-.12,yawT:null,bob:0};
 const M=c=>{if(!MC[c]){MC[c]=new THREE.MeshStandardMaterial({color:c,roughness:.85});MC[c].userData.keep=true}return MC[c]};
@@ -643,13 +773,13 @@ const ACT={B:{'💬':'talk','✈️':'plane','🚶':'walk','🍬':'eat','😂':'
 const PAIR={talk:'talk',fight:'fight',peek:'',race:'race',snatch:'snatch',ball:'ball',cards:'cards',throwfood:'duck'};
 const GROUP={laugh:['giggle',1],done:['done',1],sing:['chat',0],noise:['chat',0]};
 function kidMesh(k,room){
-  const g=new THREE.Group(),b=new THREE.Group();b.rotation.order='YXZ';g.add(b);
+  const g=new THREE.Group(),b=new THREE.Group();b.rotation.order='YXZ';g.add(b);const sp=new THREE.Group();sp.position.y=.06;b.add(sp);
   const sk=k.skin,shirt=k.shirt||[0xffffff,0xffffff,0xdbe7f5,0xffffff,0xf1ecdc,0xe3efe4][k.i%6],pants=k.i%3?0x1f2937:0x2b3556,hairC=[0x2a1a10,0x3a2616,0x1a1410,0x5a3d22][k.i%4];
-  mk('torso',()=>new THREE.CapsuleGeometry(.125,.2,6,14),shirt,0,.2,0,b).scale.set(1.2,1,.8);
+  mk('torso',()=>new THREE.CapsuleGeometry(.125,.2,6,14),shirt,0,.14,0,sp).scale.set(1.2,1,.8);
   mk('hips',()=>new THREE.SphereGeometry(.13,14,10),pants,0,.02,0,b).scale.set(1.15,.7,.85);
-  mk('neck',()=>new THREE.CylinderGeometry(.042,.048,.09,10),sk,0,.43,0,b);
-  mk('collar',()=>new THREE.TorusGeometry(.055,.014,6,14),shirt,0,.405,0,b).rotation.x=Math.PI/2;
-  const head=new THREE.Group();head.position.set(0,.55,0);b.add(head);
+  mk('neck',()=>new THREE.CylinderGeometry(.042,.048,.09,10),sk,0,.37,0,sp);
+  mk('collar',()=>new THREE.TorusGeometry(.055,.014,6,14),shirt,0,.345,0,sp).rotation.x=Math.PI/2;
+  const head=new THREE.Group();head.position.set(0,.5,0);head.scale.setScalar(.88);sp.add(head);
   mk('head',()=>new THREE.SphereGeometry(.125,24,18),sk,0,0,0,head).scale.set(.95,1.1,1);
   const hair=mk('hair',()=>new THREE.SphereGeometry(.131,22,12,0,Math.PI*2,0,Math.PI*.55),hairC,0,.006,-.01,head);hair.rotation.x=-.42;hair.scale.set(.97,1.1,1.03);
   k.kipM=mk('kip',()=>new THREE.SphereGeometry(.136,20,8,0,Math.PI*2,0,Math.PI*.27),k.kip,0,.012,-.016,head);k.kipM.rotation.x=-.3;k.kipM.scale.set(.97,1.1,1.03);
@@ -664,9 +794,11 @@ function kidMesh(k,room){
   if(k.i%5===2){for(const sx of [-1,1])mk('glass',()=>new THREE.TorusGeometry(.034,.0045,6,18),0x222222,sx*.046,.022,.118,head);mk('bridge',()=>new THREE.BoxGeometry(.026,.006,.006),0x222222,0,.026,.122,head)}
   if(k.beard)mk('beard',()=>new THREE.SphereGeometry(.1,14,10),0xbdbdbd,0,-.085,.05,head).scale.set(1.05,.9,.9);
   const hand=(lo,L)=>mk('hand',()=>new THREE.SphereGeometry(.046,12,10),sk,0,-L-.015,0,lo),shoe=(lo,L)=>mk('shoe',()=>new THREE.BoxGeometry(.1,.065,.2),0x15181f,0,-L-.01,.045,lo);
-  const [aL,eL]=limb(b,-.165,.37,.043,shirt,shirt,hand),[aR,eR]=limb(b,.165,.37,.043,shirt,shirt,hand),[lL,nL]=limb(b,-.07,0,.058,pants,pants,shoe),[lR,nR]=limb(b,.07,0,.058,pants,pants,shoe);
-  k.j={b,head,aL,eL,aR,eR,lL,nL,lR,nR};
-  const tag=nameSprite(k.name);tag.position.set(0,.86,0);b.add(tag);k.tag=tag;
+  const [aL,eL]=limb(sp,-.165,.31,.043,shirt,shirt,hand),[aR,eR]=limb(sp,.165,.31,.043,shirt,shirt,hand),[lL,nL]=limb(b,-.07,0,.058,pants,pants,shoe),[lR,nR]=limb(b,.07,0,.058,pants,pants,shoe);
+  k.j={b,sp,head,aL,eL,aR,eR,lL,nL,lR,nR};
+  const tag=nameSprite(k.name);tag.position.set(0,.8,0);sp.add(tag);k.tag=tag;
+  for(const sx of [-1,1]){mk('shd',()=>new THREE.SphereGeometry(.058,10,8),shirt,sx*.16,.3,0,sp);mk('tz',()=>new THREE.BoxGeometry(.012,.17,.012),0xffffff,sx*.1,-.07,.085,b);mk('tz',null,0xffffff,sx*.125,-.06,.07,b)}
+  mk('btn',()=>new THREE.BoxGeometry(.014,.26,.008),0xcfd4dc,0,.13,.101,sp);mk('fr',()=>new THREE.BoxGeometry(.17,.04,.05),hairC,0,.088,.082,head).rotation.x=-.3;
   k.chair=null;k.item=null;
   if(!k.stand){
     const ch=new THREE.Group();g.add(ch);k.chair=ch;const cb=(w,h,d,x,y,z)=>{const m=box(w,h,d,0x8a6a45,x,y,z,ch);m.castShadow=true};
@@ -676,7 +808,7 @@ function kidMesh(k,room){
     else if(room==='zal')k.item=box(.24,.03,.17,0x7b1e2b,0,.615,.42,g);
     else if(room==='dining'){k.item=new THREE.Group();g.add(k.item);const pl=new THREE.Mesh(new THREE.CylinderGeometry(.14,.12,.02,20),M(0xffffff));pl.position.set(0,.61,.46);k.item.add(pl);const f=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.03,14),M(0xd98b3a));f.position.set(0,.625,.46);k.item.add(f)}
   }
-  g.position.set(k.x,0,k.z);k.face=k.stand?Math.atan2(-k.x,-k.z)+(k.i%3-1)*.5:0;k.ox=k.ox||0;k.oz=k.oz||0;k.cur=null;k.help=null;k.mesh=g;scene.add(g);
+  g.position.set(k.x,0,k.z);g.scale.setScalar(k.sc||1.1);k.face=k.stand?Math.atan2(-k.x,-k.z)+(k.i%3-1)*.5:0;k.ox=k.ox||0;k.oz=k.oz||0;k.cur=null;k.help=null;k.mesh=g;scene.add(g);
 }
 function prop(ev,m,par){(par||scene).add(m);ev.props.push(m);return m}
 function startAct(ev){
@@ -692,6 +824,7 @@ function startAct(ev){
   if(a==='ball'||a==='dribble')ev.pr=prop(ev,sm(.15,0xffffff));
   if(a==='throwfood')ev.pr=prop(ev,sm(.045,0x5fa84a));
   if(a==='spill'){const c=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.1,12),M(0x9fd3f5));c.rotation.z=1.5;c.position.set(.22,.635,.4);prop(ev,c,k.mesh);const p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.006,20),M(0xf29a2e));p.position.set(.36,.604,.42);p.scale.set(1.2,1,.7);prop(ev,p,k.mesh)}
+  if(a==='wander'){const road=G.room==='bus';ev.tx=(k.x>0?1:-1)*(road?7:11);ev.tz=road?-11.6:-8.5}
   if(a==='shrug'&&k.item)k.item.visible=false;
   if(a==='late'){k.absent=false;k.mesh.visible=true;const m=prop(ev,bx(.24,.3,.12,0x1c3d6e),k.j.b);m.position.set(0,.22,-.16)}
 }
@@ -703,18 +836,22 @@ function endAct(ev){
 }
 function pose(k,t,dt){
   const s=Math.sin,j=k.j,st=k.stand,src=k.ev||k.help,role=k.ev?0:1,sel=G.panel&&(G.panel.kid===k),t0=t;
-  let act=src?(role?(k.hact||src.hact):src.act):null;const p=src?(role?src.kid:src.other):null;if(k.out&&!k.ev)act='exit';else if(!src&&k.hand)act='hand';
+  let act=src?(role?(k.hact||src.hact):src.act):null;const p=src?(role?src.kid:src.other):null;if(k.out&&!k.ev)act='exit';else if(!src&&k.hand)act='hand';else if(!src&&G.test&&!st)act='write';
   if(src&&src.tSel!=null)t=src.tSel;
   const ph=k.i*1.7,side=k.x>0?-1:1,ev=src;
-  const T={by:st?.62:.42,bx:0,bz:0,rx:0,ry:st?k.face:0,rz:0,hx:st?0:.12,hy:s(t*.45+ph)*.18,hz:0,aLx:st?.05*s(t*1.3+ph):-.75,aLz:st?-.07:0,eL:st?-.12:-.9,aRx:st?-.05*s(t*1.3+ph):-.75,aRz:st?.07:0,eR:st?-.12:-.9,lL:st?0:-1.5,nL:st?0:1.5,lR:st?0:-1.5,nR:st?0:1.5,mo:0,ch:0};
-  let run=false,sad=false,shut=false,jx=0,noWalk=false;
+  const ac=Math.atan2(CAM.x-k.x-(k.ox||0),CAM.z-k.z-(k.oz||0)),gz=clamp(st?Math.atan2(Math.sin(ac-k.face),Math.cos(ac-k.face)):ac,-1.1,1.1)*.55+s(t*.45+ph)*.12;
+  const T={by:st?.62:.42,bx:0,bz:0,rx:0,ry:st?k.face:0,rz:0,hx:st?0:.12,hy:gz,hz:0,aLx:st?.05*s(t*1.3+ph):-.75,aLz:st?-.07:0,eL:st?-.12:-.9,aRx:st?-.05*s(t*1.3+ph):-.75,aRz:st?.07:0,eR:st?-.12:-.9,lL:st?0:-1.5,nL:st?0:1.5,lR:st?0:-1.5,nR:st?0:1.5,mo:0,ch:0};
+  let run=false,sad=false,shut=false,jx=0,noWalk=false;if(!st){T.nL+=.22*s(t*2.1+ph);T.nR+=.22*s(t*1.7+ph*2)}
   const stand=()=>{T.by=.62;T.lL=T.lR=T.nL=T.nR=0;T.aLx=T.aRx=0;T.eL=T.eR=-.15;T.hx=0};
   const toP=()=>p?Math.atan2(p.x+p.ox-k.x-k.ox,p.z+p.oz-k.z-k.oz):0,dirP=p&&p.x>k.x?1:-1;
   const meet=()=>{if(!p)return;if(st){if(role){const dx=k.x-p.x,dz=k.z-p.z,d=Math.hypot(dx,dz)||1;T.bx=p.x+dx/d*.75-k.x;T.bz=p.z+dz/d*.75-k.z}}else{const dx=p.x-k.x;T.bx=dx/2-Math.sign(dx)*.4;T.bz=-.3}stand();T.ry=toP()};
   const at=(tx,tz)=>Math.hypot(tx-k.ox,tz-k.oz)<.15;
   switch(act){
     case'talk':T.ry=dirP*.5;T.hy=dirP*.6;T.hx=0;T.mo=.5+.5*s(t*11+role*2);if(!role){T.aRx=-1.2+.25*s(t*5);T.eR=-1.3}break;
-    case'exit':stand();T.bx=-4.8-k.x;T.bz=G.ZB+.9-k.z;T.hx=.3;if(at(T.bx,T.bz)){k.absent=true;k.mesh.visible=false}break;
+    case'write':T.hx=.42;T.rx=.2;T.aRx=-.85;T.eR=-.95;T.aRz=.05*s(t*7+ph);T.hy=0;break;
+    case'sit':T.by=.2;T.rx=-.1;T.lL=-1.5;T.nL=.2;T.lR=-1.5;T.nR=.25;T.aLx=T.aRx=.5;T.eL=T.eR=-.2;T.hx=.3;T.mo=.4;sad=noWalk=true;break;
+    case'wander':stand();run=true;T.bx=ev.tx-k.x;T.bz=ev.tz-k.z;if(at(T.bx,T.bz)){T.hy=.9*s(t*1.5);T.ry=Math.PI}break;
+    case'exit':{const ex=G.exitPos||[-4.8,G.ZB+.9];stand();T.bx=ex[0]-k.x;T.bz=ex[1]-k.z;T.hx=G.exitPos?0:.3;if(at(T.bx,T.bz)){k.absent=true;k.mesh.visible=false}}break;
     case'lineup':stand();T.bx=-4.4+(k.col+k.row*4)*.62-k.x;T.bz=G.ZB+1.1-k.z;if(at(T.bx,T.bz)){T.ry=-Math.PI/2;T.hy=.3*s(t+ph)}break;
     case'attn':T.hx=0;T.hy=0;T.rx=-.03;break;
     case'look':{let a=Math.atan2(p.x-k.x,p.z-k.z);T.hy=clamp(a,-1.4,1.4);T.ry=st?a:clamp(a,-.6,.6);T.hx=-.4;T.mo=.4+.3*s(t*6+ph);if(k.i%3===0){T.aRx=-2.3;T.eR=-.1;T.aRz=clamp(a,-.6,.6)}}break;
@@ -769,10 +906,10 @@ function pose(k,t,dt){
   const dx=T.bx-k.ox,dz=T.bz-k.oz,dd=Math.hypot(dx,dz);let moving=false;
   if(dd>.01){const m=Math.min(dd,(run?4.2:2.3)*dt);k.ox+=dx/dd*m;k.oz+=dz/dd*m;moving=dd>.1&&!noWalk;k.wp=(k.wp||0)+m*(run?3.4:4.6)}
   if(moving){const c=k.wp;T.by=.62+(run?Math.abs(s(c))*.03:0);T.ry=Math.atan2(dx,dz);T.rx=run?.22:.05;T.rz=0;T.lL=.65*s(c);T.lR=-.65*s(c);T.nL=Math.max(0,s(c-1.2));T.nR=Math.max(0,-s(c-1.2));T.aLx=-.5*s(c);T.aRx=.5*s(c);T.eL=T.eR=run?-1.3:-.3;T.aLz=-.07;T.aRz=.07;T.hx=T.hy=T.hz=0;T.ch=0}
-  const c=k.cur||(k.cur=Object.assign({},T)),a=1-Math.exp(-11*dt);
+  const c=k.cur||(k.cur=Object.assign({},T)),a=1-Math.exp(-9*dt);
   for(const n in T){if(n==='ry'){let d=T.ry-c.ry;d=Math.atan2(s(d),Math.cos(d));c.ry+=d*a}else c[n]+=(T[n]-c[n])*a}
   if(sel&&!moving){let hy=Math.atan2(CAM.x-k.x-k.ox,CAM.z-k.z-k.oz)-c.ry;c.hy=clamp(Math.atan2(s(hy),Math.cos(hy)),-1.3,1.3);c.hx=Math.min(c.hx,.1)}
-  j.b.position.set(k.ox+jx,c.by,k.oz);j.b.rotation.set(c.rx,c.ry,c.rz);j.head.rotation.set(c.hx,c.hy,c.hz);
+  const full=noWalk||Math.abs(c.rz)>.9;j.b.position.set(k.ox+jx,c.by,k.oz);j.b.rotation.set(full?c.rx:c.rx*.3,c.ry,full?c.rz:c.rz*.4);j.sp.rotation.set(full?0:c.rx*.7,c.hy*.18,full?0:c.rz*.6);j.sp.scale.y=1+.012*s(t0*1.6+ph);j.head.rotation.set(c.hx,c.hy*.82,c.hz);
   j.aL.rotation.set(c.aLx,0,c.aLz);j.eL.rotation.x=c.eL;j.aR.rotation.set(c.aRx,0,c.aRz);j.eR.rotation.x=c.eR;
   j.lL.rotation.x=c.lL;j.nL.rotation.x=c.nL;j.lR.rotation.x=c.lR;j.nR.rotation.x=c.nR;
   if(k.chair)k.chair.rotation.z=-side*1.35*c.ch;
@@ -797,17 +934,35 @@ function buildScene(){
       if(tg){const a=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,4),new THREE.MeshBasicMaterial({color:0xffd23f}));a.rotation.x=Math.PI;a.position.set(x,2.2,z+sd*.7);scene.add(a);G.arrow=a}}
     box(3,1.1,.06,0x8a6a45,-11,1.7,-2.17);plane(2.8,.95,tex(512,176,(g,w,h)=>{g.fillStyle='#f3e6c4';g.fillRect(0,0,w,h);txt(g,'לוח מודעות',w/2,40,'bold 40px','#7a5433');txt(g,`יום ${D.n}: ${D.plan.map(p=>p.t.split(':')[0]).slice(0,4).join(' · ')}`,w/2,110,'26px','#3a2a17')}),-11,1.7,-2.13,0);
     for(let i=0;i<8;i++)box(.5,1.5,.3,[0x3b6ea5,0xb5532f,0x23583f,0x8a6a1c][i%4],4.2+i*.55,.75,2.02);
-  }else if(r==='yard'){
-    scene.background=new THREE.Color(0x9fd3f5);
-    const gr=new THREE.Mesh(new THREE.PlaneGeometry(90,90),M(0x8fb774));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);G.ZB=-11;G.ZF=9;
-    box(11,.02,8,0x9aa3ab,0,.01,-6).receiveShadow=true;box(10.4,.03,.08,0xffffff,0,.02,-2.3);box(10.4,.03,.08,0xffffff,0,.02,-9.7);box(.08,.03,7.4,0xffffff,-5.2,.02,-6);box(.08,.03,7.4,0xffffff,5.2,.02,-6);box(.08,.03,7.4,0xffffff,0,.02,-6);
-    sph(.16,0xffffff,.6,.16,-5.2);
-    for(const [x,z,w,d] of [[0,-11,26,.08],[-13,-1,.08,20],[13,-1,.08,20]]){box(w,.06,d,0x6f7f8c,x,1.5,z);box(w,.06,d,0x6f7f8c,x,.8,z)}
-    for(let i=-13;i<=13;i+=2){box(.1,1.7,.1,0x6f7f8c,i,.85,-11);box(.1,1.7,.1,0x6f7f8c,-13,.85,i*.77-1);box(.1,1.7,.1,0x6f7f8c,13,.85,i*.77-1)}
-    for(const [x,z] of [[-15,-13],[14,-14],[-16,-4],[16,-6],[-8,-15],[6,-15]]){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2,.28,2.2,10),M(0x7a5433));tr.position.set(x,1.1,z);scene.add(tr);sph(1.5,0x3f8f4f,x,3.1,z);sph(1,0x4a9d5a,x+.8,2.6,z+.3)}
-    box(22,6,1,0xe8dcc0,0,3,9);box(1.6,2.4,.1,0x7a5433,0,1.2,8.45);
-    for(let i=-4;i<=4;i++)if(i)plane(1.4,1.1,tex(64,48,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#9fd3f5';g.fillRect(4,4,w-8,h-8);g.fillStyle='#fff';g.fillRect(w/2-2,0,4,h)}),i*2.3,3.6,8.49,Math.PI);
-    box(2.2,.08,.5,0x8a6a45,-7,.5,-1.5);box(2.2,.08,.5,0x8a6a45,7.5,.5,-3);
+  }else if(OUT(r)){
+    const trip=r==='trip',bus=r==='bus';scene.background=new THREE.Color(0x9fd3f5);
+    const gr=new THREE.Mesh(new THREE.PlaneGeometry(140,140),M(trip?0x9db56f:0x8fb774));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);G.ZB=-11;G.ZF=9;
+    const tree=(x,z,q=1)=>{const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2*q,.28*q,2.2*q,10),M(0x7a5433));tr.position.set(x,1.1*q,z);tr.castShadow=true;scene.add(tr);sph(1.5*q,0x3f8f4f,x,3.1*q,z).castShadow=true;sph(1*q,0x4a9d5a,x+.8*q,2.6*q,z+.3)};
+    if(trip){
+      box(3.2,.02,60,0xc9b48a,0,.01,-4).receiveShadow=true;
+      for(let x=-13;x<=13;x+=2.1){const m=sph(1.5+((x*7+20)%3)*.3,0x8d8f94,x,.5,-12);m.scale.y=1.35}
+      for(const [x,z,q] of [[-34,-46,16],[12,-52,21],[40,-40,14],[-52,-12,12],[52,-4,13],[-20,40,15],[30,44,17]])sph(q,0x7fa35c,x,-q*.4,z);
+      for(const [x,z,q] of [[-9,-7,1.1],[9,-8,1.2],[-12,-1,1],[12,1,1.3],[-7,5,1],[7.5,6,.9],[-14,7,1.2],[14,-5,1],[-4,8.5,.8],[4.5,9,1],[-11,-10,.9],[11,5,.8]])tree(x,z,q);
+      box(50,.02,2.2,0x6fb6e0,0,.015,6.6);for(let i=0;i<9;i++)sph(.25+(i%3)*.12,0x9a9ca1,-12+i*3,.1,5.4+(i%2)*2.3);
+      box(3,.02,2.2,0xb5532f,6,.013,-4);box(.5,.3,.4,0x8a6a45,6.6,.16,-4.3);
+    }else if(bus){
+      box(70,.02,7,0x4a4d52,0,.01,-12).receiveShadow=true;for(let x=-30;x<30;x+=4)box(1.8,.025,.14,0xffffff,x,.02,-12.6);box(70,.14,.4,0xb9c2c8,0,.07,-8.3);
+      const B=box(8.6,2.5,2.5,0xf2c230,0,1.65,-10);B.castShadow=true;box(8.6,.25,2.52,0x1c2333,0,.62,-10);
+      plane(8,1,tex(512,64,(g,w,h)=>{g.fillStyle='#f2c230';g.fillRect(0,0,w,h);for(let i=0;i<7;i++){g.fillStyle='#bfe3f7';g.fillRect(14+i*72,6,58,52)}}),0,2.15,-8.74,0);
+      box(1,1.9,.06,0x2a2f3a,-3.3,1.25,-8.73);for(const x of [-2.9,2.9]){const wl=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,18),M(0x15181f));wl.rotation.x=Math.PI/2;wl.position.set(x,.48,-8.8);scene.add(wl)}
+      plane(2.4,.4,tex(384,64,(g,w,h)=>{g.fillStyle='#1c2333';g.fillRect(0,0,w,h);txt(g,'הסעת תלמידים',w/2,h/2+2,'bold 36px','#f2c230')}),1.2,1.05,-8.73,0);
+      G.exitPos=[-3.3,-8.1];for(const [x,z] of [[-12,-5],[12,-4],[-13,4],[13,5]])tree(x,z);
+      box(22,6,1,0xe8dcc0,0,3,9);box(1.6,2.4,.1,0x7a5433,0,1.2,8.45);
+    }else{
+      box(11,.02,8,0x9aa3ab,0,.01,-6).receiveShadow=true;box(10.4,.03,.08,0xffffff,0,.02,-2.3);box(10.4,.03,.08,0xffffff,0,.02,-9.7);box(.08,.03,7.4,0xffffff,-5.2,.02,-6);box(.08,.03,7.4,0xffffff,5.2,.02,-6);box(.08,.03,7.4,0xffffff,0,.02,-6);
+      sph(.16,0xffffff,.6,.16,-5.2);
+      for(const [x,z,w,d] of [[0,-11,26,.08],[-13,-1,.08,20],[13,-1,.08,20]]){box(w,.06,d,0x6f7f8c,x,1.5,z);box(w,.06,d,0x6f7f8c,x,.8,z)}
+      for(let i=-13;i<=13;i+=2){box(.1,1.7,.1,0x6f7f8c,i,.85,-11);box(.1,1.7,.1,0x6f7f8c,-13,.85,i*.77-1);box(.1,1.7,.1,0x6f7f8c,13,.85,i*.77-1)}
+      for(const [x,z] of [[-15,-13],[14,-14],[-16,-4],[16,-6],[-8,-15],[6,-15]])tree(x,z);
+      box(22,6,1,0xe8dcc0,0,3,9);box(1.6,2.4,.1,0x7a5433,0,1.2,8.45);
+      for(let i=-4;i<=4;i++)if(i)plane(1.4,1.1,tex(64,48,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#9fd3f5';g.fillRect(4,4,w-8,h-8);g.fillStyle='#fff';g.fillRect(w/2-2,0,4,h)}),i*2.3,3.6,8.49,Math.PI);
+      box(2.2,.08,.5,0x8a6a45,-7,.5,-1.5);box(2.2,.08,.5,0x8a6a45,7.5,.5,-3);
+    }
   }else{
     const wall={A:0xdcecf8,B:0xfae6cf,zal:0xf3ead6,dining:0xe6f0f2,office:0xefe6d2}[r],X=6.6,ZF=2.4,ZB=r==='office'?-6:-9.8,Hh=3.3,L=ZF-ZB,zc=(ZF+ZB)/2;
     scene.background=new THREE.Color(wall);
@@ -827,38 +982,40 @@ function buildScene(){
     if(r==='A'||r==='B'){
       box(5.3,1.75,.06,0x6b4a2b,0,1.8,ZF-.03);
       {const c=document.createElement('canvas');c.width=1024;c.height=308;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;G.board={g:c.getContext('2d'),t};plane(5,1.5,t,0,1.8,ZF-.07,Math.PI);drawBoard()}
+      {const c=document.createElement('canvas');c.width=320;c.height=400;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;G.pboard={g:c.getContext('2d'),t};plane(1.5,1.9,t,X-.02,1.75,.9,-Math.PI/2);drawPBoard()}
       box(1.6,.76,.7,0x8a5c30,-3.6,.38,1.2);
       plane(5.2,.34,tex(1024,64,(g,w,h)=>{g.fillStyle='#fffdf2';g.fillRect(0,0,w,h);const L='אבגדהוזחטיכלמנסעפצקרשת';for(let i=0;i<22;i++){g.fillStyle=['#b5532f','#1c3d6e','#23583f','#8a6a1c'][i%4];g.font='bold 40px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(L[i],w-24-i*46,h/2+2)}}),0,2.95,ZF-.07,Math.PI);
       for(const x of [-5.9,5.9]){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.35,12),M(0xb5532f));pot.position.set(x,.175,1.7);scene.add(pot);sph(.36,0x3f8f4f,x,.7,1.7);sph(.24,0x4a9d5a,x+.12,1.02,1.75)}
     }else if(r==='zal'){
       box(2,2.8,.5,0x6b4a2b,0,1.4,ZF-.25);
       plane(1.5,2.2,tex(256,384,(g,w,h)=>{g.fillStyle='#7b1e2b';g.fillRect(0,0,w,h);g.lineWidth=10;g.strokeStyle='#e3b94a';g.strokeRect(16,16,w-32,h-32);g.fillStyle='#e3b94a';g.beginPath();g.moveTo(88,150);g.lineTo(104,112);g.lineTo(128,144);g.lineTo(152,112);g.lineTo(168,150);g.closePath();g.fill();g.fillRect(88,156,80,14)}),0,1.35,ZF-.51,Math.PI);
-      for(const z of [-2.8,-4.6,-6.4]){const d=box(10.4,.04,.5,0x7b5230,0,.58,z+.4);d.castShadow=d.receiveShadow=true;box(10.4,.56,.04,0x6b4a2b,0,.28,z+.64)}
+      for(const z of [-2.8,-4.6,-6.4]){const d=box(10.4,.04,.5,0x7b5230,0,.64,z+.44);d.castShadow=d.receiveShadow=true;box(10.4,.62,.04,0x6b4a2b,0,.31,z+.7)}
     }else if(r==='dining'){
-      for(const z of [-2.8,-4.6,-6.4]){const d=box(10.6,.04,.75,0xf4f1ea,0,.58,z+.46);d.castShadow=d.receiveShadow=true;for(const x of [-5,0,5])box(.1,.56,.6,0xb9c2c8,x,.28,z+.46)}
+      for(const z of [-2.8,-4.6,-6.4]){const d=box(10.6,.04,.75,0xf4f1ea,0,.64,z+.5);d.castShadow=d.receiveShadow=true;for(const x of [-5,0,5])box(.1,.62,.6,0xb9c2c8,x,.31,z+.5)}
       box(5,.9,.8,0xb9c2c8,1,.45,ZB+.5);[0xd98b3a,0xc9c36a,0xb5532f,0xe8e2c8].forEach((c,i)=>box(.9,.12,.55,c,-.6+i*1.1,.96,ZB+.5));
     }else{
       box(2.6,.78,1.1,0x5c3d22,0,.39,-2.4);box(.5,.03,.35,0xffffff,.5,.8,-2.3);box(.35,.06,.26,0x7b1e2b,-.6,.82,-2.3);
-      const pk={i:0,name:`המנהל`,x:0,z:-3.4,stand:false,skin:0xf0c9a0,kip:0x15181f,ev:null,shirt:0x1b2130,beard:1};kidMesh(pk,'office');pose(pk,0,1);pk.tag.visible=false;pk.mesh.scale.set(1.3,1.3,1.3);
+      setAdult(0x1b2130,1);
     }
   }
+  if(G.st&&G.st.party)for(let i=0;i<16;i++){sph(.2,[0xd6452f,0x2f6fb5,0xf2c230,0x2f9e6e,0x8a4fb5][i%5],-5.6+i*.75,2.8+.14*Math.sin(i*2),-1.4-((i*3)%6)*1.3);box(.01,.5,.01,0x888888,-5.6+i*.75,2.45,-1.4-((i*3)%6)*1.3)}
   G.kids.forEach(k=>kidMesh(k,r));G.lights=[scene.children[0],dl];G.li=[2.1,1.9];G.bg0=scene.background.clone();
   if(r==='A'||r==='B')G.obs=G.kids.map(k=>[k.x-.55,k.x+.55,k.z-.4,k.z+.8]);else if(r==='zal'||r==='dining')G.obs=[-2.8,-4.6,-6.4].map(z=>[-5.5,5.5,z-.4,z+.9]);
-  if(r!=='yard'&&r!=='office')for(let z=-1;z>G.ZB;z-=3)for(const x of [-3,3])box(1.3,.05,.35,new THREE.MeshBasicMaterial({color:0xffffff}),x,3.27,z);
-  if(r==='yard'){const n=500,pos=new Float32Array(n*6);for(let i=0;i<n;i++){const x=Math.random()*30-15,y=Math.random()*9,z=Math.random()*26-15;pos.set([x,y,z,x+.03,y-.35,z],i*6)}const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));G.rain=new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0xdfeaf2,transparent:true,opacity:0}));G.rain.visible=false;scene.add(G.rain)}
-  if(r==='B'){const k=rnd(G.kids);k.absent=true;k.mesh.visible=false;k.ox=-4.8-k.x;k.oz=G.ZB+.9-k.z}
+  if(!OUT(r)&&r!=='office')for(let z=-1;z>G.ZB;z-=3)for(const x of [-3,3])box(1.3,.05,.35,new THREE.MeshBasicMaterial({color:0xffffff}),x,3.27,z);
+  if(OUT(r)){const n=500,pos=new Float32Array(n*6);for(let i=0;i<n;i++){const x=Math.random()*30-15,y=Math.random()*9,z=Math.random()*26-15;pos.set([x,y,z,x+.03,y-.35,z],i*6)}const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));G.rain=new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0xdfeaf2,transparent:true,opacity:0}));G.rain.visible=false;scene.add(G.rain)}
+  if(r==='B'&&!G.meet&&!G.test){const k=rnd(G.kids);k.absent=true;k.mesh.visible=false;k.ox=-4.8-k.x;k.oz=G.ZB+.9-k.z}
   camUpdate(0);
 }
 const keys={};
 function collide(){
   if(!G)return;const r=G.room,m=.25;
   for(const o of G.obs){if(CAM.x>o[0]-m&&CAM.x<o[1]+m&&CAM.z>o[2]-m&&CAM.z<o[3]+m){const d=[CAM.x-(o[0]-m),(o[1]+m)-CAM.x,CAM.z-(o[2]-m),(o[3]+m)-CAM.z],i=d.indexOf(Math.min(...d));if(i===0)CAM.x=o[0]-m;else if(i===1)CAM.x=o[1]+m;else if(i===2)CAM.z=o[2]-m;else CAM.z=o[3]+m}}
-  if(r==='hall'){CAM.x=clamp(CAM.x,-14.4,12.4);CAM.z=clamp(CAM.z,-1.75,1.75)}else if(r==='yard'){CAM.x=clamp(CAM.x,-12.4,12.4);CAM.z=clamp(CAM.z,-10.4,8)}else{CAM.x=clamp(CAM.x,-6.15,6.15);CAM.z=clamp(CAM.z,(G.ZB||-9.8)+.45,(G.ZF||2.4)-.5)}
+  if(r==='hall'){CAM.x=clamp(CAM.x,-14.4,12.4);CAM.z=clamp(CAM.z,-1.75,1.75)}else if(OUT(r)){CAM.x=clamp(CAM.x,-12.4,12.4);CAM.z=clamp(CAM.z,-10.4,8)}else{CAM.x=clamp(CAM.x,-6.15,6.15);CAM.z=clamp(CAM.z,(G.ZB||-9.8)+.45,(G.ZF||2.4)-.5)}
 }
 function camUpdate(dt){
   if(!G)return;let mv=0,pT=null;const a=1-Math.exp(-7*dt);
   if(G.goto&&!G.evs.includes(G.goto))G.goto=null;
-  if(G.panel){const k=G.panel.kid,kx=k.x+(k.ox||0),kz=k.z+(k.oz||0),d=Math.hypot(kx-CAM.x,kz-CAM.z)||1;CAM.yawT=Math.atan2(-(kx-CAM.x),-(kz-CAM.z));const hy=k.cur?k.cur.by+.55:(k.ay||1.2);pT=-Math.atan2(1.62-hy,d)*.9}
+  if(G.panel||G.talk){const k=G.panel?G.panel.kid:G.talk,kx=k.x+(k.ox||0),kz=k.z+(k.oz||0),d=Math.hypot(kx-CAM.x,kz-CAM.z)||1;CAM.yawT=Math.atan2(-(kx-CAM.x),-(kz-CAM.z));const hy=k.cur?k.cur.by+.55:(k.ay||1.2);pT=-Math.atan2(1.62-hy,d)*.9}
   else if(G.goto){const w=G.path[0],dx=w[0]-CAM.x,dz=w[1]-CAM.z,d=Math.hypot(dx,dz),st=Math.min(d,6.5*dt);if(d>1e-4){CAM.x+=dx/d*st;CAM.z+=dz/d*st}mv=1;
     const k=G.goto.kid,last=G.path.length===1;CAM.yawT=last&&d<1.6?Math.atan2(-(k.x+(k.ox||0)-CAM.x),-(k.z+(k.oz||0)-CAM.z)):Math.atan2(-dx,-dz);pT=-.15;
     if(d<.1){G.path.shift();if(!G.path.length)showPanel(G.goto)}}
@@ -911,6 +1068,7 @@ function loop(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
   if(G){update(dt);if(G&&scene&&renderer){
     const w=cv.clientWidth,h=cv.clientHeight;if(w&&h&&(w!==lastW||h!==lastH)){lastW=w;lastH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+    {const ft=CAM.fovT||60;if(Math.abs(camera.fov-ft)>.1){camera.fov+=(ft-camera.fov)*.2;camera.updateProjectionMatrix()}}
     animate(ts/1000,dt);renderer.render(scene,camera);updateBubbles();hud();ambient(G.mode==='play'&&!G.over?.015+(100-G.O)/100*.11+G.evs.length*.02+(G.rainC||0)*.12:0)}}
   requestAnimationFrame(loop);
 }
@@ -927,15 +1085,17 @@ const endDrag=e=>{
   for(const ev of G.evs){const p=project(ev.kid,-.1);if(p.behind)continue;const d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=ev}}
   if(best&&bd<Math.max(50,r.width*.07))openEv(best);
 };
+cv.addEventListener('wheel',e=>{e.preventDefault();CAM.fovT=clamp((CAM.fovT||60)+Math.sign(e.deltaY)*7,26,72)},{passive:false});
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=>drag=null);
-addEventListener('keydown',e=>{if(!G)return;if(['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3'].includes(e.code))choose(+e.code.slice(-1)-1);keys[e.code]=true;
+addEventListener('keydown',e=>{if(!G)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3'].includes(e.code)){const n=+e.code.slice(-1)-1;G.talk?talkChoose(n):choose(n)}keys[e.code]=true;
+  if(G.mode==='play'&&!e.repeat){const pi='ZXCV'.indexOf(e.code.slice(-1));if(/^Key[ZXCV]$/.test(e.code))phrase(pi);if(e.code==='KeyB')writeBoard();if(e.code==='KeyR')ask()}
   if((e.code==='Space'||e.code==='KeyF')&&G.mode==='play'&&!G.panel){const ev=G.evs.slice().sort((a,b)=>a.left-b.left)[0];if(ev)openEv(ev)}
-  if($('#game').classList.contains('on')&&/^(Arrow|Key[WASDQEF]|Space)/.test(e.code)){e.preventDefault();if(G.goto&&/^(ArrowUp|ArrowDown|Key[WASD])/.test(e.code)){if(G.goto.el)G.goto.el.classList.remove('sel');G.goto=null}}});
+  if($('#game').classList.contains('on')&&/^(Arrow|Key[WASDQEFZXCVBR]|Space)/.test(e.code)){e.preventDefault();if(G.goto&&/^(ArrowUp|ArrowDown|Key[WASD])/.test(e.code)){if(G.goto.el)G.goto.el.classList.remove('sel');G.goto=null}}});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 $('#bStart').onclick=()=>{beep(1,.01,'sine',.001);startDay()};
 $('#bMute').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}muted=!muted;$('#bMute').textContent=muted?'🔇':'🔊'};
 $('#bQuit').onclick=()=>{if(confirm('לצאת לתפריט? ההתקדמות של היום הנוכחי לא תישמר.'))goMenu()};goMenu();
-window.__T={spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
+window.__T={phrase,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
 </script>
 </body>
 </html>
