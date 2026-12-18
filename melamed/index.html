@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>המלמד · משחק תלמוד תורה</title>
+<meta name="claude:search" content="משחק תלת-ממד בעברית שבו השחקן הוא מלמד בתלמוד תורה ורואה את הכיתה מהעיניים שלו. הולכים בין התלמידים, מגיבים להפרעות, כותבים על הלוח, שואלים שאלות ונותנים הוראות במילים חופשיות שהתלמידים מבצעים. סימולטור מורה, משחק ניהול כיתה, יום לימודים עם חגים וטיול שנתי.">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#17233d;font-family:"Segoe UI","Heebo","Rubik",Arial,sans-serif;color:#1c2333}
@@ -79,7 +80,8 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #dock{background:#fffdf6;border-radius:12px;padding:8px 10px;margin-top:6px;min-height:150px}
 #powers{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 #powers button kbd,.acts button kbd{background:#17233d;color:#fff;border-radius:5px;padding:0 5px;font-family:inherit;font-size:12px}
-#sayBox{flex:1 1 100%;font:inherit;font-size:16px;padding:7px 10px;border:2px solid #1f6f54;border-radius:10px;direction:rtl;background:#f3fbf7}
+.sayrow{flex:1 1 100%;display:flex;gap:6px}#bMic.rec{background:#ffe3e0;border-color:#d6452f}
+#sayBox{flex:1;font:inherit;font-size:16px;padding:7px 10px;border:2px solid #1f6f54;border-radius:10px;direction:rtl;background:#f3fbf7}
 #powers button{flex:1;min-width:84px;border:2px solid #c9d1e3;background:#fff;border-radius:10px;font-size:14px;font-weight:800;padding:6px}
 #powers button:disabled{opacity:.4;cursor:not-allowed}
 .hint{color:#5b6781;font-size:15px;padding:14px 4px;text-align:center}
@@ -161,9 +163,9 @@ const SAY={B:{'💬':`ואז אמרתי לו, אתה לא תאמין...`,'✈️
   dining:{'🍞':`אני נורא רעב!`,'🥤':`אופס... נשפך.`,'🥦':`תתפוס!`,'🙏':`מי לקח לי את הכף?`,'🍗':`אני לא אוהב את זה.`,'🔁':`אני הייתי כאן קודם!`}};
 const REACT={good:[`תודה, הרב.`,`בסדר, הרב!`,`אני חוזר ללמוד.`,`הבנתי, הרב.`],mid:[`טוב...`,`בסדר.`,`אוף, טוב.`],bad:[`זה לא פייר!`,`אבל הרב...`,`למה רק אני?`]};
 let heVoice=null;
-function pickVoice(){try{const v=speechSynthesis.getVoices();heVoice=v.find(x=>/^(he|iw)/i.test(x.lang))||null}catch(e){}const el=document.querySelector('#voiceInfo');if(el)el.textContent=heVoice?`🗣️ נמצא קול עברי במחשב: התלמידים ידברו בקול.`:`🗣️ לא נמצא קול עברי בדפדפן הזה, אז הדיבור יופיע רק בבועות.`}
+function pickVoice(){try{const v=speechSynthesis.getVoices();heVoice=v.find(x=>/^(he|iw)/i.test(x.lang))||null}catch(e){}const el=document.querySelector('#voiceInfo');if(el)el.textContent=AI?`🧠 הבנת עברית מלאה פעילה: אפשר לכתוב או לומר כל הוראה, במילים שלך.`:heVoice?`🗣️ נמצא קול עברי במחשב: התלמידים ידברו בקול.`:`🗣️ לא נמצא קול עברי בדפדפן הזה, אז הדיבור יופיע רק בבועות.`}
 if('speechSynthesis' in window){try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-function speak(t,kid){if(muted||!heVoice)return;try{if(speechSynthesis.speaking)return;const u=new SpeechSynthesisUtterance(t.replace(/[^\u0590-\u05ff\s,.!?'-]/g,' '));u.voice=heVoice;u.lang=heVoice.lang;u.pitch=kid?1.8:.7;u.rate=kid?1.15:1;u.volume=.9;speechSynthesis.speak(u)}catch(e){}}
+function speak(t,kid){if(muted)return;if(TTS){try{const pr=TTS.speak(t.replace(/[^\u0590-\u05ff\s,.!?'-]/g,' '),{voice:kid?'airy':'rounded',language:'he',rate:kid?1.15:1});if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}return}if(!heVoice)return;try{if(speechSynthesis.speaking)return;const u=new SpeechSynthesisUtterance(t.replace(/[^\u0590-\u05ff\s,.!?'-]/g,' '));u.voice=heVoice;u.lang=heVoice.lang;u.pitch=kid?1.8:.7;u.rate=kid?1.15:1;u.volume=.9;speechSynthesis.speak(u)}catch(e){}}
 function say(k,t,me){
   if(!G||!t)return;const el=document.createElement('div');el.className='say'+(me?' me':'');el.textContent=t;document.querySelector('#bubs').appendChild(el);G.says=(G.says||[]).filter(y=>{if(y.k===k&&y.me===!!me){y.el.remove();return false}return true});G.says.push({k,el,until:performance.now()+(me?2600:3200),me:!!me});if(t!=='...')speak(t,!me);
 }
@@ -399,41 +401,70 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const PTYPE={calm:`🤫 הרגעה`,praise:`👏 שבח`,cmd:`☝️ הוראה`,humor:`😄 הומור`};
 function phrEditor(){
   modal(`<h3>✏️ המשפטים שלי</h3><p>כתוב ארבעה משפטים שלך. בזמן השיעור אומרים אותם במקשים Z, X, C, V. סוג המשפט קובע את ההשפעה שלו.</p>`+save.phr.map((p,i)=>`<div class="prow"><kbd>${'ZXCV'[i]}</kbd><input id="pt${i}" maxlength="40" value="${esc(p.t)}"><select id="py${i}">${Object.keys(PTYPE).map(k=>`<option value="${k}" ${k===p.ty?'selected':''}>${PTYPE[k]}</option>`).join('')}</select></div>`).join('')+
-    `<p class="snotes"><b>התלמידים עושים מה שאתה אומר.</b> למשל: שקט · לשבת · לעמוד · לקפוץ · לרקוד · לרוץ · להסתובב · לא לזוז · רגל אחת · על הרצפה · לנוח · להתפלל · ידיים למעלה · ידיים על הראש · לגעת באף · קידה · לעצום עיניים · להסתכל למעלה · לחלון · אחורה · לצאת · לאכול · לקרוא · ללחוש · לענות בקול רם · לנקות · זוגות · שלום · כפיים · לשיר · לפתוח חומש · בואו אליי · לכבות או להדליק אור. שם של תלמיד במשפט: רק הוא עושה.</p><p class="snotes">🤫 הרגעה מעלה סדר ומאריכה את הסבלנות · 👏 שבח מעלה חיות וקשר · ☝️ הוראה מעלה סדר מהר, על חשבון חיות · 😄 הומור מעלה חיות, על חשבון קצת סדר. משפט שחוזרים עליו שוב ושוב נחלש.</p><div class="row"><button class="big" id="pok">שמור</button></div>`);
+    `<p class="snotes">${AI?`<b>🧠 הבנת עברית מלאה פעילה:</b> כתוב את המשפטים במילים שלך, והתלמידים יבינו. `:''}<b>התלמידים עושים מה שאתה אומר.</b> למשל: שקט · לשבת · לעמוד · לקפוץ · לרקוד · לרוץ · להסתובב · לא לזוז · רגל אחת · על הרצפה · לנוח · להתפלל · ידיים למעלה · ידיים על הראש · לגעת באף · קידה · לעצום עיניים · להסתכל למעלה · לחלון · אחורה · לצאת · לאכול · לקרוא · ללחוש · לענות בקול רם · לנקות · זוגות · שלום · כפיים · לשיר · לפתוח חומש · בואו אליי · לכבות או להדליק אור. שם של תלמיד במשפט: רק הוא עושה.</p><p class="snotes">🤫 הרגעה מעלה סדר ומאריכה את הסבלנות · 👏 שבח מעלה חיות וקשר · ☝️ הוראה מעלה סדר מהר, על חשבון חיות · 😄 הומור מעלה חיות, על חשבון קצת סדר. משפט שחוזרים עליו שוב ושוב נחלש.</p><div class="row"><button class="big" id="pok">שמור</button></div>`);
   $('#pok').onclick=()=>{save.phr.forEach((p,i)=>{p.t=$('#pt'+i).value.trim()||p.t;p.ty=$('#py'+i).value});persist();closeModal();if(G&&G.mode==='play'&&!G.panel)idleDock()};
 }
+/* ---------- understanding what the teacher says ---------- */
+const ACTD={attn:`לשבת יפה, להקשיב, להפסיק את מה שעושים`,standup:`לעמוד`,floor:`לשבת על הרצפה`,jump:`לקפוץ`,spin:`להסתובב במקום`,dance:`לרקוד`,runabout:`לרוץ`,oneleg:`לעמוד על רגל אחת`,freeze:`לקפוא בלי לזוז`,nap:`להניח ראש, לנוח, לישון`,pray:`להתפלל`,armsup:`להרים שתי ידיים`,tpose:`ידיים לצדדים`,stress:`ידיים על הראש`,nose:`לגעת באף`,bow:`קידה`,eyes:`לעצום עיניים`,lookup:`להסתכל למעלה`,lookwin:`להסתכל לחלון`,turnback:`להסתובב אחורה`,eat:`לאכול או לשתות`,read:`לקרוא מהספר`,write:`לכתוב, לפתוח ספר או מחברת`,chat:`ללחוש, לדבר עם חבר`,shout:`לענות או לקרוא בקול רם`,under:`להתכופף, לנקות, להרים מהרצפה`,pair:`לפנות לחבר שליד, חברותא`,wave:`לנופף לשלום`,hand:`להרים יד, להצביע`,clap:`למחוא כפיים`,sing:`לשיר`,handhop:`לקפוץ משמחה`,giggle:`לצחוק`,gather:`לבוא אל המלמד, להתאסף סביבו`,outside:`לצאת מהחדר ולחזור`,dark:`לכבות את האור בחדר`,light:`להדליק את האור בחדר`};
+const ANOTE={attn:`מקשיבים`,standup:`נעמדים`,floor:`יושבים על הרצפה`,jump:`קופצים`,spin:`מסתובבים`,dance:`רוקדים`,runabout:`רצים`,oneleg:`עומדים על רגל אחת`,freeze:`קופאים במקום`,nap:`נחים`,pray:`מתפללים`,armsup:`מרימים ידיים`,tpose:`פורשים ידיים`,stress:`ידיים על הראש`,nose:`נוגעים באף`,bow:`קדים קידה`,eyes:`עוצמים עיניים`,lookup:`מסתכלים למעלה`,lookwin:`מסתכלים לחלון`,turnback:`מסתובבים אחורה`,eat:`אוכלים`,read:`קוראים`,write:`כותבים`,chat:`לוחשים`,shout:`עונים בקול`,under:`מתכופפים ומנקים`,pair:`פונים לחבר`,wave:`מנופפים`,hand:`מרימים יד`,clap:`מוחאים כפיים`,sing:`שרים`,handhop:`קופצים משמחה`,giggle:`צוחקים`,gather:`באים אליך`,outside:`יוצאים וחוזרים`,dark:`האור כבה`,light:`האור נדלק`,hush:`משתתקים`,sit:`יושבים במקומות`};
 const NOISY=['talk','laugh','drum','shout','noise','sing','snatch','fight','race','handhop'],AWAY=['walk','run','dribble','climb','wander','queue','brag','point'];
-// words the students understand: [pattern, action, what happens]
-const PWORDS=[[/לא לזוז|אל תזוזו|פסל|לקפוא|קפאו/,'freeze',`כולם קופאים במקום כמו פסלים`],[/לקפוץ|קפצו|קפיצ/,'jump',`כולם קופצים`],[/להסתובב|הסתובבו|סיבוב/,'spin',`כולם מסתובבים במקום`],[/לרקוד|רקדו|ריקוד/,'dance',`כולם רוקדים`],[/לרוץ|רוצו|ריצה/,'runabout',`כולם רצים`],
-  [/רגל אחת|להרים רגל/,'oneleg',`כולם עומדים על רגל אחת`],[/רצפה/,'floor',`כולם יושבים על הרצפה`],[/לישון|לנוח|ראש על השולחן|מנוחה|לילה טוב/,'nap',`כולם מניחים את הראש ונחים`],[/להתפלל|תפילה|מודה אני|שמע ישראל/,'pray',`כולם עומדים ומתפללים`],
-  [/ידיים על הראש/,'stress',`כולם שמים ידיים על הראש`],[/ידיים למעלה|להרים ידיים|הרימו ידיים/,'armsup',`כולם מרימים שתי ידיים`],[/ידיים לצדדים|מטוס|לפרוש/,'tpose',`כולם פורשים ידיים לצדדים`],[/באף|האף/,'nose',`כולם נוגעים באף`],[/להשתחוות|קידה/,'bow',`כולם קדים קידה`],
-  [/לעצום|עיניים עצומות|לסגור עיניים/,'eyes',`כולם עוצמים עיניים`],[/למעלה|לתקרה|לשמיים/,'lookup',`כולם מסתכלים למעלה`],[/חלון/,'lookwin',`כולם מסתכלים לחלון`],[/אחורה|לאחור|מאחור/,'turnback',`כולם מסתובבים אחורה`],[/ללוח|על הלוח|אליי להסתכל|להסתכל עליי/,'attn',`כולם מסתכלים קדימה`],
-  [/לצאת|החוצה|יציאה/,'outside',`התלמידים יוצאים מהדלת, וחוזרים אחרי כמה שניות`],[/לאכול|לשתות|בתיאבון/,'eat',`כולם אוכלים`],[/לקרוא|קריאה|קראו/,'read',`כולם מרימים את הספר וקוראים`],[/ללחוש|לחישה|בשקט בשקט/,'chat',`כולם לוחשים`],[/לצעוק|בקול רם|כולם יחד|לענות אמן|אמן/,'shout',`כולם עונים בקול רם`],
-  [/לנקות|לסדר|להרים ניירות|ניקיון/,'under',`כולם מתכופפים ומנקים`],[/זוגות|לחבר|חברותא/,'pair',`כל אחד פונה לחבר שלידו`],[/שלום|לנופף|נופפו|להתראות|בוקר טוב/,'wave',`כולם מנופפים לשלום`],
-  [/שקט|ששש|להקשיב|הקשיבו|דממה/,'hush',`הכיתה משתתקת ומסתכלת עליך`],[/לעמוד|קומו|עמדו|לקום/,'standup',`כולם נעמדים`],[/לשבת|שבו|למקומות|למקום/,'sit',`כולם יושבים במקומות`],[/ידיים|להצביע|אצבע/,'hand',`כולם מרימים יד`],
-  [/כפיים|מחיאות/,'clap',`כולם מוחאים כפיים`],[/לשיר|שירו|שיר |ניגון|נשיר/,'sing',`כולם שרים`],[/חומש|ספר|לפתוח|לכתוב|מחברת|סידור/,'write',`כולם פותחים וכותבים`],[/הפסקה|פרס|הפתעה/,'handhop',`התלמידים קופצים משמחה`],
-  [/אליי|בואו|לבוא|שורה|להסתדר|להתאסף/,'gather',`התלמידים מתאספים סביבך`],[/להדליק|להאיר/,'light',`האור נדלק`],[/לכבות|חושך|כבו/,'dark',`האור כבה לכמה שניות`],[/כל הכבוד|יפה|מצוין|נהדר|נפלא|גאה/,'clap',`התלמידים מחייכים ומוחאים כפיים`],[/חיוך|לחייך|בדיחה|מצחיק|לצחוק/,'giggle',`הכיתה צוחקת`]];
-function sayIt(text,ty,e){
-  say(null,text,true);sfx.mid();
-  const named=G.kids.filter(k=>!k.absent&&text.includes(k.name)),who=named.length?named:G.kids.filter(k=>!k.absent);
-  const hit=PWORDS.find(w=>w[0].test(text)),act=hit?hit[1]:ty?{calm:'hush',praise:'clap',cmd:'sit',humor:'giggle'}[ty]:null;
-  if(!act){toast(`🗣️ "${text}" · התלמידים לא הבינו מה לעשות. נסה מילה כמו: לקפוץ, לשבת, שקט, לרקוד, בואו אליי.`,4200);return}
-  let note=hit?hit[2]:{hush:`הכיתה משתתקת ומסתכלת עליך`,clap:`התלמידים מחייכים ומוחאים כפיים`,sit:`כולם יושבים במקומות`,giggle:`הכיתה צוחקת`}[act];
+const PWORDS=[[/לא לזוז|אל תזוזו|פסל|לקפוא|קפאו/,'freeze'],[/לקפוץ|קפצו|קפיצ/,'jump'],[/להסתובב|הסתובבו|סיבוב/,'spin'],[/לרקוד|רקדו|ריקוד/,'dance'],[/לרוץ|רוצו|ריצה/,'runabout'],[/רגל אחת|להרים רגל/,'oneleg'],[/רצפה/,'floor'],[/לישון|לנוח|ראש על השולחן|מנוחה|לילה טוב/,'nap'],[/להתפלל|תפילה|מודה אני|שמע ישראל/,'pray'],
+  [/ידיים על הראש/,'stress'],[/ידיים למעלה|להרים ידיים|הרימו ידיים/,'armsup'],[/ידיים לצדדים|מטוס|לפרוש/,'tpose'],[/באף|האף/,'nose'],[/להשתחוות|קידה/,'bow'],[/לעצום|עיניים עצומות|לסגור עיניים/,'eyes'],[/למעלה|לתקרה|לשמיים/,'lookup'],[/חלון/,'lookwin'],[/אחורה|לאחור|מאחור/,'turnback'],[/ללוח|על הלוח|להסתכל עליי/,'attn'],
+  [/לצאת|החוצה|יציאה/,'outside'],[/לאכול|לשתות|בתיאבון/,'eat'],[/לקרוא|קריאה|קראו/,'read'],[/ללחוש|לחישה/,'chat'],[/לצעוק|בקול רם|כולם יחד|אמן/,'shout'],[/לנקות|לסדר|להרים ניירות|ניקיון/,'under'],[/זוגות|חברותא/,'pair'],[/שלום|לנופף|נופפו|להתראות|בוקר טוב/,'wave'],
+  [/שקט|ששש|להקשיב|הקשיבו|דממה/,'hush'],[/לעמוד|קומו|עמדו|לקום/,'standup'],[/לשבת|שבו|למקומות|למקום/,'sit'],[/ידיים|להצביע|אצבע/,'hand'],[/כפיים|מחיאות/,'clap'],[/לשיר|שירו|שיר |ניגון|נשיר/,'sing'],[/חומש|ספר|לפתוח|לכתוב|מחברת|סידור/,'write'],[/הפסקה|פרס|הפתעה/,'handhop'],
+  [/אליי|בואו|לבוא|שורה|להסתדר|להתאסף/,'gather'],[/להדליק|להאיר/,'light'],[/לכבות|חושך|כבו/,'dark'],[/כל הכבוד|יפה|מצוין|נהדר|נפלא|גאה/,'clap'],[/חיוך|לחייך|בדיחה|מצחיק|לצחוק/,'giggle']];
+let AI=null,MIC=null,TTS=null,aiBusy=false;
+try{if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{AI=x;if(G)renderPowers();const el=document.querySelector('#voiceInfo');if(el&&x)el.textContent=`🧠 הבנת עברית מלאה פעילה: אפשר לכתוב או לומר כל הוראה, במילים שלך.`}).catch(()=>{});
+  window.claude.use('tts').then(x=>{TTS=x}).catch(()=>{});
+  window.claude.use('dictation').then(d=>{MIC=d;if(!d)return;d.onFinal(({text})=>{if(text&&text.trim())command(text.trim())});d.onPartial(({text})=>{const sb=document.querySelector('#sayBox');if(sb)sb.placeholder='🎤 '+text});d.onState(({state})=>{MIC.on=state==='listening';const b=document.querySelector('#bMic');if(b)b.classList.toggle('rec',MIC.on);if(!MIC.on){const sb=document.querySelector('#sayBox');if(sb)sb.placeholder='🗣️ כתוב הוראה ולחץ Enter (מקש T)'}});if(G)renderPowers()}).catch(()=>{})}}catch(e){}
+function micToggle(){if(!MIC)return;try{if(MIC.on)MIC.stop();else{const p=MIC.start();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function applyAct(act,who,named,dur,e){
+  let solved=0;
+  if(act==='hush')G.hush=G.t+4;
+  if(act==='sit'||act==='gather'||act==='hush'||act==='attn'){G.evs.slice().forEach(v=>{if(!v.big&&who.includes(v.kid)&&(act==='hush'||act==='attn'?NOISY:AWAY).includes(v.act)&&Math.random()<(act==='hush'||act==='attn'?.35:.75)*e+.1){apply(4,0,0);closeEv(v);solved++}})}
+  if(act==='dark'){G.darkT=1;const g=G;setTimeout(()=>{if(G===g&&!G.evs.some(v=>v.big==='dark'))G.darkT=0},4500)}if(act==='light')G.darkT=0;
+  if(act==='write'||act==='read')G.L=clamp(G.L+2*e);if(act==='sing'||act==='dance'){G.B=clamp(G.B+3*e);ACTSND.sing()}if(act==='clap')for(let c=0;c<6;c++)beep(900+Math.random()*500,.03,'square',.03,c*.16);if(act==='giggle')ACTSND.laugh();if(act==='handhop'||act==='runabout')G.O=clamp(G.O-2);if(act==='shout')ACTSND.shout();
+  const ract={hush:'attn',sit:'attn',dark:'chat',light:'attn'}[act]||act;
+  who.forEach(k=>{if(k.out||k.absent||k.help&&k.help.big)return;if(act==='outside'){if(!k.ev&&!OUT(G.room)){k.out=true;k.backAt=G.t+6}return}
+    k.react={act:ract,until:G.t+dur,cx:CAM.x,cz:CAM.z,cy:CAM.yaw};if(k.ev&&!k.ev.big)k.ev.hushUntil=Math.max(k.ev.hushUntil||0,G.t+dur)});
+  return solved;
+}
+function effectOf(ty,e,named){
   if(ty==='calm'){G.O=clamp(G.O+5*e);if(e<.5)G.B=clamp(G.B-2)}
   if(ty==='praise'){G.B=clamp(G.B+5*e);G.O=clamp(G.O+1);named.concat(G.focus?[G.focus]:[]).forEach(k=>rapAdd(k,3))}
   if(ty==='cmd'){G.O=clamp(G.O+7*e);G.B=clamp(G.B-2)}
   if(ty==='humor'){G.B=clamp(G.B+6*e);G.O=clamp(G.O-2);G.kids.forEach(k=>{if(k.trait==='clown')rapAdd(k,1)})}
-  if(!ty)G.O=clamp(G.O+2*e);
-  let solved=0;
-  if(act==='hush')G.hush=G.t+4;
-  if(act==='sit'||act==='gather'||act==='hush'){G.evs.slice().forEach(v=>{if(!v.big&&who.includes(v.kid)&&(act==='hush'?NOISY:AWAY).includes(v.act)&&Math.random()<(act==='hush'?.35:.75)*e+.1){apply(4,0,0);closeEv(v);solved++}})}
-  if(act==='dark'){G.darkT=1;const g=G;setTimeout(()=>{if(G===g&&!G.evs.some(v=>v.big==='dark'))G.darkT=0},4500)}if(act==='light')G.darkT=0;
-  if(act==='write'||act==='read')G.L=clamp(G.L+2*e);if(act==='sing'||act==='dance'){G.B=clamp(G.B+3*e);ACTSND.sing()}if(act==='clap')for(let c=0;c<6;c++)beep(900+Math.random()*500,.03,'square',.03,c*.16);if(act==='giggle')ACTSND.laugh();if(act==='handhop'||act==='runabout')G.O=clamp(G.O-2);if(act==='shout')ACTSND.shout();
-  const ract={hush:'attn',sit:'attn',dark:'chat',light:'attn'}[act]||act,dur=act==='gather'?7:act==='write'||act==='read'||act==='pray'||act==='nap'?6:4.5;
-  who.forEach(k=>{if(k.out||k.help&&k.help.big)return;if(act==='outside'){if(!k.ev&&!OUT(G.room)&&G.room!=='bus'){k.out=true;k.backAt=G.t+6}return}
-    k.react={act:ract,until:G.t+dur,cx:CAM.x,cz:CAM.z,cy:CAM.yaw};if(k.ev&&!k.ev.big)k.ev.hushUntil=Math.max(k.ev.hushUntil||0,G.t+dur)});
-  if(named.length)note=`${named.map(k=>k.name).join(' ו')}: `+note.replace('כולם','').replace('כל אחד','').trim();
-  toast(`🗣️ "${text}" · ${note}`+(solved?` (${solved} אירועים נרגעו)`:''),3200);
+  if(!ty||ty==='none')G.O=clamp(G.O+2*e);
+}
+const defDur=a=>a==='gather'?7:['write','read','pray','nap'].includes(a)?6:4.5;
+function runSteps(text,steps,who,named,ty,e,reply){
+  effectOf(ty,e,named);let t0=0,solved=0;const g=G;G.later=G.later||[];
+  steps.forEach((s,i)=>{const dur=clamp(s.sec||defDur(s.act),1.5,12);if(i===0)solved=applyAct(s.act,who,named,dur,e);else G.later.push({at:G.t+t0,run:()=>{if(G===g)applyAct(s.act,who.filter(k=>g.kids.includes(k)),named,dur,e)}});t0+=dur});
+  const whoTxt=named.length&&named.length<G.kids.filter(k=>!k.absent).length?named.map(k=>k.name).slice(0,4).join(', ')+(named.length>4?' ועוד':''):`כולם`;
+  toast(`🗣️ "${text}" · ${whoTxt}: ${steps.map(s=>ANOTE[s.act]||s.act).join(', ואז ')}`+(solved?` (${solved} אירועים נרגעו)`:''),3600);
+  if(reply){const sp=(named.length?named:who)[0];if(sp)setTimeout(()=>{if(G===g)say(sp,reply)},900)}
+}
+function keywordSay(text,ty,e){
+  const named=G.kids.filter(k=>!k.absent&&text.includes(k.name)),who=named.length?named:G.kids.filter(k=>!k.absent);
+  const hit=PWORDS.find(w=>w[0].test(text)),act=hit?hit[1]:ty?{calm:'hush',praise:'clap',cmd:'sit',humor:'giggle'}[ty]:null;
+  if(!act){toast(`🗣️ "${text}" · התלמידים לא הבינו מה לעשות. נסה מילה כמו: לקפוץ, לשבת, שקט, לרקוד, בואו אליי.`,4200);return}
+  runSteps(text,[{act}],who,named,ty,e,'');
+}
+async function aiSay(text,ty,e){
+  const g=G,roster=G.kids.filter(k=>!k.absent).map(k=>`${k.name} (כיתה ${clsName(k.cls)}${k.stand?'':`, שורה ${k.row+1}, טור ${k.col+1}`}, ${TRAITS[k.trait][1]})`).join('; ');
+  const prompt=`You interpret what a teacher says to his pupils in a Hebrew classroom game, and decide what the pupils do.\nThe teacher said: «${text}»\nPlace: ${ROOMS[G.room].n}. Row 1 is the front row, nearest the teacher. Pupils present: ${roster}.\nActions the pupils can perform (key = meaning):\n${Object.keys(ACTD).map(k=>k+' = '+ACTD[k]).join('\n')}\nAnswer with ONLY one JSON object, no other text:\n{"understood":true,"targets":"all" or ["exact pupil names"],"steps":[{"act":"key","sec":number 2-10}],"effect":"calm"|"praise"|"cmd"|"humor"|"none","reply":"very short Hebrew sentence one pupil says back, or empty"}\nRules: understand any phrasing, slang, typos, indirect or polite requests, and pick the closest action. Use several steps, in order, when he asks for a sequence. A repeated or long action gets more seconds. If he tells them to stop or forbids something, use attn. Praise with no instruction: clap with effect praise. A joke: giggle with effect humor. Resolve targets from names, nicknames, class, row, column, character type, "everyone except X", "whoever sits next to X". If the sentence is not something pupils can act on, return {"understood":false,"reply":"short confused Hebrew reply"}.`;
+  let res=null;
+  try{const r=await Promise.race([AI(prompt,{modelTier:'quick'}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),9000))]);const m=(r&&r.text||'').match(/\{[\s\S]*\}/);if(m)res=JSON.parse(m[0])}catch(err){if(err&&err.code==='not_granted')AI=null}
+  if(G!==g||G.over)return;
+  if(!res)return keywordSay(text,ty,e);
+  if(!res.understood||!Array.isArray(res.steps)){toast(`🗣️ "${text}" · התלמידים לא הבינו מה אתה רוצה מהם.`,3600);const sp=rnd(G.kids.filter(k=>!k.absent&&!k.ev));if(sp)say(sp,String(res.reply||`מה, הרב?`).slice(0,40));return}
+  const steps=res.steps.filter(s=>s&&ACTD[s.act]).slice(0,5).map(s=>({act:s.act,sec:+s.sec||0}));if(!steps.length)return keywordSay(text,ty,e);
+  const present=G.kids.filter(k=>!k.absent),named=Array.isArray(res.targets)?present.filter(k=>res.targets.includes(k.name)):[],who=named.length?named:present;
+  runSteps(text,steps,who,named,['calm','praise','cmd','humor'].includes(res.effect)?res.effect:ty,e,String(res.reply||'').slice(0,40));
+}
+function sayIt(text,ty,e){
+  say(null,text,true);sfx.mid();
+  if(AI&&!aiBusy){aiBusy=true;toast(`🗣️ "${text}" · התלמידים מקשיבים...`,2500);aiSay(text,ty,e).catch(()=>{}).then(()=>{aiBusy=false})}else keywordSay(text,ty,e);
 }
 function phrase(i){
   if(!G||G.mode!=='play'||G.over||G.panel||G.talk||G.judge)return;const p=save.phr[i];if(!p)return;G.phrCd=G.phrCd||[0,0,0,0];
@@ -441,7 +472,7 @@ function phrase(i){
 }
 function command(text){
   text=(text||'').trim();if(!text||!G||G.mode!=='play'||G.over||G.panel||G.talk||G.judge)return;
-  if(G.cmdCd>G.t)return toast(`רגע, תן להם לסיים את ההוראה הקודמת.`,1400);G.cmdCd=G.t+2.5;const e=1/(1+(G.phrN||0)*.35);G.phrN=(G.phrN||0)+.6;sayIt(text,null,e);
+  if(G.cmdCd>G.t||aiBusy)return toast(`רגע, תן להם לסיים את ההוראה הקודמת.`,1400);G.cmdCd=G.t+2.5;const e=1/(1+(G.phrN||0)*.35);G.phrN=(G.phrN||0)+.6;sayIt(text.slice(0,120),null,e);
 }
 const TALKQ=[`מה שלומך היום?`,`ראיתי שלפעמים קשה לך. רוצה לספר?`,`במה אתה הכי טוב?`];
 const TALKA={clown:[`מצוין! שמעת את הבדיחה על הפיל?`,`אני צוחק כדי שלא ישימו לב שלא הבנתי.`,`להצחיק! וגם בכדורגל.`],stub:[`בסדר.`,`כולם תמיד אומרים לי מה לעשות.`,`אני לא מוותר אף פעם.`],dream:[`הא? טוב... חשבתי על חלליות.`,`אני מנסה להקשיב, ופתאום אני במקום אחר.`,`לצייר ולהמציא סיפורים.`],live:[`מעולה! אפשר כבר לרוץ?`,`קשה לי לשבת כל כך הרבה זמן.`,`אני הכי מהיר בכיתה!`],
@@ -675,8 +706,8 @@ function renderPowers(){
   if(G.lines)h+=`<button id="bWrite" ${G.written>=G.lines.length||G.writing>0?'disabled':''}><kbd>B</kbd> ✍️ לוח ${G.written}/${G.lines.length}</button><button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}><kbd>R</kbd> ❓ שאלה</button>`;
   h+=save.phr.map((p,i)=>`<button data-p="${i}" title="${PTYPE[p.ty]}"><kbd>${'ZXCV'[i]}</kbd> ${esc(p.t)}</button>`).join('');
   h+=Object.keys(POW).map(k=>`<button class="ico" data-k="${k}" title="${POW[k][1]}: ${POW[k][2]}" ${G.ch[k]>0?'':'disabled'}>${POW[k][0]}${G.ch[k]}</button>`).join('')+`<button class="ico" id="bPhr" title="לערוך את המשפטים">✏️</button>`;
-  h+=`<input id="sayBox" maxlength="40" placeholder="🗣️ כתוב הוראה ולחץ Enter (מקש T)" autocomplete="off">`;
-  $('#powers').innerHTML=h;$('#sayBox').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){command(e.target.value);e.target.value='';e.target.blur()}if(e.key==='Escape')e.target.blur()};$('#sayBox').value=oval;if(ofoc)$('#sayBox').focus();
+  h+=`<div class="sayrow"><input id="sayBox" maxlength="120" placeholder="${AI?'🧠 כתוב כל הוראה במילים שלך ולחץ Enter (מקש T)':'🗣️ כתוב הוראה ולחץ Enter (מקש T)'}" autocomplete="off">${MIC?`<button class="ico${MIC.on?' rec':''}" id="bMic" title="לדבר במיקרופון">🎤</button>`:''}</div>`;
+  $('#powers').innerHTML=h;$('#sayBox').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){command(e.target.value);e.target.value='';e.target.blur()}if(e.key==='Escape')e.target.blur()};if($('#bMic'))$('#bMic').onclick=micToggle;$('#sayBox').value=oval;if(ofoc)$('#sayBox').focus();
   document.querySelectorAll('#powers [data-k]').forEach(b=>b.onclick=()=>usePower(b.dataset.k));document.querySelectorAll('#powers [data-p]').forEach(b=>b.onclick=()=>phrase(+b.dataset.p));$('#bPhr').onclick=phrEditor;
   if(G.lines)$('#bWrite').onclick=writeBoard;if(G.lines||G.quiz)$('#bAsk').onclick=ask;
 }
@@ -816,6 +847,7 @@ function update(dt){
   if(G.panel||G.talk||G.judge)return;
   G.t+=dt;const k=1+.7*G.d,n=G.evs.length,r=G.room;
   if(G.phrN>0)G.phrN=Math.max(0,G.phrN-dt/14);
+  if(G.later&&G.later.length){const due=G.later.filter(x=>x.at<=G.t);G.later=G.later.filter(x=>x.at>G.t);due.forEach(x=>x.run())}
   if(r==='bus'){G.boardT-=dt;if(G.boardT<=0){G.boardT=G.dur*.05;const c=G.kids.filter(o=>!o.ev&&!o.help&&!o.out&&!o.absent).sort((a,b)=>Math.hypot(a.x-G.exitPos[0],a.z-G.exitPos[1])-Math.hypot(b.x-G.exitPos[0],b.z-G.exitPos[1]));if(c.length)c[0].out=true}G.L=G.kids.filter(o=>o.absent).length/G.kids.length*100}
   if(G.bigAt.length&&G.t>=G.bigAt[0]){G.bigAt.shift();spawnBig()}
   if(G.writing>0){G.writing-=dt;G.next-=dt*.9;if(G.writing<=0){G.written++;drawBoard();G.L=clamp(G.L+5);toast(`✍️ על הלוח: ${G.lines[G.written-1]}`);sfx.mid();renderPowers()}}
@@ -1239,8 +1271,8 @@ addEventListener('keydown',e=>{if(!G)return;if(e.target&&/INPUT|SELECT|TEXTAREA/
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 $('#bStart').onclick=()=>{beep(1,.01,'sine',.001);startDay()};
 $('#bMute').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}muted=!muted;$('#bMute').textContent=muted?'🔇':'🔊'};
-$('#bQuit').onclick=()=>{if(confirm('לצאת לתפריט? ההתקדמות של היום הנוכחי לא תישמר.'))goMenu()};goMenu();
-window.__T={command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
+$('#bQuit').onclick=()=>{modal(`<h3>לצאת לתפריט?</h3><p>ההתקדמות של היום הנוכחי לא תישמר.</p><div class="row"><button class="big" id="qy">כן, לצאת</button><button class="ghost" id="qn">להמשיך לשחק</button></div>`);$('#qy').onclick=goMenu;$('#qn').onclick=closeModal};goMenu();
+window.__T={get AI(){return AI},set AI(v){AI=v},keywordSay,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
 </script>
 </body>
 </html>
