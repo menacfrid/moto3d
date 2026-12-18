@@ -402,7 +402,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const PTYPE={calm:`🤫 הרגעה`,praise:`👏 שבח`,cmd:`☝️ הוראה`,humor:`😄 הומור`};
 function phrEditor(){
   modal(`<h3>✏️ המשפטים שלי</h3><p>כתוב ארבעה משפטים שלך. בזמן השיעור אומרים אותם במקשים Z, X, C, V. סוג המשפט קובע את ההשפעה שלו.</p>`+save.phr.map((p,i)=>`<div class="prow"><kbd>${'ZXCV'[i]}</kbd><input id="pt${i}" maxlength="40" value="${esc(p.t)}"><select id="py${i}">${Object.keys(PTYPE).map(k=>`<option value="${k}" ${k===p.ty?'selected':''}>${PTYPE[k]}</option>`).join('')}</select></div>`).join('')+
-    `<p class="snotes">${AI?`<b>🧠 הבנת עברית מלאה פעילה:</b> כתוב את המשפטים במילים שלך, והתלמידים יבינו. `:''}<b>התלמידים עושים מה שאתה אומר.</b> למשל: שקט · לשבת · לעמוד · לקפוץ · לרקוד · לרוץ · להסתובב · לא לזוז · רגל אחת · על הרצפה · לנוח · להתפלל · ידיים למעלה · ידיים על הראש · לגעת באף · קידה · לעצום עיניים · להסתכל למעלה · לחלון · אחורה · לצאת · לאכול · לקרוא · ללחוש · לענות בקול רם · לנקות · זוגות · שלום · כפיים · לשיר · לפתוח חומש · בואו אליי · לכבות או להדליק אור. שם של תלמיד במשפט: רק הוא עושה.</p><p class="snotes">🤫 הרגעה מעלה סדר ומאריכה את הסבלנות · 👏 שבח מעלה חיות וקשר · ☝️ הוראה מעלה סדר מהר, על חשבון חיות · 😄 הומור מעלה חיות, על חשבון קצת סדר. משפט שחוזרים עליו שוב ושוב נחלש.</p><div class="row"><button class="big" id="pok">שמור</button></div>`);
+    `<p class="snotes"><b>התלמידים מבינים מה שאתה כותב.</b> כמה הוראות ברצף: <i>לקום, ואז לקפוץ 3 פעמים, ואחר כך לשבת</i> · למי: <i>שורה ראשונה</i>, <i>כולם חוץ מיוסי</i>, <i>מי שליד החלון</i>, <i>הליצנים</i>, <i>מי שמפריע</i> · להפסיק: <i>תפסיקו לדבר</i>, <i>אסור לרוץ</i>, <i>די</i> · שאלות: <i>מי בנה את התיבה?</i>, <i>כמה זה 7 כפול 8?</i> · מי שמסרב ישתכנע ב<i>בבקשה</i> או בהסבר (<i>כי...</i>). הפעולות: שקט · לשבת · לעמוד · לקפוץ · לרקוד · לרוץ · להסתובב · לא לזוז · רגל אחת · על הרצפה · לנוח · להתפלל · ידיים למעלה · ידיים על הראש · לגעת באף · קידה · לעצום עיניים · להסתכל למעלה · לחלון · אחורה · לצאת · לאכול · לקרוא · ללחוש · בקול רם · לנקות · זוגות · שלום · כפיים · לשיר · לפתוח חומש · בואו אליי · לכבות או להדליק אור · יוצאים להפסקה.</p><p class="snotes">🤫 הרגעה מעלה סדר ומאריכה את הסבלנות · 👏 שבח מעלה חיות וקשר · ☝️ הוראה מעלה סדר מהר, על חשבון חיות · 😄 הומור מעלה חיות, על חשבון קצת סדר. משפט שחוזרים עליו שוב ושוב נחלש.</p><div class="row"><button class="big" id="pok">שמור</button></div>`);
   $('#pok').onclick=()=>{save.phr.forEach((p,i)=>{p.t=$('#pt'+i).value.trim()||p.t;p.ty=$('#py'+i).value});persist();closeModal();if(G&&G.mode==='play'&&!G.panel)idleDock()};
 }
 /* ---------- understanding what the teacher says ---------- */
@@ -414,15 +414,13 @@ const PWORDS=[[/לא לזוז|אל תזוזו|פסל|לקפוא|קפאו/,'freez
   [/לצאת|החוצה|יציאה/,'outside'],[/לאכול|לשתות|בתיאבון/,'eat'],[/לקרוא|קריאה|קראו/,'read'],[/ללחוש|לחישה/,'chat'],[/לצעוק|בקול רם|כולם יחד|אמן/,'shout'],[/לנקות|לסדר|להרים ניירות|ניקיון/,'under'],[/זוגות|חברותא/,'pair'],[/שלום|לנופף|נופפו|להתראות|בוקר טוב/,'wave'],
   [/שקט|ששש|להקשיב|הקשיבו|דממה/,'hush'],[/לעמוד|קומו|עמדו|לקום/,'standup'],[/לשבת|שבו|למקומות|למקום/,'sit'],[/ידיים|להצביע|אצבע/,'hand'],[/כפיים|מחיאות/,'clap'],[/לשיר|שירו|שיר |ניגון|נשיר/,'sing'],[/חומש|ספר|לפתוח|לכתוב|מחברת|סידור/,'write'],[/הפסקה|פרס|הפתעה/,'handhop'],
   [/אליי|בואו|לבוא|שורה|להסתדר|להתאסף/,'gather'],[/להדליק|להאיר/,'light'],[/לכבות|חושך|כבו/,'dark'],[/כל הכבוד|יפה|מצוין|נהדר|נפלא|גאה/,'clap'],[/חיוך|לחייך|בדיחה|מצחיק|לצחוק/,'giggle']];
-let AI=null,MIC=null,TTS=null,aiBusy=false;
-let SAMPLE=null;try{localStorage.removeItem('melamed_apikey')}catch(e){}
-function aiBoxHTML(){return SAMPLE?`<p style="color:#1f6f54;font-weight:700">🧠 הבנת עברית מלאה פעילה דרך Claude.</p>`:''}
-try{if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{if(!x)return;SAMPLE=x;AI=x;if(G)renderPowers();else{const b=document.querySelector('#aiBox');if(b)b.innerHTML=aiBoxHTML()}}).catch(()=>{})}}catch(e){}
-function micToggle(){if(!MIC)return;try{if(MIC.on)MIC.stop();else{const p=MIC.start();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
-function applyAct(act,who,named,dur,e){
+const AI=null,MIC=null,TTS=null;try{localStorage.removeItem('melamed_apikey')}catch(e){}
+function aiBoxHTML(){return''}
+function applyAct(act,who,named,dur,e,stop,strong){
   let solved=0;
   if(act==='hush')G.hush=G.t+4;
-  if(act==='sit'||act==='gather'||act==='hush'||act==='attn'){G.evs.slice().forEach(v=>{if(!v.big&&who.includes(v.kid)&&(act==='hush'||act==='attn'?NOISY:AWAY).includes(v.act)&&Math.random()<(act==='hush'||act==='attn'?.35:.75)*e+.1){apply(4,0,0);closeEv(v);solved++}})}
+  {const calm=act==='hush'||act==='attn',set=stop==='*'||strong?NOISY.concat(AWAY):calm?NOISY:AWAY;if(stop)who.forEach(k=>{if(k.react&&(stop==='*'||k.react.act===stop))k.react=null});
+  if(act==='sit'||act==='gather'||calm||stop){G.evs.slice().forEach(v=>{if(!v.big&&who.includes(v.kid)&&set.includes(v.act)&&Math.random()<((calm?.35:.75)+(stop?.2:0))*e+.1){apply(4,0,0);closeEv(v);solved++}})}}
   if(act==='dark'){G.darkT=1;const g=G;setTimeout(()=>{if(G===g&&!G.evs.some(v=>v.big==='dark'))G.darkT=0},4500)}if(act==='light')G.darkT=0;
   if(act==='write'||act==='read')G.L=clamp(G.L+2*e);if(act==='sing'||act==='dance'){G.B=clamp(G.B+3*e);ACTSND.sing()}if(act==='clap')for(let c=0;c<6;c++)beep(900+Math.random()*500,.03,'square',.03,c*.16);if(act==='giggle')ACTSND.laugh();if(act==='handhop'||act==='runabout')G.O=clamp(G.O-2);if(act==='shout')ACTSND.shout();
   const ract={hush:'attn',sit:'attn',dark:'chat',light:'attn'}[act]||act;
@@ -445,66 +443,245 @@ function runSteps(text,steps,who,named,ty,e,reply){
   toast(`🗣️ "${text}" · ${whoTxt}: ${steps.map(s=>ANOTE[s.act]||s.act).join(', ואז ')}`+(solved?` (${solved} אירועים נרגעו)`:''),3600);
   if(reply){const sp=(named.length?named:who)[0];if(sp)setTimeout(()=>{if(G===g)say(sp,reply)},900)}
 }
-function keywordSay(text,ty,e){
-  const named=G.kids.filter(k=>!k.absent&&text.includes(k.name)),who=named.length?named:G.kids.filter(k=>!k.absent);
-  const hit=PWORDS.find(w=>w[0].test(text)),act=hit?hit[1]:ty?{calm:'hush',praise:'clap',cmd:'sit',humor:'giggle'}[ty]:null;
-  if(!act){toast(`🗣️ "${text}" · התלמידים לא הבינו מה לעשות. נסה מילה כמו: לקפוץ, לשבת, שקט, לרקוד, בואו אליי.`,4200);return}
-  runSteps(text,[{act}],who,named,ty,e,'');
-}
-async function askAI(prompt,ms){
-  if(!AI)return null;
-  try{const r=await Promise.race([AI(prompt,{modelTier:'quick'}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),ms||10000))]);const m=(r&&r.text||'').match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}catch(err){if(err&&err.code==='not_granted')AI=null;return null}
-}
 const memAdd=(k,t)=>{if(!k||!k.d)return;(k.d.mem=k.d.mem||[]).push(`day ${D?D.n:'?'}: ${t}`);if(k.d.mem.length>5)k.d.mem.shift()};
-const kidCard=k=>`${k.name}: character "${TRAITS[k.trait][1]}" (${TRAITS[k.trait][2]}), trust in the teacher ${Math.round(k.d.rap)}/100${k.d.mem&&k.d.mem.length?`, remembers: ${k.d.mem.join(' | ')}`:''}`;
-const num=(v,a,b)=>clamp(Math.round(+v||0),a,b);
-async function aiSay(text,ty,e){
-  const g=G,roster=G.kids.filter(k=>!k.absent).map(k=>`${k.name} (כיתה ${clsName(k.cls)}${k.stand?'':`, שורה ${k.row+1}, טור ${k.col+1}`}, ${TRAITS[k.trait][1]}, trust ${Math.round(k.d.rap)})`).join('; ');
-  const prompt=`You interpret what a teacher (a "melamed" in a boys' Talmud Torah) says to his pupils in a Hebrew classroom game, and decide how the pupils respond.\nThe teacher said: «${text}»\nPlace: ${ROOMS[G.room].n}. Row 1 is the front row, nearest the teacher. Pupils present: ${roster}.\nActions the pupils can perform (key = meaning):\n${Object.keys(ACTD).map(k=>k+' = '+ACTD[k]).join('\n')}\nAnswer with ONLY one JSON object, no other text. Choose "kind":\n1) An instruction: {"kind":"do","targets":"all" or ["exact pupil names"],"steps":[{"act":"key","sec":2-10}],"effect":"calm"|"praise"|"cmd"|"humor"|"none","reply":"very short Hebrew sentence one pupil says, or empty","refuse":[{"name":"pupil","reply":"short Hebrew objection"}]}\n2) A knowledge question to the class (Torah, blessings, holidays, general): {"kind":"question","name":"the pupil who answers","given":"his short Hebrew answer","right":"the correct short Hebrew answer","correct":true|false}\n3) Small talk, greeting, or a remark with nothing to do: {"kind":"chat","name":"pupil","reply":"short Hebrew reply in his character","mood":-3..5}\n4) Not addressed to pupils or impossible: {"kind":"none","reply":"short confused Hebrew reply"}\nRules: understand any phrasing, slang, typos, indirect or polite requests, and pick the closest action. Several steps, in order, for a sequence. A repeated or long action gets more seconds. Stopping or forbidding something: attn. Praise only: clap with effect praise. A joke: giggle with effect humor. Resolve targets from names, nicknames, class, row, column, character type, "everyone except X", "whoever sits next to X". Pupils are children with personalities: a stubborn or clownish pupil whose trust is under 35 may refuse a harsh or humiliating order (list him in "refuse"); polite, fair or explained requests are obeyed. For a question, pick an answering pupil that fits (the genius is usually right, the clown may joke, the dreamer may be off topic) and decide honestly whether his answer is correct.`;
-  const res=await askAI(prompt,9000);
-  if(G!==g||G.over)return;
-  if(!res)return keywordSay(text,ty,e);
-  const present=G.kids.filter(k=>!k.absent),byName=n=>present.find(k=>k.name===n);
-  if(res.kind==='question'&&byName(res.name)&&res.given&&res.right){const k=byName(res.name),ok=!!res.correct;clearAsk();G.judge={k,ok,q:[text,String(res.right).slice(0,60),String(res.given).slice(0,60)],free:true};say(k,String(res.given).slice(0,40));
-    $('#dq').innerHTML=`<div class="q">❓ ${esc(text)}</div><div class="tip" style="font-size:16px;color:#17233d">${TRAITS[k.trait][0]} ${k.name} עונה: <b>"${esc(String(res.given).slice(0,60))}"</b>. התשובה נכונה?</div><div class="acts"><button data-v="1"><kbd>1</kbd> ✅ נכון</button><button data-v="0"><kbd>2</kbd> ❌ לא נכון</button></div>`;
-    document.querySelectorAll('#dq [data-v]').forEach(b=>b.onclick=()=>judge(b.dataset.v==='1'));return}
-  if(res.kind==='chat'){const k=byName(res.name)||rnd(present.filter(k=>!k.ev))||present[0];if(k){say(k,String(res.reply||'').slice(0,50));G.B=clamp(G.B+num(res.mood,-3,5));rapAdd(k,1)}toast(`🗣️ "${text}"`,2200);return}
-  if(res.kind!=='do'||!Array.isArray(res.steps)){toast(`🗣️ "${text}" · התלמידים לא הבינו מה אתה רוצה מהם.`,3600);const sp=rnd(present.filter(k=>!k.ev));if(sp)say(sp,String(res.reply||`מה, הרב?`).slice(0,40));return}
-  const steps=res.steps.filter(s=>s&&ACTD[s.act]).slice(0,5).map(s=>({act:s.act,sec:+s.sec||0}));if(!steps.length)return keywordSay(text,ty,e);
-  const refuse=(Array.isArray(res.refuse)?res.refuse:[]).map(r=>({k:byName(r&&r.name),reply:String(r&&r.reply||'').slice(0,40)})).filter(r=>r.k).slice(0,3);
-  let named=Array.isArray(res.targets)?present.filter(k=>res.targets.includes(k.name)):[],who=(named.length?named:present).filter(k=>!refuse.some(r=>r.k===k));named=named.filter(k=>who.includes(k));
-  runSteps(text,steps,who,named,['calm','praise','cmd','humor'].includes(res.effect)?res.effect:ty,e,refuse.length?'':String(res.reply||'').slice(0,40));
-  refuse.forEach((r,i)=>{G.O=clamp(G.O-2);rapAdd(r.k,-1);memAdd(r.k,`refused the teacher's order "${text.slice(0,30)}"`);setTimeout(()=>{if(G===g)say(r.k,r.reply||`למה?`)},700+i*900)});
-  if(refuse.length)setTimeout(()=>{if(G===g)toast(`🙅 ${refuse.map(r=>r.k.name).join(', ')} לא ${refuse.length>1?'מצייתים':'מציית'}. נסה לדבר אליו אחרת.`,3600)},1200);
+/* ---------- understanding Hebrew on any site: rules, no server ---------- */
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'},fz=s=>s.replace(/[ךםןףץ]/g,c=>FIN[c]);
+const hn=s=>fz(String(s||'').replace(/[\u0591-\u05C7]/g,'').replace(/["'`׳״]/g,'')).replace(/[^\u05D0-\u05EA0-9+*x×÷\/=\- ]/g,' ').replace(/\s+/g,' ').trim();
+const HX=(p,f)=>new RegExp(fz(p).replace(/</g,'(?:^| )[וש]?').replace(/>/g,'(?= |$)'),f||'');
+const ACTP=[
+ ['freeze',`לא לזוז|אל תזוז[וי]?|בלי לזוז|כמו פסל|<פסלים>|<לקפוא>|<קפאו>|<תקפאו>|<קפא>`],
+ ['stress',`ידי+ם על הראש`],
+ ['armsup',`ידי+ם למעלה|ידי+ם גבוה|(?:להרים|הרימו|תרימו|מרימים|נרים) (?:את )?ה?ידי+ם`],
+ ['hand',`(?:להרים|הרימו|תרימו|מרים|ירים|תרים|הרם) (?:את )?ה?יד>|<להצביע>|<הצביעו>|<תצביעו>|<אצבע>|יד למעלה`],
+ ['tpose',`ידי+ם לצדדים|<מטוס>|(?:לפרוש|פרשו|תפרשו) ידי+ם`],
+ ['oneleg',`רגל אחת|(?:להרים|הרימו|תרימו) רגל`],
+ ['nose',`<(?:ב|ה)אף>`],
+ ['eyes',`(?:לעצום|עצמו|תעצמו|עצום|לסגור|סגרו|תסגרו) (?:את )?ה?עיני+ם|עיני+ם עצומות`],
+ ['attn',`<ללוח>|על הלוח|אל הלוח|(?:להסתכל|הסתכלו|תסתכלו|עיני+ם) (?:עלי+|אלי+)|<להקשיב>|<הקשיבו>|<תקשיבו>|<מקשיבים>|<הקשב>|שימו לב|לשים לב|תשימו לב`],
+ ['lookup',`<למעלה>|<לתקרה>|<לשמי+ם>`],
+ ['lookwin',`<(?:ל|ה|מה|ב)?חלון>|<חלונות>`],
+ ['turnback',`סתובב\\S* (?:אחורה|לאחור)|<אחורה>|<לאחור>`],
+ ['spin',`סתובב|<סיבוב(?:ים)?>|סביב עצמ`],
+ ['floor',`רצפה`],
+ ['jump',`קו?פו?צ|קפיצ|<לדלג>|<דלגו>|<תדלגו>`],
+ ['dance',`רו?קו?ד|ריקוד`],
+ ['runabout',`רוצ(?!ה|ים|ות)|<רצים>|<ריצה>|<ריצות>`],
+ ['nap',`<לישון>|<ישנים>|<תישנו>|<לנוח>|<נוחו>|<תנוחו>|<מנוחה>|ראשי?ם? על השו?לחן|לילה טוב`],
+ ['pray',`תפלל|<תפילה>|מודה אני|שמע ישראל|<לברך>|<ברכו>|<נברך>`],
+ ['bow',`שתחו|<קידה>|<קודו>`],
+ ['outside',`<לצאת>|<צאו>|<תצאו>|<צא>|<תצא>|<החוצה>|<יציאה>`],
+ ['eat',`<לאכול>|<אכלו>|<תאכלו>|<אוכלים>|<לשתות>|<שתו>|<תשתו>|בתי?אבון`],
+ ['read',`<לקרוא>|<קראו>|<תקראו>|<קוראים>|<קריאה>|<נקרא>|<קרא>|<תקרא>`],
+ ['chat',`לחו?ש(?!ו?ב)|לחיש`],
+ ['shout',`צעו?ק|בקול רם|כולם ב?יחד`],
+ ['pair',`<ב?זוגות>|חברותא|<בזוג>`],
+ ['under',`<לנקות>|<נקו>|<תנקו>|<מנקים>|ני?קיון|<לסדר>|<סדרו>|<תסדרו>|(?:להרים|הרימו|תרימו|לאסוף|אספו|תאספו) (?:את )?ה?(?:ניירות|לכלוך|זבל|פסולת)`],
+ ['gather',`<אלי+>|<בואו>|<לבוא>|<תבואו>|<בוא>|<תבוא>|סתדר|<בשורה>|<בטור>|תאספ|<מסדר>|<מ?סביבי>|תקרב`],
+ ['wave',`<שלום>|נופפ|<להתראות>|בוקר טוב|צהרי+ם טובים|ערב טוב`],
+ ['hush',`<ב?שקט>|<שששש*>|<דממה>|<לשתוק>|<שתקו>|<תשתקו>|שתתק|פה סגור`],
+ ['standup',`<לעמוד>|<עמדו>|<תעמדו>|<תעמוד>|<עומדים>|<נעמדים>|<קומו>|<לקום>|<תקומו>|<קום>|<תקום>|<קמים>`],
+ ['sit',`<לשבת>|<שבו>|<תשבו>|<שב>|<תשב>|<יושבים>|תי+שב|<למקומות>|<למקום>|<במקומות>`],
+ ['clap',`כפי+ם|מחיא|<מחאו>|<למחוא>|<תמחאו>`],
+ ['sing',`<[לנת]?שיר(?:ו|ים|ה)?>|<שרים>|<ניגון>|<ניגונים>|<לנגן>|<לזמר>|<זמרו>`],
+ ['write',`כו?תו?ב|<ה?חומשי?ם?>|<לפתוח>|<פתחו>|<תפתחו>|<ה?מחברת>|<ה?מחברות>|<ה?סידורי?ם?>|עתיק|<ה?ספרים>|את הספר`],
+ ['light',`דליק|<הדלק>|<להאיר>`],
+ ['dark',`<לכבות>|<כבו>|<תכבו>|<כבה>|<תכבה>|<חושך>`],
+ ['giggle',`<חיוך>|חי+כ|<בדיחה>|<מצחיק>|<לצחוק>|<צחקו>|<תצחקו>`],
+ ['handhop',`<ה?הפסקה>|<פרס>|<הפתעה>|<הידד>`],
+ ['clap',`כל הכבוד|יפה מאוד|<מצוי+ן>|<נהדר>|<נפלא>|<גאה>|יישר כוח|<אלופים>`,'praise'],
+].map(a=>[a[0],HX(a[1],'g'),a[2]]);
+const NEGP=HX(`<(?:אל|לא|בלי|אסור|די|מספיק|חדל|חדלו|סטופ|עצרו|עצור|תעצרו|לעצור|נגמר)>|פסיק|<הפסק>`,'g');
+const NEGW=[[HX(`דבר|דיבור|פטפט|רעש|רעיש|צחק|צחוק|תופפ|שרוק`),'hush'],[HX(`<לריב>|<רבים>|מריב|רביצ|<מכות>|דחפ|דחופ|חטפ|חטופ|לזרוק|זרקו|תזרקו|<ללכת>|להשתולל|שתולל`),'sit'],[HX(`פריע|הפרע|שטוי+ות|בלגן|<זה>`),'attn']];
+const QUIET=['hush','chat','shout','sing','giggle','clap'],MOVE=['runabout','jump','dance','spin','outside','gather','handhop','oneleg','floor','armsup','tpose','under'],STILL=['sit','attn','hush','freeze','write','read','nap','eyes'];
+const NUMW={};[[`אחת אחד`,1],[`שתיים שניים שתי שני פעמיים`,2],[`שלוש שלושה`,3],[`ארבע ארבעה`,4],[`חמש חמישה`,5],[`שש שישה`,6],[`שבע שבעה`,7],[`שמונה`,8],[`תשע תשעה`,9],[`עשר עשרה`,10],[`עשרים`,20]].forEach(([w,v])=>fz(w).split(' ').forEach(x=>NUMW[x]=v));
+const numOf=w=>/^\d+$/.test(w)?+w:NUMW[w];
+const VOC={};[[`לקפוץ קפצו תקפצו קופצים`,'jump'],[`לרקוד רקדו תרקדו רוקדים`,'dance'],[`לשבת תשבו יושבים למקומות`,'sit'],[`לעמוד עמדו תעמדו קומו לקום`,'standup'],[`שקט דממה לשתוק`,'hush'],[`לרוץ רוצו תרוצו`,'runabout'],[`להסתובב הסתובבו`,'spin'],[`לישון לנוח`,'nap'],[`להתפלל התפללו`,'pray'],[`לשיר שירו תשירו`,'sing'],[`לכתוב כתבו תכתבו מחברת`,'write'],[`לקרוא קראו תקראו`,'read'],[`לאכול אכלו`,'eat'],[`לצאת החוצה`,'outside'],[`בואו אליי להתאסף`,'gather'],[`כפיים למחוא`,'clap'],[`לנקות לסדר`,'under'],[`ללחוש`,'chat'],[`לצעוק`,'shout'],[`להקשיב הקשיבו`,'attn'],[`קידה להשתחוות`,'bow'],[`רצפה`,'floor'],[`להצביע`,'hand'],[`לקפוא`,'freeze'],[`לכבות`,'dark'],[`להדליק`,'light'],[`לנופף שלום`,'wave'],[`לצחוק`,'giggle']].forEach(([w,a])=>fz(w).split(' ').forEach(x=>VOC[x]=a));
+function near1(a,b){ // one typo apart: a swapped, missing, extra or wrong letter
+  if(a===b)return true;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;let i=0;while(i<la&&i<lb&&a[i]===b[i])i++;
+  if(la===lb)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+  return la>lb?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
 }
-async function freeRespond(text){
-  const ev=G&&G.panel;text=(text||'').trim();if(!ev||!text||G.busy)return;const g=G,k=ev.big?null:ev.kid;G.busy=true;say(null,text.slice(0,60),true);
-  $('#dq').innerHTML=`<div class="q">${ev.def[0]} ${ev.text}</div><div class="hint">🧠 בודק איך התגובה שלך משפיעה...</div>`;
-  const ref=ev.def[2].map(o=>`"${o[0]}" -> order ${o[1]}, learning ${o[2]}, spirit ${o[3]}`).join('\n');
-  const res=await askAI(`A Hebrew classroom game about a teacher in a boys' Talmud Torah. Judge the teacher's own free response to an incident, as an experienced and warm educator would.\nIncident: ${ev.text}\n${k?'Pupil: '+kidCard(k):'This is a whole-class incident.'}\nThe teacher responded (his own words): «${text}»\nFor calibration, three example responses and their effects:\n${ref}\nAnswer with ONLY JSON: {"order":-16..22,"learning":-8..9,"spirit":-14..12,"trust":-10..12,"feedback":"one short Hebrew sentence on what happened as a result","reply":"what the pupil says back, short Hebrew, in character"}\nReward responses that are calm, respectful, specific and fit this pupil's character; penalize shouting, humiliation, threats, ignoring, or irrelevant text. Be fair, not generous.`,12000);
-  if(G!==g||G.panel!==ev){if(G===g)G.busy=false;return}G.busy=false;
-  if(!res){showPanel(ev);toast(`לא הצלחתי להבין את התגובה כרגע. בחר אחת מהתגובות, או נסה שוב.`,3200);return}
-  const dO=num(res.order,-16,22),dL=num(res.learning,-8,9),dB=num(res.spirit,-14,12),sum=dO+dL+dB,dl=apply(dO,dL,dB);
-  if(k){rapAdd(k,num(res.trust,-10,12));memAdd(k,`in an incident (${ev.text.slice(0,40)}) the teacher said "${text.slice(0,50)}"`)}
+const blank=(s,i,n)=>s.slice(0,i)+' '.repeat(n)+s.slice(i+n);
+const TRW={clown:`ליצנ`,stub:`עקשנ`,dream:`חולמ`,live:`נמרצ|שובב`,genius:`עילוי|גאונ|חכמ`,perf:`פרפקציוניסט`,shy:`ביישנ`,dilig:`שקדנ|מתמיד`};
+const ROWW=[[`ראשונה|קדמית|1`,0],[`שני+ה|אמצעית|2`,1],[`שלישית|אחרונה|אחורית|3`,2]];
+function targetsOf(c,present){ // who a clause is addressed to; returns the clause with those words blanked
+  let inc=new Set(),exc=new Set(),label=[],hit=false,m;const add=(l,t)=>{l.forEach(k=>inc.add(k));hit=true;if(t)label.push(t)};
+  const nameRe=k=>new RegExp('(?:^| )[ולשמהכב]{0,2}'+fz(k.name)+'(?= |$)');
+  if((m=HX(`<(?:חוץ מ|מלבד|פרט ל|בלי)`).exec(c))){const rest=c.slice(m.index);let end=0;present.forEach(k=>{const r=nameRe(k).exec(rest);if(r){exc.add(k);end=Math.max(end,r.index+r[0].length)}});if(exc.size){c=blank(c,m.index,end);hit=true;label.push(`חוץ מ${[...exc].map(k=>k.name).join(', ')}`)}}
+  if((m=HX(`(?:<מי ש(?:יושב|נמצא) ליד|<ה?שכני?ם? של|<ליד)(?= )`).exec(c))){const rest=c.slice(m.index+m[0].length),k=present.find(k=>{const r=nameRe(k).exec(rest);return r&&r.index===0});if(k){const r=nameRe(k).exec(rest);add(present.filter(o=>o!==k&&(k.stand?Math.hypot(o.x-k.x,o.z-k.z)<3.2:o.row===k.row&&Math.abs(o.col-k.col)===1)),`מי שליד ${k.name}`);c=blank(c,m.index,m[0].length+r[0].length)}}
+  present.forEach(k=>{if(k.name==='ישראל'&&HX(`(?:שמע|בני|עם|ארץ|לארץ|בארץ|מלך|לעם) ישראל`).test(c))return;const r=nameRe(k).exec(c);if(r){add([k]);c=blank(c,r.index,r[0].length)}});
+  const grp=(p,f,t)=>{const r=HX(p).exec(c);if(r){add(present.filter(f),t);c=blank(c,r.index,r[0].length)}};
+  ROWW.forEach(([w,i])=>grp(`<[בלמ]?ה?שורה ה?(?:${w})>`,k=>!k.stand&&k.row===i,`שורה ${i+1}`));
+  grp(`<(?:אלה ש|מי ש|ה?יושבים )?מקדימה>|<הקדמי+ם>`,k=>!k.stand&&k.row===0,`השורה הראשונה`);grp(`<(?:אלה ש|מי ש|ה?יושבים )מאחורה?>|<מאחורה>|<האחורי+ם>`,k=>!k.stand&&k.row===2,`השורה האחרונה`);
+  grp(`<(?:מי ש)?(?:יושבי?ם? )?ליד החלונו?ת?>|<ה?טור של החלון>`,k=>!k.stand&&k.col===0,`ליד החלון`);grp(`<(?:ה|ב|מ)?צד (?:ה)?ימין>|<מימין>`,k=>k.stand?k.x>CAM.x:k.col>=2,`צד ימין`);grp(`<(?:ה|ב|מ)?צד (?:ה)?שמאל>|<משמאל>`,k=>k.stand?k.x<CAM.x:k.col<2,`צד שמאל`);
+  [1,2,3,4].forEach(i=>grp(`<ה?טור ה?(?:${i}|${['ראשון','שני','שלישי','רביעי'][i-1]})>`,k=>!k.stand&&k.col===i-1,`טור ${i}`));
+  for(const t in TRW)grp(`<ה?(?:${TRW[t]})(?:ים)?>`,k=>k.trait===t,TRAITS[t][1]);
+  grp(`<(?:כיתה |ל|מ)?ה ?1>|<ה?מצטי+נים>`,k=>k.cls==='A',`ה'1`);grp(`<(?:כיתה |ל|מ)?ה ?2>`,k=>k.cls==='B',`ה'2`);
+  grp(`<(?:מי ש|כל מי ש|אלה ש)(?:מפריע|מדבר|מרעיש|קם|עומד|לא במקום|מסתובב|רב|צוחק)\\S*|<ה?מפריעים>`,k=>k.ev&&!k.ev.big,`מי שמפריע`);
+  if(G.focus){const r=HX(`<(?:אתה|אותך|לך)>`).exec(c);if(r){add([G.focus]);c=blank(c,r.index,r[0].length)}}
+  {const r=HX(`<(?:כול+ם|כל הכיתה|כל ה?ילדים|כל ה?תלמידים|ילדים|תלמידים|חבר'?ה|רבותי+)>`).exec(c);if(r){c=blank(c,r.index,r[0].length);if(!inc.size){present.forEach(k=>inc.add(k));hit=true}}}
+  if(exc.size&&!inc.size)present.forEach(k=>inc.add(k));
+  const who=[...inc].filter(k=>!exc.has(k));return{c,hit,who,label:label.join(', ')};
+}
+function actsOf(c){ // every action in a clause, in the order it was said, with negation and counts
+  const neg=[],found=[],nums=[];let m;NEGP.lastIndex=0;
+  {const tk0=c.split(' ');let pos=0;tk0.forEach((w,j)=>{const at=pos;pos+=w.length+1;if(!w)return;let sec=0;const nx=tk0.slice(j+1).find(x=>x)||'',v=numOf(w);
+    if(v&&/^(פעמימ|פעמ|קפיצות|סיבובימ|ריקודימ)$/.test(nx))sec=clamp(v*.9+1,2,12);else if(v&&/^(שניות|שניה|שנייה)$/.test(nx))sec=clamp(v,1.5,12);else if(w==='פעמיימ')sec=3;else if(w==='דקה'||w==='הרבה')sec=12;else if(w==='רגע'||w==='קצת')sec=2.5;
+    if(sec)nums.push({at,sec})})}
+  // "לא לזוז" and friends are real actions, so actions are read first
+  for(const [act,re,ty] of ACTP){re.lastIndex=0;while((m=re.exec(c))){found.push({act,i:m.index,ty});c=blank(c,m.index,m[0].length);re.lastIndex=m.index+m[0].length}}
+  while((m=NEGP.exec(c))){neg.push(m.index);c=blank(c,m.index,m[0].length)}
+  found.sort((a,b)=>a.i-b.i);
+  neg.forEach(ni=>{const nx=found.find(f=>f.i>ni&&!f.neg);if(nx)nx.neg=true;else{const w=NEGW.find(w=>w[0].test(c));found.push({act:w?w[1]:'attn',i:ni,stop:w&&w[1]!=='attn'?'x':'*',strong:!w||w[1]==='attn'})}});
+  found.sort((a,b)=>a.i-b.i);
+  found.forEach(f=>{if(!f.neg)return;const a=f.act;f.stop=a;f.act=a==='sit'||a==='nap'||a==='floor'?'standup':a==='standup'?'sit':a==='dark'?'light':a==='light'?'dark':QUIET.includes(a)?'hush':MOVE.includes(a)?'sit':'attn';if(a==='hush')f.act='attn'});
+  nums.forEach(nm=>{if(found.length){const f=found.slice().sort((a,b)=>Math.abs(a.i-nm.at)-Math.abs(b.i-nm.at))[0];f.sec=nm.sec}});
+  if(!found.length){for(const w of c.split(' ')){if(w.length<5)continue;const v=Object.keys(VOC).find(x=>x.length>=5&&near1(w.replace(/^[וש](?=.{4})/,''),x));if(v){found.push({act:VOC[v],i:0,fuzzy:v});break}}}
+  if(found.length>1&&found.some(f=>f.act==='hush'&&!f.stop)&&found.some(f=>f.act!=='hush')){found.forEach(f=>f.quiet=true);for(let i=found.length-1;i>=0;i--)if(found[i].act==='hush'&&!found[i].stop)found.splice(i,1)}
+  return found.filter((f,i)=>!i||found[i-1].act!==f.act||found[i-1].stop!==f.stop);
+}
+const SPLIT=/[,.;!?\n]+|\s+(?:ואז|ואחר כך|אחר כך|ואחרי זה|אחרי זה|ולאחר מכן|לאחר מכן|ובסוף|ולבסוף|ואחרי כן|ורק אז|ואחריהם|ואחריו)\s+/;
+function toneOf(text){const n=hn(text);return{polite:HX(`בבקשה|תודה|אשמח|<נא>|יקרים|חמודים|צדיקים|מבקש|אפשר בבקשה|ברשותכם`).test(n),explain:HX(`<(?:כי|כדי|בגלל|מפני)>|<(?:אז|ואז|ככה|אחר כך) נ|<אם ת`).test(n),encourage:HX(`אתה יכול|אתם יכולים|מאמין ב|סומך על|לא נורא|בלי לחץ|לאט לאט|אני איתך|אל תדאג|אל תפחד|בוא ננסה`).test(n),
+  harsh:HX(`<מיד>|<עכשיו>|<תיכף>|<אחרת>|<עונש>|נמאס|<מהר>`).test(n)||(text.match(/!/g)||[]).length>=2,insult:HX(`טיפש|<שתוק>|<סתום>|תסתמו|עצלן|חצוף|מטומטם|<אפס>|<בושה>|תתבי+ש`).test(n)}}
+const REFUSE={stub:[`לא רוצה.`,`למה תמיד אני?`,`אתה לא מחליט עליי.`],clown:[`רק אם הרב עושה ראשון!`,`לא בא לי, הרב.`],live:[`אני לא יכול לשבת כל כך הרבה!`],shy:[`...אני מתבייש.`]};
+const AGREE={stub:`טוב. כי ביקשת יפה.`,clown:`בסדר, בסדר, הרב.`,live:`טוב, אני מנסה.`,shy:`...אני אנסה.`};
+const mark=(k,good,what)=>{if(!k||!k.d)return;const m=k.d.m||(k.d.m={g:0,b:0});good?m.g++:m.b++;m.last=[D?D.n:0,good?1:0,what||''];memAdd(k,(good?'good: ':'bad: ')+(what||''))};
+function pickRefusers(who,steps,tone,named){
+  if(tone.polite||tone.explain||G.meet)return[];const out=[];
+  for(const k of shuffle(who.slice())){if(out.length>=2)break;if(k.ev||k.help||k.out||k.absent)continue;const t=k.trait,rap=k.d.rap,m=k.d.m,grudge=m&&m.b>m.g?.12:0;let p=0;
+    if(t==='stub'&&rap<45)p=.2+grudge;else if(t==='clown'&&rap<40)p=.12+grudge;else if(t==='live'&&rap<32&&steps.some(s=>STILL.includes(s.act)))p=.14;
+    if(p&&tone.harsh)p+=.4;if(tone.insult&&(t==='stub'||t==='clown')&&rap<70)p=Math.max(p,.3)+.2;
+    if(t==='shy'&&rap<55&&named.includes(k)&&named.length<=2&&steps.some(s=>['shout','sing','dance','jump','spin'].includes(s.act))&&!tone.encourage)p=.8;
+    if(Math.random()<p)out.push(k)}
+  return out;
+}
+function parseSay(text,present){ // the whole sentence -> ordered steps with their own targets
+  let last=null;const steps=[];
+  text.split(SPLIT).forEach(part=>{const c0=hn(part).replace(/(?:^| )(?:כי|כדי|בגלל|מפני)(?: .*)?$/,'').trim();if(!c0)return;const segs=c0.split(/ ו(?=[א-ת])/),chunks=[];let cur=segs[0];
+    for(let i=1;i<segs.length;i++){const sg=segs[i];if(targetsOf(sg,present).hit&&actsOf(targetsOf(cur,present).c).length){chunks.push(cur);cur=sg}else cur+=' ו'+sg}chunks.push(cur);
+   chunks.forEach(c=>{const tg=targetsOf(c,present),acts=actsOf(tg.c);
+    const who=tg.hit?tg.who:last?last.who:present,label=tg.hit?tg.who.length===present.length&&!tg.label?'':tg.label||tg.who.map(k=>k.name).slice(0,4).join(', ')+(tg.who.length>4?' ועוד':''):last?last.label:'';
+    if(tg.hit)last={who,label};else if(!last&&acts.length)last={who,label};
+    acts.forEach(a=>steps.push(Object.assign(a,{who,label,explicit:tg.hit})))})});
+  return steps;
+}
+function runPlan(text,steps,ty,e,tone,reply){
+  const g=G,present=G.kids.filter(k=>!k.absent),allWho=[...new Set(steps.flatMap(s=>s.who))],named=allWho.length<present.length?allWho:[];
+  if(steps.some(s=>s.ty==='praise')&&!ty)ty='praise';effectOf(ty,e,named);G.later=G.later||[];
+  if(tone.insult){G.B=clamp(G.B-5);(named.length?named:present).forEach(k=>{rapAdd(k,named.length?-5:-1);if(named.length)mark(k,false,'the teacher insulted him')});const sh=present.find(k=>(k.trait==='shy'||k.trait==='perf')&&!k.ev);if(sh)setTimeout(()=>{if(G===g)say(sh,`הרב כועס...`)},1700)}
+  const ref=pickRefusers(allWho,steps,tone,named);
+  if(ref.length){G.refuse={list:ref.map(k=>({k,steps:steps.filter(s=>s.who.includes(k)).map(s=>({act:s.act,sec:s.sec,stop:s.stop}))})),until:G.t+30,n:(G.refuse&&G.t<G.refuse.until?G.refuse.n:0)+1};
+    ref.forEach((k,i)=>{G.O=clamp(G.O-2);rapAdd(k,-1);mark(k,false,'he refused an order');k.react={act:k.trait==='clown'?'giggle':k.trait==='shy'?'stress':'turnback',until:G.t+5,cx:CAM.x,cz:CAM.z,cy:CAM.yaw};setTimeout(()=>{if(G===g&&g.kids.includes(k))say(k,rnd(REFUSE[k.trait]||REFUSE.stub))},700+i*900)})}
+  const t0={},notes=[];let solved=0;
+  steps.forEach(s=>{const who=s.who.filter(k=>!ref.includes(k)),key=s.label||'*',at=t0[key]||0,dur=clamp(s.sec||defDur(s.act),1.5,12);t0[key]=at+dur;
+    if(s.quiet){G.hush=G.t+4;G.O=clamp(G.O+1)}if(s.stop)G.later=G.later.filter(x=>!(x.kids&&x.kids.every(k=>who.includes(k))));
+    if(at===0)solved+=applyAct(s.act,who,named,dur,e,s.stop,s.strong);else G.later.push({at:G.t+at,kids:who,run:()=>{if(G===g)applyAct(s.act,who.filter(k=>g.kids.includes(k)),named,dur,e,s.stop,s.strong)}});
+    const nt=(s.stop?`מפסיקים · `:'')+(ANOTE[s.act]||s.act)+(s.sec?` (${Math.round(dur)} שניות)`:'');const grp=notes.find(n=>n[0]===key);grp?grp[1].push(nt):notes.push([key,[nt]])});
+  const fz1=steps.find(s=>s.fuzzy);
+  toast(`🗣️ "${text}" · `+notes.map(n=>`${n[0]==='*'||!n[0]?'כולם':n[0]}: ${n[1].join(', ואז ')}`).join(' · ')+(solved?` (${solved} אירועים נרגעו)`:'')+(fz1?` · הבנתי "${fz1.fuzzy}"`:''),4200);
+  if(ref.length)setTimeout(()=>{if(G===g)toast(`🙅 ${ref.map(k=>k.name).join(', ')} ${ref.length>1?'מסרבים':'מסרב'}. ${ref[0].trait==='shy'?'עודד אותו: "אתה יכול", "לא נורא".':'בקש יפה ("בבקשה") או הסבר למה ("כי...").'}`,4600)},1500);
+  else if(reply){const sp=allWho.find(k=>!k.ev);if(sp)setTimeout(()=>{if(G===g)say(sp,reply)},900)}
+  else quip(steps,allWho,tone);
+}
+const QUIP={dream:[['*',`מה? מה צריך לעשות?`]],live:[['sit',`אוף, שוב לשבת...`],['runabout',`יש! ריצה!`],['jump',`הכי גבוה!`],['dance',`יש!`]],clown:[['dance',`תראו את הריקוד שלי!`],['hush',`אני? אני בכלל לא דיברתי!`],['sing',`לה לה לה!`]],genius:[['read',`אני כבר קראתי את זה.`],['write',`סיימתי.`]],perf:[['write',`עם עט או עם עיפרון, הרב?`]],shy:[['shout',`...`]],dilig:[['write',`מיד, הרב.`],['attn',`כן, הרב.`]],stub:[['sit',`טוב, טוב.`]]};
+function quip(steps,who,tone){if(Math.random()>.55)return;const g=G,c=shuffle(who.filter(k=>!k.ev&&!k.help&&!k.out));for(const k of c){const q=(QUIP[k.trait]||[]).find(q=>q[0]==='*'?Math.random()<.25:steps.some(s=>s.act===q[0]));if(q){setTimeout(()=>{if(G===g&&g.kids.includes(k))say(k,tone.polite&&k.trait==='dilig'?`בשמחה, הרב.`:q[1])},1000);return}}}
+/* questions the teacher asks in his own words */
+const QBANK2=[[`מי היו שלושת האבות?`,`אברהם, יצחק ויעקב`,`משה, אהרן ויהושע`],[`מי הן ארבע האמהות?`,`שרה, רבקה, רחל ולאה`,`שרה, מרים, רות ואסתר`],[`כמה דיברות יש בעשרת הדיברות?`,`עשר`,`שבע`],[`מי היה האדם הראשון בעולם?`,`אדם הראשון`,`נח`],[`מי הייתה האישה הראשונה בעולם?`,`חוה`,`שרה`],[`מי הרג את הבל?`,`קין`,`עשו`],[`כמה ימים ירד הגשם במבול?`,`ארבעים יום`,`שבעה ימים`],[`איזה אות הופיע בשמיים אחרי המבול?`,`קשת בענן`,`כוכב`],[`מה בנו האנשים בבבל?`,`מגדל`,`תיבה`],[`את מי עקד אברהם על המזבח?`,`את יצחק`,`את ישמעאל`],[`מי הייתה אשתו של יצחק?`,`רבקה`,`רחל`],[`מי חלם על שבע פרות?`,`פרעה`,`יעקב`],[`מי פתר את החלומות של פרעה?`,`יוסף`,`משה`],[`מי מצאה את משה בתיבה ביאור?`,`בת פרעה`,`מרים`],[`איזה ים נקרע לפני בני ישראל?`,`ים סוף`,`ים המלח`],[`מה אכלו בני ישראל במדבר?`,`מן`,`מצות בלבד`],[`כמה שנים הלכו בני ישראל במדבר?`,`ארבעים שנה`,`עשר שנים`],[`מי הכניס את בני ישראל לארץ ישראל?`,`יהושע בן נון`,`משה רבנו`],[`החומות של איזו עיר נפלו בתקיעת שופרות?`,`יריחו`,`ירושלים`],[`מי היה הגיבור שהשיער שלו היה סוד הכוח שלו?`,`שמשון`,`גדעון`],[`מי היה המלך הראשון של ישראל?`,`שאול`,`דוד`],[`מי היה החכם מכל אדם?`,`שלמה המלך`,`דוד המלך`],[`מי כתב את ספר תהילים?`,`דוד המלך`,`שלמה המלך`],[`איזה נביא עלה בסערה השמיימה?`,`אליהו הנביא`,`יונה הנביא`],[`מי הושלך לגוב האריות?`,`דניאל`,`יונה`],[`מי הייתה המלכה שהצילה את היהודים במגילה?`,`אסתר`,`ושתי`],[`מי היה הרשע במגילת אסתר?`,`המן`,`פרעה`],[`מי היה הדוד של אסתר?`,`מרדכי`,`המן`],[`מי הנהיג את המכבים?`,`יהודה המכבי`,`מרדכי היהודי`],[`כמה ימים חוגגים את חנוכה?`,`שמונה`,`שבעה`],[`כמה כוסות שותים בליל הסדר?`,`ארבע`,`שלוש`],[`כמה קושיות שואלים בליל הסדר?`,`ארבע`,`עשר`],[`באיזה חג קיבלנו את התורה?`,`בשבועות`,`בפסח`],[`באיזה יום צמים ומבקשים סליחה ומחילה?`,`ביום כיפור`,`בפורים`],[`מה טובלים בדבש בראש השנה?`,`תפוח`,`מצה`],[`באיזה חג נוטלים לולב ואתרוג?`,`בסוכות`,`בפסח`],[`איזה יום הוא ראש השנה לאילנות?`,`ט"ו בשבט`,`ל"ג בעומר`],[`מה מדליקים בל"ג בעומר?`,`מדורות`,`נרות חנוכה`],[`איזו ברכה מברכים על יין?`,`בורא פרי הגפן`,`בורא פרי העץ`],[`איזו ברכה מברכים על עוגה?`,`בורא מיני מזונות`,`המוציא לחם מן הארץ`],[`איזו ברכה מברכים על מלפפון?`,`בורא פרי האדמה`,`בורא פרי העץ`],[`מה מברכים אחרי ארוחה עם לחם?`,`ברכת המזון`,`אשר יצר`],[`כמה אותיות יש באלף בית?`,`עשרים ושתיים`,`עשרים`],[`מהי האות הראשונה באלף בית?`,`אלף`,`בית`],[`כמה ימים יש בשבוע?`,`שבעה`,`שישה`],[`כמה חודשים יש בשנה רגילה?`,`שנים עשר`,`עשרה`],[`באיזה חודש חל חג הפסח?`,`בניסן`,`בתשרי`],[`באיזה חודש חל ראש השנה?`,`בתשרי`,`בניסן`],[`מהי עיר הקודש?`,`ירושלים`,`חברון`],[`מהו החומש האחרון בתורה?`,`דברים`,`במדבר`],[`כמה ציציות יש בטלית?`,`ארבע`,`שתיים`],[`מה קובעים על פתח הבית?`,`מזוזה`,`חנוכייה`]];
+const QSTOP=new Set(hn(`מי מה כמה איזה איזו את של היה היתה הייתה היו יש על זה הוא היא הם הן אל עם או גם כל לא כן אז רק כבר עוד מן יודע תגידו תגיד לי אמרו ילדים תלמידים שאלה הרב בכמה באיזה באיזו במה מתי איפה למה מדוע האם איך מהו מהי שלו שלה אחרי לפני בני`).split(' '));
+const vars=w=>{const o=new Set([w]),a=w.length>3&&/^[ובלמהשכ]/.test(w)?w.slice(1):null;if(a)o.add(a);[w,a].forEach(x=>{if(!x)return;const s=x.replace(/(?:ימ|ות|ה|ו)$/,'');if(s.length>=3&&s!==x)o.add(s)});return o};
+let QIDX=null;
+function findQ(n){
+  if(!QIDX)QIDX=QBANK.concat(QBANK2).map(q=>({q,kw:hn(q[0]).split(' ').filter(w=>w&&!QSTOP.has(w)).map(vars)}));
+  const tv=n.split(' ').filter(w=>w&&!QSTOP.has(w)).map(vars);let best=null,bs=0,br=0;
+  const hits=(E,t)=>E.kw.some(kv=>[...t].some(x=>kv.has(x)));if(!tv.length)return null;
+  QIDX.forEach(E=>{if(!E.kw.length)return;let s=0;E.kw.forEach(kv=>{if(tv.some(t=>[...t].some(x=>kv.has(x))))s++});const r=s/E.kw.length,cov=tv.filter(t=>hits(E,t)).length/tv.length,sc=Math.max(r,cov*.99);if(s>=Math.min(2,E.kw.length)&&sc>=.5&&(s>bs||s===bs&&sc>br)){best=E.q;bs=s;br=sc}});
+  if(!best&&tv.length<=2){const c=QIDX.filter(E=>tv.every(t=>hits(E,t)));if(c.length===1)best=c[0].q}
+  return best;
+}
+function mathQ(n){const m=n.match(/(?:^| )(\d+|[א-ת]+) (ועוד|פלוס|\+|פחות|מינוס|-|כפול|x|\*|×|חלקי|÷|\/) (\d+|[א-ת]+)(?= |$)/);if(!m)return null;const a=numOf(m[1]),b=numOf(m[3]);if(a===undefined||b===undefined)return null;const op=m[2];let r;
+  if(/ועוד|פלוס|\+/.test(op))r=a+b;else if(/פחות|מינוס|-/.test(op))r=a-b;else if(/כפול|x|\*|×/.test(op))r=a*b;else{if(!b||a%b)return null;r=a/b}
+  return[`כמה זה ${a} ${op} ${b}?`,String(r),String(r+rnd([-2,-1,1,2,10]))]}
+function judgePanel(k,ok,q,free){
+  clearAsk();G.judge={k,ok,q,free};say(k,ok?q[1]:q[2]);
+  $('#dq').innerHTML=`<div class="q">❓ ${esc(q[0])}</div><div class="tip" style="font-size:16px;color:#17233d">${TRAITS[k.trait][0]} ${k.name} עונה: <b>"${esc(ok?q[1]:q[2])}"</b>. התשובה נכונה?</div><div class="acts"><button data-v="1"><kbd>1</kbd> ✅ נכון</button><button data-v="0"><kbd>2</kbd> ❌ לא נכון</button></div>`;
+  document.querySelectorAll('#dq [data-v]').forEach(b=>b.onclick=()=>judge(b.dataset.v==='1'));
+}
+function askOwn(text,q,named){
+  const free=G.kids.filter(k=>!k.ev&&!k.help&&!k.absent&&!k.out),W={genius:4,dilig:2.5,live:2,perf:2,clown:1.6,stub:1.2,dream:.7,shy:.6};let k=named.find(k=>free.includes(k));
+  if(!k){let tot=0;free.forEach(o=>tot+=W[o.trait]);let r=Math.random()*tot;for(const o of free){r-=W[o.trait];if(r<=0){k=o;break}}}
+  if(!k)return toast(`❓ "${text}" · אף אחד לא פנוי לענות עכשיו.`,3000);
+  const t=k.trait,rap=k.d.rap,picked=named.includes(k);G.askCd=Math.max(G.askCd,6);
+  if(t==='shy'&&rap<45&&picked){G.B=clamp(G.B-3);rapAdd(k,-4);say(k,`...`);return toast(`❓ ${k.name} קפא ולא הצליח לענות מול כולם. הוא עוד לא בוטח בך מספיק.`,3800)}
+  if(t==='dream'&&picked&&!(k.row===0||rap>=60)){say(k,`מה הייתה השאלה?`);return toast(`❓ ${k.name} לא הקשיב. נסה להתקרב אליו, או להושיב אותו מקדימה.`,3800)}
+  judgePanel(k,Math.random()<({genius:1,perf:.8,shy:.9,clown:.55,stub:.9,dream:.85}[t]||.75),q,true);
+}
+const SMALL=[[`מה שלומכ|מה נשמע|מה קורה|איך אתם|מה המצב|מה העניינים`,k=>({clown:`מצוין! במיוחד כשאין שיעורי בית.`,shy:`...ברוך השם.`,stub:`בסדר.`}[k.trait]||`ברוך השם, הרב!`),2],
+ [`הבנתם|זה מובן|זה ברור|יש שאלות|מי לא הבין|כולם הבינו`,k=>({dream:`אפשר עוד פעם, הרב?`,genius:`כן, הרב. אפשר משהו קשה יותר?`,perf:`אני חושב שכן... כמעט.`,shy:`...`}[k.trait]||`כן, הרב!`),1],
+ [`<תודה>|תודה רבה`,k=>`בבקשה, הרב!`,1],
+ [`סליחה|מצטער|טעיתי|לא הייתי צריך`,k=>`זה בסדר, הרב.`,4,'sorry'],
+ [`אוהב אתכם|גאה בכם|כיתה (?:נהדרת|מצוינת|טובה)|אתם (?:נהדרים|מצוינים|אלופים|ילדים טובים)`,k=>({clown:`גם אנחנו אוהבים את הרב!`,stub:`...תודה.`}[k.trait]||`תודה, הרב!`),5],
+ [`מי חסר|מי לא הגיע|מי לא בא|כולם פה|כולם כאן`,k=>{const a=G.kids.filter(o=>o.absent||o.out);return a.length?`${a.map(o=>o.name).join(' ו')} לא פה, הרב.`:`כולם פה, הרב!`},0],
+ [`כמה זמן נשאר|מתי ה?הפסקה|מתי ה?צלצול|מתי נגמר`,k=>G.dur?`עוד ${Math.max(1,Math.round((G.dur-G.t)/5)*5)} שניות, הרב!`:`עוד מעט, הרב.`,0],
+ [`איזה יום היום|מה התאריך|איזה חודש`,k=>`יום ${D.n}, חודש ${monthOf(D.n)}, הרב.`,0],
+ [`מה למדנו|על מה (?:דיברנו|למדנו)|איפה אנחנו|איפה עצרנו`,k=>G.lines&&G.written?`הגענו ל"${G.lines[G.written-1]}", הרב.`:G.st.board?`לומדים ${G.st.board}, הרב.`:`עוד לא התחלנו, הרב.`,1,'genius'],
+ [`מי התחיל|מי עשה את זה|מה קרה פה|מה קורה פה|מי אשם`,k=>{const v=G.evs.find(v=>!v.big&&v.kid!==k);return v?`זה ${v.kid.name}, הרב!`:`אף אחד, הרב. הכול בסדר.`},0],
+ [`מי מוכן|מוכנים|מי רוצה|מי בא|מי יודע|מי זוכר`,k=>`אני! אני!`,2,'hand'],
+ [`מה אתם רוצים|מה בא לכם|מה תרצו`,k=>({live:`לצאת לחצר!`,clown:`הפסקה ארוכה!`,genius:`חידה קשה.`,dilig:`ללמוד, הרב.`,dream:`סיפור!`}[k.trait]||`סיפור, הרב!`),2]].map(a=>[HX(a[0]),a[1],a[2],a[3]]);
+function smallTalk(text,n,named){
+  const S=SMALL.find(s=>s[0].test(n));if(!S)return false;const free=G.kids.filter(k=>!k.absent&&!k.out&&!(k.ev&&k.ev.big));if(!free.length)return false;
+  const k=named[0]||(S[3]==='genius'&&free.find(o=>o.trait==='genius'||o.trait==='dilig'))||rnd(free.filter(o=>!o.ev))||free[0],g=G;
+  G.B=clamp(G.B+S[2]);rapAdd(k,1);if(S[3]==='sorry'){G.kids.forEach(o=>{rapAdd(o,2);if(o.d.m&&o.d.m.b)o.d.m.b--});G.O=clamp(G.O+2)}
+  if(S[3]==='hand')free.filter(o=>!o.ev&&!o.help&&o.trait!=='shy'&&Math.random()<.6).forEach(o=>o.react={act:'hand',until:G.t+3.5,cx:CAM.x,cz:CAM.z,cy:CAM.yaw});
+  setTimeout(()=>{if(G===g&&g.kids.includes(k))say(k,S[1](k))},800);toast(`🗣️ "${text}"`+(S[3]==='sorry'?` · התלמידים מעריכים מלמד שיודע להתנצל.`:''),2600);return true;
+}
+function brainSay(text,ty,e){
+  const n=hn(text),present=G.kids.filter(k=>!k.absent),tone=toneOf(text),isQ=/\?/.test(text)||HX(`^(?:מי|מה|כמה|איזה|איזו|איפה|מתי|למה|מדוע|האם|איך|מהו|מהי|על איזה|באיזה|באיזו|בכמה|במה|את מי)>`).test(n);
+  const named=targetsOf(n,present),namedKids=named.hit&&named.who.length<present.length?named.who:[];
+  if(HX(`<(?:יוצאים|צאו|נצא|הולכים) ל?ה?הפסקה|השיעור (?:נגמר|הסתי+ם)|נגמר השיעור|סי+מנו (?:את השיעור|להיום)|<צלצול>`).test(n)&&endEarly())return;
+  if(G.refuse&&G.t<G.refuse.until){const R=G.refuse,soft=tone.polite||tone.explain||tone.encourage;
+    if(soft&&!tone.insult){const g=G;G.refuse=null;R.list.forEach((r,i)=>{const k=r.k;if(!g.kids.includes(k))return;rapAdd(k,4);G.O=clamp(G.O+3);if(k.d.m&&k.d.m.b)k.d.m.b--;setTimeout(()=>{if(G===g)say(k,AGREE[k.trait]||AGREE.stub)},800+i*700)});
+      const st=parseSay(text,present);if(!st.length){let at=0;R.list.forEach(r=>{at=0;r.steps.forEach(s=>{const dur=clamp(s.sec||defDur(s.act),1.5,12),a0=at;at+=dur;a0?G.later.push({at:G.t+a0,kids:[r.k],run:()=>{if(G===g)applyAct(s.act,[r.k],[r.k],dur,1,s.stop)}}):applyAct(s.act,[r.k],[r.k],dur,1,s.stop)})});
+        return toast(`🤝 "${text}" · דיברת ${tone.explain?'בהיגיון':'בכבוד'}, ו${R.list.map(r=>r.k.name).join(', ')} ${R.list.length>1?'משתפים':'משתף'} פעולה.`,4200)}
+      setTimeout(()=>{if(G===g)toast(`🤝 ${R.list.map(r=>r.k.name).join(', ')} ${R.list.length>1?'משתפים':'משתף'} פעולה עכשיו.`,3000)},2200)}
+    else if(tone.harsh||tone.insult){G.B=clamp(G.B-3);R.list.forEach(r=>rapAdd(r.k,-3));if(R.n>=2){const g=G;setTimeout(()=>{if(G===g)toast(`💡 כשלוחצים על ${R.list[0].k.name} הוא רק מתבצר. נסה "בבקשה", הסבר ("כי..."), או שיחה אישית בהפסקה.`,5200)},3000)}}}
+  const mq=mathQ(n);if(mq&&(isQ||/כמה/.test(n)))return askOwn(text,mq,namedKids);
+  if(isQ||HX(`<(?:מי|מה|כמה|איזה|איזו|באיזה|מהו|מהי)>`).test(n)){const q=findQ(n);if(q)return askOwn(text,[q[0],q[1],q[2]],namedKids)}
+  let steps=parseSay(text,present);
+  if(steps.length&&steps.every(s=>!s.who.length))return toast(`🗣️ "${text}" · אין כרגע תלמידים כאלה בחדר.`,3200);steps=steps.filter(s=>s.who.length);
+  if(!steps.length||isQ&&steps.every(s=>s.act==='wave'||s.act==='handhop'))if(smallTalk(text,n,namedKids))return;
+  if(isQ&&!steps.length){const k=namedKids[0]||present.find(o=>!o.ev&&(o.trait==='genius'||o.trait==='dilig'))||rnd(present.filter(o=>!o.ev));if(k){const g=G;setTimeout(()=>{if(G===g)say(k,k.trait==='genius'?`את זה עוד לא למדנו, הרב. אפשר לבדוק בספר?`:`את זה עוד לא למדנו, הרב.`)},800)}
+    return toast(`❓ "${text}" · התלמידים לא יודעים לענות על זה. הם עונים על שאלות בחומש, נביא, ברכות, חגים וחשבון.`,5200)}
+  if(!steps.length){
+    const act=ty?{calm:'hush',praise:'clap',cmd:'sit',humor:'giggle'}[ty]:null;
+    if(act)return runPlan(text,[{act,who:namedKids.length?namedKids:present,label:named.hit?named.label||namedKids.map(k=>k.name).join(', '):''}],ty,e,tone,'');
+    if(namedKids.length===1){const k=namedKids[0],g=G;k.react={act:'attn',until:G.t+3,cx:CAM.x,cz:CAM.z,cy:CAM.yaw};setTimeout(()=>{if(G===g)say(k,`כן, הרב?`)},700);return toast(`🗣️ "${text}" · ${k.name} מסתכל עליך ומחכה. מה הוא צריך לעשות?`,3600)}
+    const k=rnd(present.filter(o=>!o.ev)),g=G;if(k)setTimeout(()=>{if(G===g)say(k,`מה לעשות, הרב?`)},700);
+    return toast(`🗣️ "${text}" · התלמידים לא הבינו מה לעשות. אפשר למשל: "שורה ראשונה לקום ואז לקפוץ 3 פעמים", "כולם חוץ מיוסי לשבת", "תפסיקו לדבר".`,5600)}
+  runPlan(text,steps,ty,e,tone,'');
+}
+/* the teacher's own words in an incident, judged by what he actually said */
+const RCAT={warm:`בבקשה|<חבר>|יקר|מבין|רואה ש|<בוא>|נדבר|אעזור|לעזור לך|עזרה|ביחד|<יחד>|אפשר|תודה|מאמין|אתה יכול|סומך|צדיק|חמוד|לא נורא|זה בסדר|אני איתך|ננסה|נסה|קרה לכולם|לאט לאט`,ask:`<למה>|מה קרה|ספר לי|מה מפריע|הכול בסדר|מה הבעיה|מה מציק|איך אתה מרגיש|מה אתה צריך`,role:`תפקיד|אחראי|<עוזר>|תעזור לי|משימה|שליח|לחלק|תחלק|למחוק את הלוח|תמחק|תביא|ממונה|<חזן>|תהיה ה|אתה ה(?:מנהל|אחראי|ראשון)|בוא תראה לכולם|תסביר לכיתה`,praise:`כל הכבוד|<יפה>|<גאה>|מצוי+ן|אלוף|כישרון`,later:`אחרי השיעור|בהפסקה נ|אחר כך נדבר|בסוף השיעור|ביני לבינך|בשקט בצד|בארבע עיני+ם`,firm:`חוזר למקום|לומדים עכשיו|<כלל>|<חוק>|זה לא מתאים|לא עושים|לא מדברים|אצלנו|מחכים לך|מחכה לך|התור שלך|אחד אחד|בתור`,humor:`בדיחה|מצחיק|חחח|בצחוק|<הצגה>`,reward:`<נקודה>|<פרס>|מדבקה|ממתק|<כוכב>`,angry:`<שתוק>|טיפש|חצוף|נמאס|<עוף>|די כבר|עצלן|<בושה>|מטומטם|<סתום>|תתבי+ש|איזה ילד|תמיד אתה|שוב אתה`,punish:`<עונש>|<פתק>|להורים|לאבא|למנהל|<החוצה>|צא מהכיתה|תצא מה|בלי הפסקה|להוריד נקוד|מחרים|להחרים|לוקח לך|אין לך הפסקה`,ignore:`מתעלם|לא משנה|שיהיה|עזוב|לא אכפת|ממשיך הלאה`};
+for(const c in RCAT)RCAT[c]=HX(RCAT[c]);
+const RBASE={both:[16,5,8,6,`דיברת בחום וגם אמרת בבירור מה צריך לקרות. זה בדיוק מה שעובד.`],role:[12,5,8,7,`נתת לו תפקיד, והאנרגיה שלו קיבלה כיוון.`],ask:[7,3,8,6,`שאלת והקשבת לפני ששפטת. הוא נרגע.`],warm:[8,3,9,6,`מילה חמה. הוא נרגע, לאט לאט.`],later:[6,2,5,4,`דחית את השיחה לזמן שקט, בלי להביך אותו מול כולם.`],firm:[12,3,-1,0,`ברור וקצר. הסדר חזר, בלי הרבה חיוכים.`],humor:[2,1,8,3,`הכיתה צחקה. הסדר לא ממש חזר.`],reward:[8,2,3,1,`זה עבד, אבל עכשיו כולם רוצים פרס כדי להתנהג.`],praise:[3,1,5,2,`מילה טובה, אבל הבעיה עצמה עוד כאן.`],fair:[11,1,-2,-1,`תוצאה ברורה, שנאמרה בכבוד. הוא קיבל את זה.`],punish:[10,-1,-8,-5,`העונש השקיט אותו. הלב שלו רחוק ממך עכשיו.`],angry:[6,-2,-10,-8,`הכיתה השתתקה מפחד. זה לא שקט טוב.`],ignore:[-8,-4,-2,-2,`התעלמת, וזה רק גדל.`]};
+const RREPLY={both:[`טוב, הרב. סליחה.`,`בסדר, הרב.`],role:[`באמת? אני?`,`מיד, הרב!`],ask:[`...פשוט לא הבנתי.`,`זה כי...`],warm:[`תודה, הרב.`,`סליחה, הרב.`],later:[`טוב, הרב.`],firm:[`בסדר...`],humor:[`חחח!`],reward:[`יש!`],praise:[`תודה...`],fair:[`הבנתי, הרב.`],punish:[`זה לא פייר!`,`...`],angry:[`...`,`לא עשיתי כלום!`],ignore:[`הרב אפילו לא שם לב.`]};
+function ruleRespond(text){
+  const ev=G&&G.panel;text=(text||'').trim();if(!ev||!text)return;const n=hn(text),g=G,k=ev.big?null:ev.kid,has={};let any=false;for(const c in RCAT)if(RCAT[c].test(n)){has[c]=true;any=true}
+  if((text.match(/!/g)||[]).length>=3)has.angry=any=true;
+  if(!has.firm&&actsOf(targetsOf(n,G.kids).c).some(a=>STILL.includes(a.act)||a.stop))has.firm=any=true;
+  if(!any){toast(`לא הבנתי מה אמרת לו. אפשר למשל: "מה קרה? בוא נדבר", "בבקשה לשבת, אחרי השיעור נדבר", "בוא תהיה העוזר שלי". או לבחור תגובה מהרשימה.`,6000);return}
+  let cat=has.angry?'angry':has.punish?(has.warm||has.ask?'fair':'punish'):(has.warm||has.ask)&&(has.firm||has.later)?'both':has.role?'role':has.ask?'ask':has.warm?'warm':has.later?'later':has.firm?'firm':has.humor?'humor':has.reward?'reward':has.praise?'praise':'ignore';
+  if(k&&cat==='humor'&&k.trait==='clown')cat='warm';if(k&&cat==='praise'&&(k.trait==='perf'||k.trait==='shy'))cat='warm';
+  const R=RBASE[cat];let o=[text,R[0],R[1],R[2]],tr=R[3],extra='';
+  if(k){const t=k.trait;if(cat==='role'&&(t==='stub'||t==='live'||t==='clown')){o[1]+=4;tr+=3;extra=` ${k.name} בדיוק מהסוג שפורח עם תפקיד.`}if((cat==='ask'||cat==='warm'||cat==='both')&&(t==='dream'||t==='shy'||t==='perf')){o[3]+=3;tr+=3}if(cat==='later'&&(t==='shy'||t==='perf')){o[1]+=4;o[3]+=4;tr+=5;extra=` ${k.name} מודה לך שלא הבכת אותו.`}if(cat==='firm'&&t==='genius'){o[2]-=2}if((cat==='angry'||cat==='punish')&&(t==='shy'||t==='perf')){o[3]-=5;tr-=6}}
+  say(null,text.slice(0,60),true);const m=traitMod(k,o),dl=apply(m[0],m[1],m[2]),sum=o[1]+o[2]+o[3];
+  if(k){rapAdd(k,tr);mark(k,sum>=12,(sum>=12?'the teacher spoke to him well: ':'the teacher said: ')+text.slice(0,40))}
   if(sum>=12){G.good++;sfx.good();jarAdd(1.5);storyAdd(k,1)}else if(sum>=0)sfx.mid();else sfx.bad();
-  toast((sum>=12?'✅ ':sum>=0?'➖ ':'❌ ')+String(res.feedback||'').slice(0,140)+(dl?'  ('+dl+')':''),4500);
-  if(k&&res.reply){const kk=k,rp=String(res.reply).slice(0,50);setTimeout(()=>{if(G===g&&G.kids.includes(kk))say(kk,rp)},900)}
-  closeEv(ev);
-}
-async function freeTalk(text){
-  const k=G&&G.talk;text=(text||'').trim();if(!k||!text||G.busy)return;const g=G,t=k.trait,fl=D.flags[k.name]||(D.flags[k.name]={});G.busy=true;say(null,text.slice(0,60),true);
-  G.talkHist=G.talkHist||[];G.talkHist.push(`Teacher: ${text}`);
-  const res=await askAI(`You play a pupil, a boy of about 10 in a Talmud Torah, in a private conversation with his teacher during recess, in a Hebrew game. Stay in character and answer as the child, in simple spoken Hebrew, one or two short sentences.\nYou are ${kidCard(k)}.\nYour secret worry, which you share only if the teacher is warm and patient and your trust is at least 50${k.d.st?' (you already told him)':''}: "${STORY[t][0]}"\nConversation so far:\n${G.talkHist.join('\n')}\nAnswer with ONLY JSON: {"reply":"what the child says","trust":-8..12,"reveal":true|false}\n"trust" is how this teacher's last sentence changed your trust in him. "reveal" is true only if you told him your secret worry just now.`,12000);
-  if(G!==g||G.talk!==k){if(G===g)G.busy=false;return}G.busy=false;
-  if(!res||!res.reply){toast(`הוא לא ענה. נסה שוב, או בחר אחת מהשאלות.`,2600);return talkStart(k,true)}
-  const rp=String(res.reply).slice(0,90);G.talkHist.push(`Pupil: ${rp}`);say(k,rp.slice(0,60));rapAdd(k,num(res.trust,-8,12));G.B=clamp(G.B+1);fl.talked=true;
-  if(res.reveal&&!k.d.st&&k.d.rap>=50){k.d.st=1;k.d.sp=0;toast(`📖 ${k.name} פתח את הלב: "${rp}"`,6000);sfx.good()}else{storyAdd(k,.5);toast(`💬 ${k.name}: "${rp}"`,5000)}
-  memAdd(k,`private talk: teacher said "${text.slice(0,50)}"`);persist();
-  if(G.talkHist.length>=8){G.talk=null;G.talkHist=null;idleDock()}else talkStart(k,true);
+  if(k){const kk=k,rp=rnd(RREPLY[cat]);setTimeout(()=>{if(G===g&&g.kids.includes(kk))say(kk,rp)},1200)}
+  toast((sum>=12?'✅ ':sum>=0?'➖ ':'❌ ')+R[4]+extra+(m[3]?` ${TRAITS[k.trait][0]} ${TRAITS[k.trait][1]}: ${m[3]}.`:'')+(dl?'  ('+dl+')':''),5000);closeEv(ev);
 }
 function sayIt(text,ty,e){
   say(null,text,true);sfx.mid();
-  if(AI&&!aiBusy){aiBusy=true;toast(`🗣️ "${text}" · התלמידים מקשיבים...`,2500);aiSay(text,ty,e).catch(()=>{}).then(()=>{aiBusy=false})}else keywordSay(text,ty,e);
+  brainSay(text,ty,e);
 }
 function phrase(i){
   if(!G||G.mode!=='play'||G.over||G.panel||G.talk||G.judge)return;const p=save.phr[i];if(!p)return;G.phrCd=G.phrCd||[0,0,0,0];
@@ -512,23 +689,51 @@ function phrase(i){
 }
 function command(text){
   text=(text||'').trim();if(!text||!G||G.mode!=='play'||G.over||G.panel||G.talk||G.judge)return;
-  if(G.cmdCd>G.t||aiBusy)return toast(`רגע, תן להם לסיים את ההוראה הקודמת.`,1400);G.cmdCd=G.t+2.5;const e=1/(1+(G.phrN||0)*.35);G.phrN=(G.phrN||0)+.6;sayIt(text.slice(0,120),null,e);
+  if(G.cmdCd>G.t)return toast(`רגע, תן להם לסיים את ההוראה הקודמת.`,1400);G.cmdCd=G.t+2.5;const e=1/(1+(G.phrN||0)*.35);G.phrN=(G.phrN||0)+.6;sayIt(text.slice(0,120),null,e);
 }
-const TALKQ=[`מה שלומך היום?`,`ראיתי שלפעמים קשה לך. רוצה לספר?`,`במה אתה הכי טוב?`];
-const TALKA={clown:[`מצוין! שמעת את הבדיחה על הפיל?`,`אני צוחק כדי שלא ישימו לב שלא הבנתי.`,`להצחיק! וגם בכדורגל.`],stub:[`בסדר.`,`כולם תמיד אומרים לי מה לעשות.`,`אני לא מוותר אף פעם.`],dream:[`הא? טוב... חשבתי על חלליות.`,`אני מנסה להקשיב, ופתאום אני במקום אחר.`,`לצייר ולהמציא סיפורים.`],live:[`מעולה! אפשר כבר לרוץ?`,`קשה לי לשבת כל כך הרבה זמן.`,`אני הכי מהיר בכיתה!`],
-  genius:[`בסדר. קראתי אתמול ספר שלם.`,`משעמם לי כשחוזרים על אותו דבר.`,`גמרא וחשבון.`],perf:[`בסדר, אבל טעיתי אתמול בשאלה אחת...`,`אני מפחד לטעות.`,`כתיבה מסודרת.`],shy:[`...בסדר.`,`אני יודע את התשובות, אבל מתבייש להגיד.`,`...אני מנגן בחליל.`],dilig:[`ברוך השם, טוב!`,`לפעמים אני לא מספיק לסיים.`,`לסכם את השיעור.`]};
+const TALKQ=[`מה שלומך היום?`,`ראיתי שלפעמים קשה לך. רוצה לספר?`,`במה אתה הכי טוב?`,`מה אתה אוהב לעשות אחרי הלימודים?`,`מי החבר הכי טוב שלך בכיתה?`,`איך אני יכול לעזור לך בשיעור?`,`מה אתה רוצה להיות כשתגדל?`,`איזה שיעור אתה הכי אוהב?`,`רציתי להגיד לך שאני גאה בך.`,`יש משהו שמפריע לך בכיתה?`];
+const TALKA={clown:[`מצוין! שמעת את הבדיחה על הפיל?`,`אני צוחק כדי שלא ישימו לב שלא הבנתי.`,`להצחיק! וגם בכדורגל.`,`לעשות הצגות לאחים הקטנים שלי.`,`כולם! כולם צוחקים איתי.`,`תן לי להצחיק רגע אחד, ואז אני שקט. מבטיח.`,`בדחן בחתונות!`,`הפסקה! סתם... סיפורי חז"ל.`,`באמת? לא צוחקים עליי?`,`שכועסים עליי כשאני רק רוצה לשמח.`],
+ stub:[`בסדר.`,`כולם תמיד אומרים לי מה לעשות.`,`אני לא מוותר אף פעם.`,`לבנות דברים לבד, בלי שיגידו לי איך.`,`אני מסתדר לבד.`,`תן לי לבחור לבד. ותפקיד, אני אוהב תפקידים.`,`מנהל. שאני אחליט.`,`משנה. יש שם ויכוחים.`,`...תודה. אף אחד לא אומר לי את זה.`,`כשמחליטים בשבילי.`],
+ dream:[`הא? טוב... חשבתי על חלליות.`,`אני מנסה להקשיב, ופתאום אני במקום אחר.`,`לצייר ולהמציא סיפורים.`,`לשכב על הדשא ולהסתכל על עננים.`,`יש לי חבר דמיוני... סתם, צחקתי.`,`כשאתה עומד קרוב אליי, אני מצליח להקשיב.`,`טייס. או ממציא.`,`חומש, כשיש סיפור.`,`בי? על מה?`,`הרעש. קשה לי להתרכז.`],
+ live:[`מעולה! אפשר כבר לרוץ?`,`קשה לי לשבת כל כך הרבה זמן.`,`אני הכי מהיר בכיתה!`,`כדורגל! ואופניים! ולטפס!`,`מי שרץ איתי בהפסקה.`,`תן לי לקום לפעמים: למחוק את הלוח, לחלק דפים.`,`כבאי! או נהג אוטובוס.`,`התעמלות. ואחרי זה חומש.`,`יש! אפשר לספר לאבא?`,`שצריך לשבת כל כך הרבה.`],
+ genius:[`בסדר. קראתי אתמול ספר שלם.`,`משעמם לי כשחוזרים על אותו דבר.`,`גמרא וחשבון.`,`לקרוא, ולפתור חידות.`,`אין לי כל כך. הם אומרים שאני יודע הכול.`,`תן לי שאלות קשות יותר.`,`ראש ישיבה.`,`גמרא. הכי קשה, הכי טוב.`,`תודה. אבל לא עשיתי משהו קשה.`,`שמחכים לכולם.`],
+ perf:[`בסדר, אבל טעיתי אתמול בשאלה אחת...`,`אני מפחד לטעות.`,`כתיבה מסודרת.`,`לסדר את אוסף הבולים שלי.`,`אני לא בטוח שהם אוהבים אותי.`,`תגיד לי שזה בסדר גם אם טעיתי.`,`סופר סת"ם. צריך לכתוב בלי אף טעות.`,`כתיבה תמה.`,`גם אחרי שטעיתי?`,`כשצוחקים על טעויות.`],
+ shy:[`...בסדר.`,`אני יודע את התשובות, אבל מתבייש להגיד.`,`...אני מנגן בחליל.`,`...לנגן, כשאף אחד לא שומע.`,`...אין לי עדיין.`,`...אל תשאל אותי מול כולם. רק אם אני מרים יד.`,`...רופא של ילדים.`,`...דינים. זה שקט.`,`...תודה, הרב.`,`...כשכולם מסתכלים עליי.`],
+ dilig:[`ברוך השם, טוב!`,`לפעמים אני לא מספיק לסיים.`,`לסכם את השיעור.`,`לחזור על הלימוד עם אבא.`,`החברותא שלי.`,`פשוט תגיד לי כשיצא לי טוב.`,`מלמד, כמו הרב.`,`הכול, ברוך השם.`,`תודה! אשתדל עוד יותר.`,`כשמפריעים ללמוד.`]};
+const TALKK=[`שלומך|מה נשמע|איך אתה|מרגיש|מה קורה`,`קשה|עצוב|מטריד|מציק לך|רוצה לספר|מה קרה|הכול בסדר|למה אתה|מה עובר`,`טוב ב|הכי טוב|כישרון|מוכשר|חזק ב|מצליח`,`אוהב לעשות|תחביב|אחרי הלימודים|בבית|לשחק|משחק`,`חבר`,`לעזור|עזרה|מה יעזור|איך אני יכול|מה אתה צריך`,`כשתגדל|כשתהיה גדול|חלום`,`מקצוע|שיעור|ללמוד|לומד`,`גאה|כל הכבוד|אוהב אותך|מעריך|ילד טוב|תלמיד טוב|שמח ש|מיוחד`,`מפריע|מעצבן|מרגיז|לא נעים|מציק`].map(p=>HX(p));
 function talkStart(k,cont){
-  if(!G||G.mode!=='play'||G.over||G.panel)return;G.talk=k;if(!cont)G.talkHist=null;
-  $('#dq').innerHTML=`<div class="q">💬 שיחה אישית עם ${k.name}</div>`+TALKQ.map((q,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd><b>${q}</b></button>`).join('');
-  if(AI){$('#dq').insertAdjacentHTML('beforeend',`<div class="sayrow" style="margin-top:6px"><input id="freeTalkIn" class="freein" maxlength="140" placeholder="🧠 או כתוב לו במילים שלך, ולחץ Enter" autocomplete="off"><button class="ghost" id="endTalk" style="padding:6px 12px">סיום</button></div>`);$('#freeTalkIn').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')freeTalk(e.target.value)};$('#endTalk').onclick=()=>{G.talk=null;G.talkHist=null;idleDock()};if(cont)$('#freeTalkIn').focus()}
-  document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>talkChoose(+b.dataset.j));
+  if(!G||G.mode!=='play'||G.over||G.panel)return;
+  if(!cont){G.talk=k;G.talkN=0;G.talkAsked=[];G.talkOrder=[0,1].concat(shuffle([2,3,4,5,6,7,8,9]))}
+  G.talkOpts=G.talkOrder.filter(j=>!G.talkAsked.includes(j)).slice(0,4);
+  $('#dq').innerHTML=`<div class="q">💬 שיחה אישית עם ${k.name} <small>🤝 ${Math.round(k.d.rap)}</small></div>`+G.talkOpts.map((j,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><b>${TALKQ[j]}</b></button>`).join('')+
+    `<div class="sayrow" style="margin-top:6px"><input id="freeTalkIn" class="freein" maxlength="140" placeholder="או כתוב לו במילים שלך, ולחץ Enter" autocomplete="off"><button class="ghost" id="endTalk" style="padding:6px 12px">סיום</button></div>`;
+  $('#freeTalkIn').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')talkFree(e.target.value);if(e.key==='Escape')e.target.blur()};$('#endTalk').onclick=talkEnd;
+  document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>talkChoose(+b.dataset.i));
 }
-function talkChoose(j){
-  const k=G.talk;if(!k||!TALKQ[j])return;const t=k.trait,fl=D.flags[k.name]||(D.flags[k.name]={});fl.talked=true;
-  const gain=j===0?6:j===1?(k.d.rap<45?13:5):(t==='shy'||t==='dream'||t==='stub'?11:6);rapAdd(k,gain);G.B=clamp(G.B+3);
-  let line=TALKA[t][j];if(j===1&&!k.d.st&&k.d.rap>=50){k.d.st=1;k.d.sp=0;line=STORY[t][0]}else storyAdd(k,1);
-  say(null,TALKQ[j],true);const kk=k;setTimeout(()=>{if(G&&G.kids.includes(kk))say(kk,line)},1400);
-  toast(k.d.st===1&&line===STORY[t][0]?`📖 ${k.name} פתח את הלב: "${line}" עכשיו אתה יודע מה עומד מאחורי ההתנהגות שלו. עזור לו: תגובות טובות, מילה טובה, שאלה בכיתה.`:`💬 ${k.name}: "${line}" (קשר ${gain>=10?'עלה מאוד':'עלה'})`,6000);sfx.good();G.talk=null;persist();idleDock();
+function talkEnd(){if(!G)return;G.talk=null;persist();idleDock()}
+function talkChoose(i){const j=G.talkOpts&&G.talkOpts[i];if(j===undefined||!G.talk)return;talkAsk(j,TALKQ[j])}
+function talkReply(k,said,line,note,ms){say(null,said.slice(0,60),true);const kk=k,g=G;setTimeout(()=>{if(G===g&&g.kids.includes(kk))say(kk,line)},1200);toast(note,ms||5200);
+  G.talkN++;if(G.talkN>=4){const g2=G;G.talk=null;persist();idleDock();setTimeout(()=>{if(G===g2&&g2.kids.includes(kk))say(kk,kk.trait==='live'?`אפשר לחזור לשחק, הרב?`:`תודה שדיברת איתי, הרב.`)},4200)}else talkStart(k,true)}
+function talkAsk(j,said){
+  const k=G.talk;if(!k)return;const t=k.trait,fl=D.flags[k.name]||(D.flags[k.name]={}),r=relOf(k.name);fl.talked=true;if(j>=0)G.talkAsked.push(j);
+  let gain=[6,k.d.rap<45?13:5,t==='shy'||t==='dream'||t==='stub'?11:6,t==='dream'||t==='shy'?6:4,4,7,4,4,t==='stub'||t==='shy'||t==='perf'?10:5,5][j],line=TALKA[t][j],tip='';
+  if(G.talkN>=2)gain=Math.ceil(gain/2);
+  if(j===4&&r.f.length)line=`${r.f[0]}. אנחנו תמיד ביחד.`;if(j===9&&r.r.length)line=`${r.r[0]}. הוא תמיד מציק לי.`;
+  if(j===5)tip=` 💡 עכשיו אתה יודע מה עובד איתו.`;
+  rapAdd(k,gain);G.B=clamp(G.B+(G.talkN?1:3));mark(k,true,'a private talk');
+  let open=false;if((j===1&&k.d.rap>=50||(j===5||j===9)&&k.d.rap>=65)&&!k.d.st){k.d.st=1;k.d.sp=0;open=true;line=j===1?STORY[t][0]:line+' '+STORY[t][0]}else storyAdd(k,j===1?1:.5);
+  sfx.good();talkReply(k,said,line,open?`📖 ${k.name} פתח את הלב: "${STORY[t][0]}" עכשיו אתה יודע מה עומד מאחורי ההתנהגות שלו. עזור לו: תגובות טובות, מילה טובה, שאלה בכיתה.`:`💬 ${k.name}: "${line}" (קשר ${gain>=10?'עלה מאוד':'עלה'})${tip}`,open?7000:5200);
+}
+function talkFree(text){
+  const k=G&&G.talk;text=(text||'').trim();if(!k||!text)return;const n=hn(text),tone=toneOf(text),t=k.trait;
+  if(tone.insult||tone.harsh&&!tone.polite){rapAdd(k,-6);mark(k,false,'harsh words in a private talk');sfx.bad();return talkReply(k,text,`...`,`💬 ${k.name} השתתק והסתכל על הרצפה. בשיחה אישית מילים קשות פוגעות כפליים.`)}
+  if(HX(`סליחה|מצטער|טעיתי|לא הייתי צריך|לא היה בסדר`).test(n)){const had=k.d.m&&k.d.m.b>0;if(had)k.d.m.b=0;rapAdd(k,had?12:5);mark(k,true,'the teacher apologized to him');sfx.good();return talkReply(k,text,had?`...תודה שאמרת את זה, הרב.`:`זה בסדר, הרב.`,had?`💬 התנצלת בפני ${k.name}, והוא סלח. הטינה נמחקה.`:`💬 ${k.name}: "זה בסדר, הרב."`)}
+  if(HX(`מבטיח|אתן לך|תפקיד|תהיה ה|אחראי`).test(n)){rapAdd(k,t==='stub'||t==='live'?9:5);storyAdd(k,.5);sfx.good();return talkReply(k,text,t==='stub'?`תפקיד? שלי? ...אני אעשה את זה טוב.`:`באמת? תודה, הרב!`,`💬 ${k.name} שמח על מה שהצעת לו.`)}
+  const j=TALKK.findIndex(r=>r.test(n));
+  if(j>=0&&!G.talkAsked.includes(j))return talkAsk(j,text);
+  if(j>=0)return talkReply(k,text,`כבר סיפרתי לך, הרב.`,`💬 ${k.name} כבר ענה על זה.`,3000);
+  if(tone.polite||tone.encourage||RCAT.warm.test(n)){rapAdd(k,3);return talkReply(k,text,t==='shy'?`...תודה.`:`תודה, הרב.`,`💬 ${k.name} מרגיש שאכפת לך.`,3400)}
+  toast(`💬 ${k.name} לא הבין מה שאלת. אפשר לשאול על: מה שלומו, מה קשה לו, חברים, תחביבים, מה יעזור לו, מה הוא רוצה להיות, או להגיד מילה טובה.`,6000);
 }
 function coachText(){
   if(!G)return'';const r=G.room;
@@ -608,10 +813,8 @@ function answer(k){
   const fail=m=>{G.B=clamp(G.B-(t==='shy'?3:1));if(t==='shy')rapAdd(k,-4);say(k,t==='shy'?`...`:`מה הייתה השאלה?`);toast('❓ '+m,3200);sfx.mid();if(G.quiz)G.L=clamp(G.L+7);G.lastAns=k;clearAsk()};
   if(t==='shy'&&rap<45)return fail(`${n} קפא ולא הצליח לענות. הוא עוד לא בוטח בך מספיק.`);
   if(t==='dream'&&!(k.row===0||rap>=60))return fail(`${n}: "מה הייתה השאלה?" הוא לא הקשיב.`);
-  const ok=Math.random()<({genius:1,perf:.8,shy:.9,clown:.55,stub:.9,dream:.85}[t]||.75);clearAsk();
-  G.judge={k,ok,q};say(k,ok?q[1]:q[2]);
-  $('#dq').innerHTML=`<div class="q">❓ ${q[0]}</div><div class="tip" style="font-size:16px;color:#17233d">${TRAITS[t][0]} ${n} עונה: <b>"${ok?q[1]:q[2]}"</b>. התשובה נכונה?</div><div class="acts"><button data-v="1"><kbd>1</kbd> ✅ נכון</button><button data-v="0"><kbd>2</kbd> ❌ לא נכון</button></div>`;
-  document.querySelectorAll('#dq [data-v]').forEach(b=>b.onclick=()=>judge(b.dataset.v==='1'));
+  const ok=Math.random()<({genius:1,perf:.8,shy:.9,clown:.55,stub:.9,dream:.85}[t]||.75);
+  judgePanel(k,ok,q);
 }
 function judge(v){
   const J=G&&G.judge;if(!J)return;const k=J.k,t=k.trait,n=k.name,q=J.q;let dO=0,dL=0,dB=0,msg;G.judge=null;
@@ -749,7 +952,7 @@ function renderPowers(){
   if(G.lines)h+=`<button id="bWrite" ${G.written>=G.lines.length||G.writing>0?'disabled':''}><kbd>B</kbd> ✍️ לוח ${G.written}/${G.lines.length}</button><button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}><kbd>R</kbd> ❓ שאלה</button>`;
   h+=save.phr.map((p,i)=>`<button data-p="${i}" title="${PTYPE[p.ty]}"><kbd>${'ZXCV'[i]}</kbd> ${esc(p.t)}</button>`).join('');
   h+=Object.keys(POW).map(k=>`<button class="ico" data-k="${k}" title="${POW[k][1]}: ${POW[k][2]}" ${G.ch[k]>0?'':'disabled'}>${POW[k][0]}${G.ch[k]}</button>`).join('')+`<button class="ico" id="bPhr" title="לערוך את המשפטים">✏️</button>`;
-  h+=`<div class="sayrow"><input id="sayBox" maxlength="120" placeholder="${AI?'🧠 כתוב כל הוראה במילים שלך ולחץ Enter (מקש T)':'🗣️ כתוב הוראה ולחץ Enter (מקש T)'}" autocomplete="off">${MIC?`<button class="ico${MIC.on?' rec':''}" id="bMic" title="לדבר במיקרופון">🎤</button>`:''}</div>`;
+  h+=`<div class="sayrow"><input id="sayBox" maxlength="120" placeholder="🗣️ כתוב הוראה או שאלה במילים שלך ולחץ Enter (מקש T)" autocomplete="off">${MIC?`<button class="ico${MIC.on?' rec':''}" id="bMic" title="לדבר במיקרופון">🎤</button>`:''}</div>`;
   $('#powers').innerHTML=h;$('#sayBox').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){command(e.target.value);e.target.value='';e.target.blur()}if(e.key==='Escape')e.target.blur()};if($('#bMic'))$('#bMic').onclick=micToggle;$('#sayBox').value=oval;if(ofoc)$('#sayBox').focus();
   document.querySelectorAll('#powers [data-k]').forEach(b=>b.onclick=()=>usePower(b.dataset.k));document.querySelectorAll('#powers [data-p]').forEach(b=>b.onclick=()=>phrase(+b.dataset.p));$('#bPhr').onclick=phrEditor;
   if(G.lines)$('#bWrite').onclick=writeBoard;if(G.lines||G.quiz)$('#bAsk').onclick=ask;
@@ -803,8 +1006,8 @@ function showPanel(ev){
   G.goto=null;G.panel=ev;G.panelMax=G.panelLeft=Math.max(5,ev.pat*.65);
   ev.el.classList.add('sel');ev.tSel=performance.now()/1000;
   ev.opts=shuffle(ev.def[2]);
-  $('#dq').innerHTML=`<div class="q">${ev.def[0]} ${ev.text}</div>`+ev.opts.map(optHTML).join('')+(AI?`<div class="sayrow" style="margin-top:6px"><input id="freeResp" class="freein" maxlength="140" placeholder="🧠 או כתוב במילים שלך מה אתה אומר או עושה, ולחץ Enter" autocomplete="off"></div>`:'');
-  document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>choose(+b.dataset.j));if($('#freeResp'))$('#freeResp').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')freeRespond(e.target.value)};
+  $('#dq').innerHTML=`<div class="q">${ev.def[0]} ${ev.text}</div>`+ev.opts.map(optHTML).join('')+`<div class="sayrow" style="margin-top:6px"><input id="freeResp" class="freein" maxlength="140" placeholder="או כתוב במילים שלך מה אתה אומר לו, ולחץ Enter" autocomplete="off"></div>`;
+  document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>choose(+b.dataset.j));if($('#freeResp'))$('#freeResp').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')ruleRespond(e.target.value);if(e.key==='Escape')e.target.blur()};
 }
 function spawnBig(){
   const c=Object.keys(SUR).filter(k=>SUR[k].rooms.includes(G.room)&&!G.bigDone.includes(k));if(!c.length)return;
@@ -866,9 +1069,10 @@ function endLesson(why){
   if(why==='order')msg=`הרעש יצא משליטה, והמנהל נכנס לבדוק מה קורה.`;
   else if(why==='bond')msg=`התלמידים איבדו את החיות, ואף אחד כבר לא מקשיב.`;
   else if(G.L>=100){st=(G.O>=65&&G.B>=65)?3:2;msg=st===3?`הספקת הכול לפני הצלצול, והכיתה מסודרת ושמחה!`:`הספקת הכול! לשלושה כוכבים צריך גם סדר וגם חיות מעל 65.`}
-  else{st=G.L>=80?2:G.L>=55?1:0;msg=st?`הצלצול נשמע. הספקת ${Math.round(G.L)}% מהמטרה.`:`הצלצול נשמע, והספקת רק ${Math.round(G.L)}%. צריך לפחות 55%.`}
+  else{st=G.L>=80?2:G.L>=55?1:0;msg=why==='early'?`סיימת מוקדם, עם ${Math.round(G.L)}% מהמטרה.`+(st?'':` לכוכב צריך לפחות 55%.`):st?`הצלצול נשמע. הספקת ${Math.round(G.L)}% מהמטרה.`:`הצלצול נשמע, והספקת רק ${Math.round(G.L)}%. צריך לפחות 55%.`}
   sfx.bell();finish(st,msg);
 }
+function endEarly(){if(!G||G.mode!=='play'||G.over||G.room==='office'||G.room==='bus'||G.meet||G.quiz)return false;if(G.t<12){toast(`השיעור רק התחיל. תן לו לפחות כמה רגעים.`);return true}endLesson('early');return true}
 function finish(st,msg){
   G.over=true;G.mode='done';const P=D.plan[D.idx],cls=G.room==='A'||G.room==='B'?G.room:null;
   const pts=st?st*40+G.good*4+Math.round(G.L/3):10;save.pts+=pts;save.total+=st;if(cls)save.score[cls]+=st*10+G.good;
@@ -1315,7 +1519,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{f
 $('#bStart').onclick=()=>{beep(1,.01,'sine',.001);startDay()};
 $('#bMute').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}muted=!muted;$('#bMute').textContent=muted?'🔇':'🔊'};
 $('#bQuit').onclick=()=>{modal(`<h3>לצאת לתפריט?</h3><p>ההתקדמות של היום הנוכחי לא תישמר.</p><div class="row"><button class="big" id="qy">כן, לצאת</button><button class="ghost" id="qn">להמשיך לשחק</button></div>`);$('#qy').onclick=goMenu;$('#qn').onclick=closeModal};goMenu();
-window.__T={freeRespond,freeTalk,get AI(){return AI},set AI(v){AI=v},keywordSay,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
+window.__T={showPanel,brainSay,parseSay,actsOf,targetsOf,findQ,mathQ,ruleRespond,talkFree,talkAsk,hn,toneOf,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
 </script>
 </body>
 </html>
