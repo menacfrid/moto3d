@@ -81,7 +81,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #powers{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 #powers button kbd,.acts button kbd{background:#17233d;color:#fff;border-radius:5px;padding:0 5px;font-family:inherit;font-size:12px}
 .sayrow{flex:1 1 100%;display:flex;gap:6px}#bMic.rec{background:#ffe3e0;border-color:#d6452f}
-#sayBox{flex:1;font:inherit;font-size:16px;padding:7px 10px;border:2px solid #1f6f54;border-radius:10px;direction:rtl;background:#f3fbf7}
+#sayBox,.freein{flex:1;font:inherit;font-size:16px;padding:7px 10px;border:2px solid #1f6f54;border-radius:10px;direction:rtl;background:#f3fbf7}
 #powers button{flex:1;min-width:84px;border:2px solid #c9d1e3;background:#fff;border-radius:10px;font-size:14px;font-weight:800;padding:6px}
 #powers button:disabled{opacity:.4;cursor:not-allowed}
 .hint{color:#5b6781;font-size:15px;padding:14px 4px;text-align:center}
@@ -450,17 +450,56 @@ function keywordSay(text,ty,e){
   if(!act){toast(`🗣️ "${text}" · התלמידים לא הבינו מה לעשות. נסה מילה כמו: לקפוץ, לשבת, שקט, לרקוד, בואו אליי.`,4200);return}
   runSteps(text,[{act}],who,named,ty,e,'');
 }
+async function askAI(prompt,ms){
+  if(!AI)return null;
+  try{const r=await Promise.race([AI(prompt,{modelTier:'quick'}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),ms||10000))]);const m=(r&&r.text||'').match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}catch(err){if(err&&err.code==='not_granted')AI=null;return null}
+}
+const memAdd=(k,t)=>{if(!k||!k.d)return;(k.d.mem=k.d.mem||[]).push(`day ${D?D.n:'?'}: ${t}`);if(k.d.mem.length>5)k.d.mem.shift()};
+const kidCard=k=>`${k.name}: character "${TRAITS[k.trait][1]}" (${TRAITS[k.trait][2]}), trust in the teacher ${Math.round(k.d.rap)}/100${k.d.mem&&k.d.mem.length?`, remembers: ${k.d.mem.join(' | ')}`:''}`;
+const num=(v,a,b)=>clamp(Math.round(+v||0),a,b);
 async function aiSay(text,ty,e){
-  const g=G,roster=G.kids.filter(k=>!k.absent).map(k=>`${k.name} (כיתה ${clsName(k.cls)}${k.stand?'':`, שורה ${k.row+1}, טור ${k.col+1}`}, ${TRAITS[k.trait][1]})`).join('; ');
-  const prompt=`You interpret what a teacher says to his pupils in a Hebrew classroom game, and decide what the pupils do.\nThe teacher said: «${text}»\nPlace: ${ROOMS[G.room].n}. Row 1 is the front row, nearest the teacher. Pupils present: ${roster}.\nActions the pupils can perform (key = meaning):\n${Object.keys(ACTD).map(k=>k+' = '+ACTD[k]).join('\n')}\nAnswer with ONLY one JSON object, no other text:\n{"understood":true,"targets":"all" or ["exact pupil names"],"steps":[{"act":"key","sec":number 2-10}],"effect":"calm"|"praise"|"cmd"|"humor"|"none","reply":"very short Hebrew sentence one pupil says back, or empty"}\nRules: understand any phrasing, slang, typos, indirect or polite requests, and pick the closest action. Use several steps, in order, when he asks for a sequence. A repeated or long action gets more seconds. If he tells them to stop or forbids something, use attn. Praise with no instruction: clap with effect praise. A joke: giggle with effect humor. Resolve targets from names, nicknames, class, row, column, character type, "everyone except X", "whoever sits next to X". If the sentence is not something pupils can act on, return {"understood":false,"reply":"short confused Hebrew reply"}.`;
-  let res=null;
-  try{const r=await Promise.race([AI(prompt,{modelTier:'quick'}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),9000))]);const m=(r&&r.text||'').match(/\{[\s\S]*\}/);if(m)res=JSON.parse(m[0])}catch(err){if(err&&err.code==='not_granted')AI=null}
+  const g=G,roster=G.kids.filter(k=>!k.absent).map(k=>`${k.name} (כיתה ${clsName(k.cls)}${k.stand?'':`, שורה ${k.row+1}, טור ${k.col+1}`}, ${TRAITS[k.trait][1]}, trust ${Math.round(k.d.rap)})`).join('; ');
+  const prompt=`You interpret what a teacher (a "melamed" in a boys' Talmud Torah) says to his pupils in a Hebrew classroom game, and decide how the pupils respond.\nThe teacher said: «${text}»\nPlace: ${ROOMS[G.room].n}. Row 1 is the front row, nearest the teacher. Pupils present: ${roster}.\nActions the pupils can perform (key = meaning):\n${Object.keys(ACTD).map(k=>k+' = '+ACTD[k]).join('\n')}\nAnswer with ONLY one JSON object, no other text. Choose "kind":\n1) An instruction: {"kind":"do","targets":"all" or ["exact pupil names"],"steps":[{"act":"key","sec":2-10}],"effect":"calm"|"praise"|"cmd"|"humor"|"none","reply":"very short Hebrew sentence one pupil says, or empty","refuse":[{"name":"pupil","reply":"short Hebrew objection"}]}\n2) A knowledge question to the class (Torah, blessings, holidays, general): {"kind":"question","name":"the pupil who answers","given":"his short Hebrew answer","right":"the correct short Hebrew answer","correct":true|false}\n3) Small talk, greeting, or a remark with nothing to do: {"kind":"chat","name":"pupil","reply":"short Hebrew reply in his character","mood":-3..5}\n4) Not addressed to pupils or impossible: {"kind":"none","reply":"short confused Hebrew reply"}\nRules: understand any phrasing, slang, typos, indirect or polite requests, and pick the closest action. Several steps, in order, for a sequence. A repeated or long action gets more seconds. Stopping or forbidding something: attn. Praise only: clap with effect praise. A joke: giggle with effect humor. Resolve targets from names, nicknames, class, row, column, character type, "everyone except X", "whoever sits next to X". Pupils are children with personalities: a stubborn or clownish pupil whose trust is under 35 may refuse a harsh or humiliating order (list him in "refuse"); polite, fair or explained requests are obeyed. For a question, pick an answering pupil that fits (the genius is usually right, the clown may joke, the dreamer may be off topic) and decide honestly whether his answer is correct.`;
+  const res=await askAI(prompt,9000);
   if(G!==g||G.over)return;
   if(!res)return keywordSay(text,ty,e);
-  if(!res.understood||!Array.isArray(res.steps)){toast(`🗣️ "${text}" · התלמידים לא הבינו מה אתה רוצה מהם.`,3600);const sp=rnd(G.kids.filter(k=>!k.absent&&!k.ev));if(sp)say(sp,String(res.reply||`מה, הרב?`).slice(0,40));return}
+  const present=G.kids.filter(k=>!k.absent),byName=n=>present.find(k=>k.name===n);
+  if(res.kind==='question'&&byName(res.name)&&res.given&&res.right){const k=byName(res.name),ok=!!res.correct;clearAsk();G.judge={k,ok,q:[text,String(res.right).slice(0,60),String(res.given).slice(0,60)],free:true};say(k,String(res.given).slice(0,40));
+    $('#dq').innerHTML=`<div class="q">❓ ${esc(text)}</div><div class="tip" style="font-size:16px;color:#17233d">${TRAITS[k.trait][0]} ${k.name} עונה: <b>"${esc(String(res.given).slice(0,60))}"</b>. התשובה נכונה?</div><div class="acts"><button data-v="1"><kbd>1</kbd> ✅ נכון</button><button data-v="0"><kbd>2</kbd> ❌ לא נכון</button></div>`;
+    document.querySelectorAll('#dq [data-v]').forEach(b=>b.onclick=()=>judge(b.dataset.v==='1'));return}
+  if(res.kind==='chat'){const k=byName(res.name)||rnd(present.filter(k=>!k.ev))||present[0];if(k){say(k,String(res.reply||'').slice(0,50));G.B=clamp(G.B+num(res.mood,-3,5));rapAdd(k,1)}toast(`🗣️ "${text}"`,2200);return}
+  if(res.kind!=='do'||!Array.isArray(res.steps)){toast(`🗣️ "${text}" · התלמידים לא הבינו מה אתה רוצה מהם.`,3600);const sp=rnd(present.filter(k=>!k.ev));if(sp)say(sp,String(res.reply||`מה, הרב?`).slice(0,40));return}
   const steps=res.steps.filter(s=>s&&ACTD[s.act]).slice(0,5).map(s=>({act:s.act,sec:+s.sec||0}));if(!steps.length)return keywordSay(text,ty,e);
-  const present=G.kids.filter(k=>!k.absent),named=Array.isArray(res.targets)?present.filter(k=>res.targets.includes(k.name)):[],who=named.length?named:present;
-  runSteps(text,steps,who,named,['calm','praise','cmd','humor'].includes(res.effect)?res.effect:ty,e,String(res.reply||'').slice(0,40));
+  const refuse=(Array.isArray(res.refuse)?res.refuse:[]).map(r=>({k:byName(r&&r.name),reply:String(r&&r.reply||'').slice(0,40)})).filter(r=>r.k).slice(0,3);
+  let named=Array.isArray(res.targets)?present.filter(k=>res.targets.includes(k.name)):[],who=(named.length?named:present).filter(k=>!refuse.some(r=>r.k===k));named=named.filter(k=>who.includes(k));
+  runSteps(text,steps,who,named,['calm','praise','cmd','humor'].includes(res.effect)?res.effect:ty,e,refuse.length?'':String(res.reply||'').slice(0,40));
+  refuse.forEach((r,i)=>{G.O=clamp(G.O-2);rapAdd(r.k,-1);memAdd(r.k,`refused the teacher's order "${text.slice(0,30)}"`);setTimeout(()=>{if(G===g)say(r.k,r.reply||`למה?`)},700+i*900)});
+  if(refuse.length)setTimeout(()=>{if(G===g)toast(`🙅 ${refuse.map(r=>r.k.name).join(', ')} לא ${refuse.length>1?'מצייתים':'מציית'}. נסה לדבר אליו אחרת.`,3600)},1200);
+}
+async function freeRespond(text){
+  const ev=G&&G.panel;text=(text||'').trim();if(!ev||!text||G.busy)return;const g=G,k=ev.big?null:ev.kid;G.busy=true;say(null,text.slice(0,60),true);
+  $('#dq').innerHTML=`<div class="q">${ev.def[0]} ${ev.text}</div><div class="hint">🧠 בודק איך התגובה שלך משפיעה...</div>`;
+  const ref=ev.def[2].map(o=>`"${o[0]}" -> order ${o[1]}, learning ${o[2]}, spirit ${o[3]}`).join('\n');
+  const res=await askAI(`A Hebrew classroom game about a teacher in a boys' Talmud Torah. Judge the teacher's own free response to an incident, as an experienced and warm educator would.\nIncident: ${ev.text}\n${k?'Pupil: '+kidCard(k):'This is a whole-class incident.'}\nThe teacher responded (his own words): «${text}»\nFor calibration, three example responses and their effects:\n${ref}\nAnswer with ONLY JSON: {"order":-16..22,"learning":-8..9,"spirit":-14..12,"trust":-10..12,"feedback":"one short Hebrew sentence on what happened as a result","reply":"what the pupil says back, short Hebrew, in character"}\nReward responses that are calm, respectful, specific and fit this pupil's character; penalize shouting, humiliation, threats, ignoring, or irrelevant text. Be fair, not generous.`,12000);
+  if(G!==g||G.panel!==ev){if(G===g)G.busy=false;return}G.busy=false;
+  if(!res){showPanel(ev);toast(`לא הצלחתי להבין את התגובה כרגע. בחר אחת מהתגובות, או נסה שוב.`,3200);return}
+  const dO=num(res.order,-16,22),dL=num(res.learning,-8,9),dB=num(res.spirit,-14,12),sum=dO+dL+dB,dl=apply(dO,dL,dB);
+  if(k){rapAdd(k,num(res.trust,-10,12));memAdd(k,`in an incident (${ev.text.slice(0,40)}) the teacher said "${text.slice(0,50)}"`)}
+  if(sum>=12){G.good++;sfx.good();jarAdd(1.5);storyAdd(k,1)}else if(sum>=0)sfx.mid();else sfx.bad();
+  toast((sum>=12?'✅ ':sum>=0?'➖ ':'❌ ')+String(res.feedback||'').slice(0,140)+(dl?'  ('+dl+')':''),4500);
+  if(k&&res.reply){const kk=k,rp=String(res.reply).slice(0,50);setTimeout(()=>{if(G===g&&G.kids.includes(kk))say(kk,rp)},900)}
+  closeEv(ev);
+}
+async function freeTalk(text){
+  const k=G&&G.talk;text=(text||'').trim();if(!k||!text||G.busy)return;const g=G,t=k.trait,fl=D.flags[k.name]||(D.flags[k.name]={});G.busy=true;say(null,text.slice(0,60),true);
+  G.talkHist=G.talkHist||[];G.talkHist.push(`Teacher: ${text}`);
+  const res=await askAI(`You play a pupil, a boy of about 10 in a Talmud Torah, in a private conversation with his teacher during recess, in a Hebrew game. Stay in character and answer as the child, in simple spoken Hebrew, one or two short sentences.\nYou are ${kidCard(k)}.\nYour secret worry, which you share only if the teacher is warm and patient and your trust is at least 50${k.d.st?' (you already told him)':''}: "${STORY[t][0]}"\nConversation so far:\n${G.talkHist.join('\n')}\nAnswer with ONLY JSON: {"reply":"what the child says","trust":-8..12,"reveal":true|false}\n"trust" is how this teacher's last sentence changed your trust in him. "reveal" is true only if you told him your secret worry just now.`,12000);
+  if(G!==g||G.talk!==k){if(G===g)G.busy=false;return}G.busy=false;
+  if(!res||!res.reply){toast(`הוא לא ענה. נסה שוב, או בחר אחת מהשאלות.`,2600);return talkStart(k,true)}
+  const rp=String(res.reply).slice(0,90);G.talkHist.push(`Pupil: ${rp}`);say(k,rp.slice(0,60));rapAdd(k,num(res.trust,-8,12));G.B=clamp(G.B+1);fl.talked=true;
+  if(res.reveal&&!k.d.st&&k.d.rap>=50){k.d.st=1;k.d.sp=0;toast(`📖 ${k.name} פתח את הלב: "${rp}"`,6000);sfx.good()}else{storyAdd(k,.5);toast(`💬 ${k.name}: "${rp}"`,5000)}
+  memAdd(k,`private talk: teacher said "${text.slice(0,50)}"`);persist();
+  if(G.talkHist.length>=8){G.talk=null;G.talkHist=null;idleDock()}else talkStart(k,true);
 }
 function sayIt(text,ty,e){
   say(null,text,true);sfx.mid();
@@ -477,9 +516,10 @@ function command(text){
 const TALKQ=[`מה שלומך היום?`,`ראיתי שלפעמים קשה לך. רוצה לספר?`,`במה אתה הכי טוב?`];
 const TALKA={clown:[`מצוין! שמעת את הבדיחה על הפיל?`,`אני צוחק כדי שלא ישימו לב שלא הבנתי.`,`להצחיק! וגם בכדורגל.`],stub:[`בסדר.`,`כולם תמיד אומרים לי מה לעשות.`,`אני לא מוותר אף פעם.`],dream:[`הא? טוב... חשבתי על חלליות.`,`אני מנסה להקשיב, ופתאום אני במקום אחר.`,`לצייר ולהמציא סיפורים.`],live:[`מעולה! אפשר כבר לרוץ?`,`קשה לי לשבת כל כך הרבה זמן.`,`אני הכי מהיר בכיתה!`],
   genius:[`בסדר. קראתי אתמול ספר שלם.`,`משעמם לי כשחוזרים על אותו דבר.`,`גמרא וחשבון.`],perf:[`בסדר, אבל טעיתי אתמול בשאלה אחת...`,`אני מפחד לטעות.`,`כתיבה מסודרת.`],shy:[`...בסדר.`,`אני יודע את התשובות, אבל מתבייש להגיד.`,`...אני מנגן בחליל.`],dilig:[`ברוך השם, טוב!`,`לפעמים אני לא מספיק לסיים.`,`לסכם את השיעור.`]};
-function talkStart(k){
-  if(!G||G.mode!=='play'||G.over||G.panel)return;G.talk=k;
+function talkStart(k,cont){
+  if(!G||G.mode!=='play'||G.over||G.panel)return;G.talk=k;if(!cont)G.talkHist=null;
   $('#dq').innerHTML=`<div class="q">💬 שיחה אישית עם ${k.name}</div>`+TALKQ.map((q,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd><b>${q}</b></button>`).join('');
+  if(AI){$('#dq').insertAdjacentHTML('beforeend',`<div class="sayrow" style="margin-top:6px"><input id="freeTalkIn" class="freein" maxlength="140" placeholder="🧠 או כתוב לו במילים שלך, ולחץ Enter" autocomplete="off"><button class="ghost" id="endTalk" style="padding:6px 12px">סיום</button></div>`);$('#freeTalkIn').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')freeTalk(e.target.value)};$('#endTalk').onclick=()=>{G.talk=null;G.talkHist=null;idleDock()};if(cont)$('#freeTalkIn').focus()}
   document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>talkChoose(+b.dataset.j));
 }
 function talkChoose(j){
@@ -494,6 +534,7 @@ function coachText(){
   if(G.mode==='hall')return`➡️ לך לדלת עם החץ הצהוב. הליכה: W A S D. להסתכל: גרירת עכבר או החצים. גלגלת: זום.`;
   if(G.mode==='story')return`🖱️ קרא ובחר תשובה: 1, 2 או 3.`;
   if(G.mode!=='play')return'';
+  if(G.busy)return`🧠 רגע, התלמידים חושבים...`;
   if(G.judge)return`🤔 התשובה נכונה? לחץ 1 אם כן, 2 אם לא.`;
   if(G.talk)return`💬 בחר מה לומר לתלמיד.`;
   if(G.panel)return`⌨️ בחר תגובה במקשים 1, 2 או 3. השעון עוצר בינתיים.`;
@@ -683,6 +724,7 @@ function cardDock(k){
 function kidAct(k,a){
   if(!G||G.mode!=='play'||G.over||k.ev)return;const n=k.name,t=k.trait,fl=D.flags[n]||(D.flags[n]={});let msg='';
   if(a==='talk')return talkStart(k);
+  memAdd(k,{point:'the teacher gave him a star',book:'the teacher checked his notebook kindly',noteG:'the teacher sent a good note to his parents',noteB:'the teacher sent a complaint note to his parents',move:'the teacher moved him to the front row',out:'the teacher sent him out of the class'}[a]||a);
   if(a==='point')storyAdd(k,.5);if(a==='noteG')storyAdd(k,1);if(a==='book')storyAdd(k,.5);
   if(a==='point'){k.gotPt=true;G.ptsGiven++;k.d.pts++;rapAdd(k,6);G.B=clamp(G.B+3);jarAdd(2);msg=`⭐ נקודה ל${n}. יש לו עכשיו ${k.d.pts}.`;sfx.good()}
   if(a==='book'){k.checked=true;const r=Math.random();
@@ -760,8 +802,8 @@ function showPanel(ev){
   G.goto=null;G.panel=ev;G.panelMax=G.panelLeft=Math.max(5,ev.pat*.65);
   ev.el.classList.add('sel');ev.tSel=performance.now()/1000;
   ev.opts=shuffle(ev.def[2]);
-  $('#dq').innerHTML=`<div class="q">${ev.def[0]} ${ev.text}</div>`+ev.opts.map(optHTML).join('');
-  document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>choose(+b.dataset.j));
+  $('#dq').innerHTML=`<div class="q">${ev.def[0]} ${ev.text}</div>`+ev.opts.map(optHTML).join('')+(AI?`<div class="sayrow" style="margin-top:6px"><input id="freeResp" class="freein" maxlength="140" placeholder="🧠 או כתוב במילים שלך מה אתה אומר או עושה, ולחץ Enter" autocomplete="off"></div>`:'');
+  document.querySelectorAll('#dq .opt').forEach(b=>b.onclick=()=>choose(+b.dataset.j));if($('#freeResp'))$('#freeResp').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')freeRespond(e.target.value)};
 }
 function spawnBig(){
   const c=Object.keys(SUR).filter(k=>SUR[k].rooms.includes(G.room)&&!G.bigDone.includes(k));if(!c.length)return;
@@ -787,7 +829,7 @@ function choose(j){
   if(G.mode==='story')return storyChoose(j);
   const ev=G.panel;if(!ev||!ev.opts[j])return;const o=ev.opts[j];
   const k=ev.big?null:ev.kid,m=traitMod(k,o),dl=apply(m[0],m[1],m[2]),sum=o[1]+o[2]+o[3];
-  if(sum>=12){G.good++;sfx.good();jarAdd(1.5);rapAdd(k,k&&k.trait==='shy'?9:5);storyAdd(k,1)}else if(sum>=0){sfx.mid();rapAdd(k,1)}else{sfx.bad();rapAdd(k,-5)}
+  if(sum>=12){G.good++;sfx.good();jarAdd(1.5);rapAdd(k,k&&k.trait==='shy'?9:5);storyAdd(k,1)}if(k&&(sum>=12||sum<0))memAdd(k,(sum<0?'the teacher handled him badly: ':'the teacher handled him well: ')+o[0].slice(0,50));else if(sum>=0){sfx.mid();rapAdd(k,1)}else{sfx.bad();rapAdd(k,-5)}
   {const q=o[0].match(/"([^"]+)"/);if(q)say(null,q[1],true);if(k){const kk=k,rt=rnd(REACT[sum>=12?'good':sum>=0?'mid':'bad']);setTimeout(()=>{if(G&&G.kids.includes(kk))say(kk,rt)},q?1500:300)}}
   toast((sum>=12?'✅ ':sum>=0?'➖ ':'❌ ')+o[4]+(m[3]?` ${TRAITS[k.trait][0]} ${k.name} ${TRAITS[k.trait][1]}: ${m[3]}.`:'')+(dl?'  ('+dl+')':''),3800);closeEv(ev);
 }
@@ -1272,7 +1314,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{f
 $('#bStart').onclick=()=>{beep(1,.01,'sine',.001);startDay()};
 $('#bMute').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}muted=!muted;$('#bMute').textContent=muted?'🔇':'🔊'};
 $('#bQuit').onclick=()=>{modal(`<h3>לצאת לתפריט?</h3><p>ההתקדמות של היום הנוכחי לא תישמר.</p><div class="row"><button class="big" id="qy">כן, לצאת</button><button class="ghost" id="qn">להמשיך לשחק</button></div>`);$('#qy').onclick=goMenu;$('#qn').onclick=closeModal};goMenu();
-window.__T={get AI(){return AI},set AI(v){AI=v},keywordSay,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
+window.__T={freeRespond,freeTalk,get AI(){return AI},set AI(v){AI=v},keywordSay,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
 </script>
 </body>
 </html>
