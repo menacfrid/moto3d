@@ -60,6 +60,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .bub span{background:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
 .bub.sel span{background:#fff3b0}
 .bub.ask{background:#2f6fb5}.bub.ask span{background:#e6f1ff}
+.aibox{max-width:560px;margin:8px auto;text-align:right;background:#f3fbf7;border:2px solid #cfe9dc;border-radius:10px;padding:8px 12px}.aibox summary{cursor:pointer;font-weight:700;font-size:15px}
 .plist{display:flex;flex-direction:column;gap:5px;margin:10px auto 4px;max-width:560px}.prowb{display:flex;justify-content:space-between;gap:10px;background:#fff;border:2px solid #d8deea;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700}.prowb.on{border-color:#1f6f54;background:#eaf7f0}.prowb span:last-child{color:#5b6781;font-weight:600;font-size:13.5px}
 #menu .prow{max-width:560px;margin:6px auto}
 #cross{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px #000;display:none;pointer-events:none}
@@ -107,7 +108,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
       <h1>🎩 המלמד</h1>
       <p><b>אתה המלמד בתלמוד תורה, ורואים הכול דרך העיניים שלך.</b><br>יש לך שתי כיתות: <b>ה'1 המצטיינת</b>, ששקטה אבל מלאה באתגרים משלה, ו<b>ה'2 השובבה</b>, שלא נותנת רגע של שקט. וחוץ מהן יש גם תפילה בבית הכנסת, תורנות בחצר, חדר אוכל ושיחות אצל המנהל.</p>
       <p><b>איך משחקים:</b> הולכים עם W A S D ומסתכלים בגרירת העכבר. רווח מוליך לתלמיד שצריך אותך, ו-1, 2, 3 בוחרים תגובה. שורה צהובה מעל המסך תגיד לך תמיד מה לעשות עכשיו.</p><p>השנה מתחילה ביום היכרות עם התלמידים, וממשיכה בימי לימוד, חידון, מבחנים, אסיפת הורים, טיול שנתי ומסיבה.</p>
-      <div id="players"></div><p id="menuInfo" style="color:#5b6781;font-size:15px"></p><p id="voiceInfo" style="color:#5b6781;font-size:14px"></p><button class="big" id="bStart">מתחילים את היום</button><div class="row"><button class="ghost" id="bPhrM">✏️ המשפטים שלי</button></div>
+      <div id="players"></div><div id="aiBox"></div><p id="menuInfo" style="color:#5b6781;font-size:15px"></p><p id="voiceInfo" style="color:#5b6781;font-size:14px"></p><button class="big" id="bStart">מתחילים את היום</button><div class="row"><button class="ghost" id="bPhrM">✏️ המשפטים שלי</button></div>
     </div>
   </div>
 
@@ -163,7 +164,7 @@ const SAY={B:{'💬':`ואז אמרתי לו, אתה לא תאמין...`,'✈️
   dining:{'🍞':`אני נורא רעב!`,'🥤':`אופס... נשפך.`,'🥦':`תתפוס!`,'🙏':`מי לקח לי את הכף?`,'🍗':`אני לא אוהב את זה.`,'🔁':`אני הייתי כאן קודם!`}};
 const REACT={good:[`תודה, הרב.`,`בסדר, הרב!`,`אני חוזר ללמוד.`,`הבנתי, הרב.`],mid:[`טוב...`,`בסדר.`,`אוף, טוב.`],bad:[`זה לא פייר!`,`אבל הרב...`,`למה רק אני?`]};
 let heVoice=null;
-function pickVoice(){try{const v=speechSynthesis.getVoices();heVoice=v.find(x=>/^(he|iw)/i.test(x.lang))||null}catch(e){}const el=document.querySelector('#voiceInfo');if(el)el.textContent=AI?`🧠 הבנת עברית מלאה פעילה: אפשר לכתוב או לומר כל הוראה, במילים שלך.`:heVoice?`🗣️ נמצא קול עברי במחשב: התלמידים ידברו בקול.`:`🗣️ לא נמצא קול עברי בדפדפן הזה, אז הדיבור יופיע רק בבועות.`}
+function pickVoice(){try{const v=speechSynthesis.getVoices();heVoice=v.find(x=>/^(he|iw)/i.test(x.lang))||null}catch(e){}const el=document.querySelector('#voiceInfo');if(el)el.textContent=heVoice?`🗣️ נמצא קול עברי במחשב: התלמידים ידברו בקול.`:`🗣️ לא נמצא קול עברי בדפדפן הזה, אז הדיבור יופיע רק בבועות.`}
 if('speechSynthesis' in window){try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 function speak(t,kid){if(muted)return;if(TTS){try{const pr=TTS.speak(t.replace(/[^\u0590-\u05ff\s,.!?'-]/g,' '),{voice:kid?'airy':'rounded',language:'he',rate:kid?1.15:1});if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}return}if(!heVoice)return;try{if(speechSynthesis.speaking)return;const u=new SpeechSynthesisUtterance(t.replace(/[^\u0590-\u05ff\s,.!?'-]/g,' '));u.voice=heVoice;u.lang=heVoice.lang;u.pitch=kid?1.8:.7;u.rate=kid?1.15:1;u.volume=.9;speechSynthesis.speak(u)}catch(e){}}
 function say(k,t,me){
@@ -414,9 +415,25 @@ const PWORDS=[[/לא לזוז|אל תזוזו|פסל|לקפוא|קפאו/,'freez
   [/שקט|ששש|להקשיב|הקשיבו|דממה/,'hush'],[/לעמוד|קומו|עמדו|לקום/,'standup'],[/לשבת|שבו|למקומות|למקום/,'sit'],[/ידיים|להצביע|אצבע/,'hand'],[/כפיים|מחיאות/,'clap'],[/לשיר|שירו|שיר |ניגון|נשיר/,'sing'],[/חומש|ספר|לפתוח|לכתוב|מחברת|סידור/,'write'],[/הפסקה|פרס|הפתעה/,'handhop'],
   [/אליי|בואו|לבוא|שורה|להסתדר|להתאסף/,'gather'],[/להדליק|להאיר/,'light'],[/לכבות|חושך|כבו/,'dark'],[/כל הכבוד|יפה|מצוין|נהדר|נפלא|גאה/,'clap'],[/חיוך|לחייך|בדיחה|מצחיק|לצחוק/,'giggle']];
 let AI=null,MIC=null,TTS=null,aiBusy=false;
-try{if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{AI=x;if(G)renderPowers();const el=document.querySelector('#voiceInfo');if(el&&x)el.textContent=`🧠 הבנת עברית מלאה פעילה: אפשר לכתוב או לומר כל הוראה, במילים שלך.`}).catch(()=>{});
-  window.claude.use('tts').then(x=>{TTS=x}).catch(()=>{});
-  window.claude.use('dictation').then(d=>{MIC=d;if(!d)return;d.onFinal(({text})=>{if(text&&text.trim())command(text.trim())});d.onPartial(({text})=>{const sb=document.querySelector('#sayBox');if(sb)sb.placeholder='🎤 '+text});d.onState(({state})=>{MIC.on=state==='listening';const b=document.querySelector('#bMic');if(b)b.classList.toggle('rec',MIC.on);if(!MIC.on){const sb=document.querySelector('#sayBox');if(sb)sb.placeholder='🗣️ כתוב הוראה ולחץ Enter (מקש T)'}});if(G)renderPowers()}).catch(()=>{})}}catch(e){}
+let SAMPLE=null,APIKEY='';try{APIKEY=localStorage.getItem('melamed_apikey')||''}catch(e){}
+const keyAI=async prompt=>{
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':APIKEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:500,messages:[{role:'user',content:prompt}]})});
+  if(!r.ok){let msg='';try{msg=(await r.json()).error.message||''}catch(e){}const er=new Error(msg||('HTTP '+r.status));er.status=r.status;throw er}
+  const j=await r.json();return{text:(j.content||[]).map(c=>c.text||'').join('')};
+};
+function setKey(k){APIKEY=(k||'').trim();try{APIKEY?localStorage.setItem('melamed_apikey',APIKEY):localStorage.removeItem('melamed_apikey')}catch(e){}if(!SAMPLE)AI=APIKEY?keyAI:null}
+if(APIKEY)AI=keyAI;
+function aiBoxHTML(){
+  if(SAMPLE)return `<p style="color:#1f6f54;font-weight:700">🧠 הבנת עברית מלאה פעילה דרך Claude.</p>`;
+  return `<details class="aibox" ${APIKEY?'':''}><summary>🧠 הבנת עברית אמיתית: ${APIKEY?'<b style="color:#1f6f54">פעילה עם המפתח שלך</b>':'כבויה (התלמידים מבינים רק מילים מרשימה)'}</summary><p class="snotes">כדי שהתלמידים יבינו כל משפט, הדבק כאן מפתח API של Anthropic. המפתח נשמר רק בדפדפן הזה ולא נשלח לשום מקום חוץ מ-Anthropic. כל הוראה עולה סכום קטן בחשבון המפתחים שלך. אל תדביק מפתח במחשב שאחרים משתמשים בו.</p><div class="prow"><input id="apiKeyIn" type="password" placeholder="sk-ant-..." value="${esc(APIKEY)}" autocomplete="off"><button class="ghost" id="keySave">שמור ובדוק</button>${APIKEY?'<button class="ghost" id="keyDel">מחק</button>':''}</div><p class="snotes" id="keyMsg"></p></details>`;
+}
+function aiBoxBind(){
+  if(!$('#keySave'))return;
+  $('#keySave').onclick=async()=>{setKey($('#apiKeyIn').value);const m=$('#keyMsg');if(!APIKEY){m.textContent='לא הוזן מפתח.';return}m.textContent='בודק את המפתח...';
+    try{const r=await keyAI('Reply with the single word: OK');if(r.text)$('.aibox summary').innerHTML='🧠 הבנת עברית אמיתית: <b style="color:#1f6f54">פעילה עם המפתח שלך</b>';m.textContent=r.text?'✅ המפתח עובד. ההבנה האמיתית פעילה.':'המפתח התקבל, אבל לא חזרה תשובה.'}catch(e){m.textContent='❌ המפתח לא עבד: '+(e.status===401?'המפתח שגוי, או שהחשבון חוסם פניות מדפדפן.':String(e.message||e).slice(0,120))}};
+  if($('#keyDel'))$('#keyDel').onclick=()=>{setKey('');goMenu()};
+}
+try{if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{if(!x)return;SAMPLE=x;AI=x;if(G)renderPowers();else{const b=document.querySelector('#aiBox');if(b)b.innerHTML=aiBoxHTML()}}).catch(()=>{})}}catch(e){}
 function micToggle(){if(!MIC)return;try{if(MIC.on)MIC.stop();else{const p=MIC.start();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
 function applyAct(act,who,named,dur,e){
   let solved=0;
@@ -452,7 +469,7 @@ function keywordSay(text,ty,e){
 }
 async function askAI(prompt,ms){
   if(!AI)return null;
-  try{const r=await Promise.race([AI(prompt,{modelTier:'quick'}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),ms||10000))]);const m=(r&&r.text||'').match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}catch(err){if(err&&err.code==='not_granted')AI=null;return null}
+  try{const r=await Promise.race([AI(prompt,{modelTier:'quick'}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),ms||10000))]);const m=(r&&r.text||'').match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}catch(err){if(err&&err.code==='not_granted')AI=null;if(err&&err.status===401&&G&&!G.keyWarn){G.keyWarn=true;toast(`🧠 מפתח ה-API לא התקבל, אז ההבנה חוזרת לרשימת המילים. בדוק את המפתח בתפריט.`,5000)}return null}
 }
 const memAdd=(k,t)=>{if(!k||!k.d)return;(k.d.mem=k.d.mem||[]).push(`day ${D?D.n:'?'}: ${t}`);if(k.d.mem.length>5)k.d.mem.shift()};
 const kidCard=k=>`${k.name}: character "${TRAITS[k.trait][1]}" (${TRAITS[k.trait][2]}), trust in the teacher ${Math.round(k.d.rap)}/100${k.d.mem&&k.d.mem.length?`, remembers: ${k.d.mem.join(' | ')}`:''}`;
@@ -636,7 +653,7 @@ function playersHTML(){
   return `<div class="plist">`+rows.map(([n,s],i)=>`<button class="prowb ${n===ALL.cur?'on':''}" data-n="${esc(n)}"><span>${i===0&&rows.length>1?'🥇 ':''}${esc(n)}</span><span>${RANKS[rankOf(s.total||0)][1]} · ★ ${s.total||0} · יום ${s.day||1} · 📖 ${Object.values(s.kids||{}).filter(d=>d.st===2).length}</span></button>`).join('')+`</div><div class="prow"><input id="newP" maxlength="14" placeholder="שם של שחקן חדש"><button class="ghost" id="addP">➕ הוסף</button></div>`;
 }
 const DOORS=[['zal',-10,-1],['A',-4,-1],['B',2,-1],['dining',8,-1],['office',-8,1],['staff',-1,1],['yard',6,1]];
-function goMenu(){if(ALL.players[ALL.cur]!==save)usePlayer(ALL.cur);view('menu');closeModal();G=null;try{document.exitPointerLock()}catch(e){}$('#players').innerHTML=playersHTML();document.querySelectorAll('#players .prowb').forEach(b=>b.onclick=()=>{usePlayer(b.dataset.n);goMenu()});$('#addP').onclick=()=>{const n=$('#newP').value.trim();if(n){usePlayer(n);goMenu()}};ambient(0);if(amb)amb.gain.value=0;$('#bStart').textContent=`מתחילים: חודש ${monthOf(save.day)}, יום ${save.day} · ${DAYNAME[DAYKIND(save.day)]}`;$('#bPhrM').onclick=phrEditor;pickVoice();$('#menuInfo').textContent=`${ALL.cur}: 📜 ${RANKS[rankOf(save.total)][1]} (★ ${save.total}) · 📖 ${solvedN()}/24 סיפורים · תחרות הכיתות: ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts} נקודות · 🏆 פרס כיתתי: ה'1 ${Math.round(save.jar.A)}/${save.jarGoal.A} · ה'2 ${Math.round(save.jar.B)}/${save.jarGoal.B}`}
+function goMenu(){$('#aiBox').innerHTML=aiBoxHTML();aiBoxBind();if(ALL.players[ALL.cur]!==save)usePlayer(ALL.cur);view('menu');closeModal();G=null;try{document.exitPointerLock()}catch(e){}$('#players').innerHTML=playersHTML();document.querySelectorAll('#players .prowb').forEach(b=>b.onclick=()=>{usePlayer(b.dataset.n);goMenu()});$('#addP').onclick=()=>{const n=$('#newP').value.trim();if(n){usePlayer(n);goMenu()}};ambient(0);if(amb)amb.gain.value=0;$('#bStart').textContent=`מתחילים: חודש ${monthOf(save.day)}, יום ${save.day} · ${DAYNAME[DAYKIND(save.day)]}`;$('#bPhrM').onclick=phrEditor;pickVoice();$('#menuInfo').textContent=`${ALL.cur}: 📜 ${RANKS[rankOf(save.total)][1]} (★ ${save.total}) · 📖 ${solvedN()}/24 סיפורים · תחרות הכיתות: ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts} נקודות · 🏆 פרס כיתתי: ה'1 ${Math.round(save.jar.A)}/${save.jarGoal.A} · ה'2 ${Math.round(save.jar.B)}/${save.jarGoal.B}`}
 function startDay(){D={n:save.day,plan:planDay(save.day),idx:0,res:[],flags:{},calls:[],prizes:[],solved:[],from:null};enterHall()}
 function baseG(room,st){return{st:st||{},room,mode:'intro',t:0,dur:(st&&st.dur)||0,O:room==='A'?85:room==='B'?60:70,L:0,B:room==='A'?60:70,kids:[],evs:[],next:2.5,panel:null,panelLeft:0,panelMax:1,boost:0,
   ch:{story:1+save.up.story,nigun:1+save.up.nigun,prize:1+save.up.prize},over:false,bag:[],good:0,missN:0,step:0,score:0,maxEv:2,d:(st&&st.d)||0,goto:null,path:[],obs:[],extra:[],bigDone:[],bigAt:[],darkT:0,darkC:0,rainT:0,rainC:0,bird:null,stepT:0,
@@ -1314,7 +1331,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{f
 $('#bStart').onclick=()=>{beep(1,.01,'sine',.001);startDay()};
 $('#bMute').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}muted=!muted;$('#bMute').textContent=muted?'🔇':'🔊'};
 $('#bQuit').onclick=()=>{modal(`<h3>לצאת לתפריט?</h3><p>ההתקדמות של היום הנוכחי לא תישמר.</p><div class="row"><button class="big" id="qy">כן, לצאת</button><button class="ghost" id="qn">להמשיך לשחק</button></div>`);$('#qy').onclick=goMenu;$('#qn').onclick=closeModal};goMenu();
-window.__T={freeRespond,freeTalk,get AI(){return AI},set AI(v){AI=v},keywordSay,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
+window.__T={setKey,keyAI,freeRespond,freeTalk,get AI(){return AI},set AI(v){AI=v},keywordSay,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
 </script>
 </body>
 </html>
