@@ -108,7 +108,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
       <h1>🎩 המלמד</h1>
       <p><b>אתה המלמד בתלמוד תורה, ורואים הכול דרך העיניים שלך.</b><br>יש לך שתי כיתות: <b>ה'1 המצטיינת</b>, ששקטה אבל מלאה באתגרים משלה, ו<b>ה'2 השובבה</b>, שלא נותנת רגע של שקט. וחוץ מהן יש גם תפילה בבית הכנסת, תורנות בחצר, חדר אוכל ושיחות אצל המנהל.</p>
       <p><b>איך משחקים:</b> הולכים עם W A S D ומסתכלים בגרירת העכבר. רווח מוליך לתלמיד שצריך אותך, ו-1, 2, 3 בוחרים תגובה. שורה צהובה מעל המסך תגיד לך תמיד מה לעשות עכשיו.</p><p>השנה מתחילה ביום היכרות עם התלמידים, וממשיכה בימי לימוד, חידון, מבחנים, אסיפת הורים, טיול שנתי ומסיבה.</p>
-      <div id="players"></div><div id="aiBox"></div><p id="menuInfo" style="color:#5b6781;font-size:15px"></p><p id="voiceInfo" style="color:#5b6781;font-size:14px"></p><button class="big" id="bStart">מתחילים את היום</button><div class="row"><button class="ghost" id="bPhrM">✏️ המשפטים שלי</button></div>
+      <div id="players"></div><div id="aiBox"></div><p id="menuInfo" style="color:#5b6781;font-size:15px"></p><p id="voiceInfo" style="color:#5b6781;font-size:14px"></p><button class="big" id="bStart">מתחילים את היום</button><div class="row"><button class="ghost" id="bPhrM">✏️ המשפטים שלי</button><button class="ghost" id="bDiaryM">📒 יומן הכיתה</button></div>
     </div>
   </div>
 
@@ -296,15 +296,6 @@ const nextIdx=()=>{const i=STAGES.findIndex(s=>!stars(s.id));return i};
 function modal(html){$('#mcard').innerHTML=html;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
 
-function shop(){
-  const items={story:`📜 עוד סיפור בכל שלב`,nigun:`🎶 עוד שיר בכל שלב`,prize:`🎁 עוד מבצע בכל שלב`,pat:`⏳ סבלנות: עוד שנייה וחצי לכל אירוע`};
-  let h=`<h3>☕ חדר המורים</h3><p>כאן קונים שדרוגים בנקודות שצברת. יש לך <b>🪙 ${save.pts}</b>.</p>`;
-  for(const k in items){const lv=save.up[k],cost=120*(lv+1),max=lv>=2;
-    h+=`<button class="stg" data-k="${k}" ${max||save.pts<cost?'disabled':''}><span>${items[k]} (רמה ${lv}/2)</span><b>${max?'מלא':'🪙 '+cost}</b></button>`}
-  h+=`<div class="row"><button class="ghost" id="mx">חזרה</button></div>`;
-  modal(h);$('#mx').onclick=closeModal;
-  document.querySelectorAll('#mcard .stg').forEach(b=>b.onclick=()=>{const k=b.dataset.k,cost=120*(save.up[k]+1);if(save.pts>=cost&&save.up[k]<2){save.pts-=cost;save.up[k]++;persist();sfx.good();shop()}});
-}
 
 /* ---------- game state ---------- */
 let G=null;
@@ -421,7 +412,7 @@ function applyAct(act,who,named,dur,e,stop,strong){
   if(act==='hush')G.hush=G.t+4;
   {const calm=act==='hush'||act==='attn',set=stop==='*'||strong?NOISY.concat(AWAY):calm?NOISY:AWAY;if(stop)who.forEach(k=>{if(k.react&&(stop==='*'||k.react.act===stop))k.react=null});
   if(act==='sit'||act==='gather'||calm||stop){G.evs.slice().forEach(v=>{if(!v.big&&who.includes(v.kid)&&set.includes(v.act)&&Math.random()<((calm?.35:.75)+(stop?.2:0))*e+.1){apply(4,0,0);closeEv(v);solved++}})}}
-  if(act==='dark'){G.darkT=1;const g=G;setTimeout(()=>{if(G===g&&!G.evs.some(v=>v.big==='dark'))G.darkT=0},4500)}if(act==='light')G.darkT=0;
+  if(act==='pair')startChav();if(act==='dark'){G.darkT=1;const g=G;setTimeout(()=>{if(G===g&&!G.evs.some(v=>v.big==='dark'))G.darkT=0},4500)}if(act==='light')G.darkT=0;
   if(act==='write'||act==='read')G.L=clamp(G.L+2*e);if(act==='sing'||act==='dance'){G.B=clamp(G.B+3*e);ACTSND.sing()}if(act==='clap')for(let c=0;c<6;c++)beep(900+Math.random()*500,.03,'square',.03,c*.16);if(act==='giggle')ACTSND.laugh();if(act==='handhop'||act==='runabout')G.O=clamp(G.O-2);if(act==='shout')ACTSND.shout();
   const ract={hush:'attn',sit:'attn',dark:'chat',light:'attn'}[act]||act;
   who.forEach(k=>{if(k.out||k.absent||k.help&&k.help.big)return;if(act==='outside'){if(!k.ev&&!OUT(G.room)){k.out=true;k.backAt=G.t+6}return}
@@ -474,7 +465,7 @@ const ACTP=[
  ['read',`<לקרוא>|<קראו>|<תקראו>|<קוראים>|<קריאה>|<נקרא>|<קרא>|<תקרא>`],
  ['chat',`לחו?ש(?!ו?ב)|לחיש`],
  ['shout',`צעו?ק|בקול רם|כולם ב?יחד`],
- ['pair',`<ב?זוגות>|חברותא|<בזוג>`],
+ ['pair',`<[בל]?זוגות>|חברות[או]|<בזוג>`],
  ['under',`<לנקות>|<נקו>|<תנקו>|<מנקים>|ני?קיון|<לסדר>|<סדרו>|<תסדרו>|(?:להרים|הרימו|תרימו|לאסוף|אספו|תאספו) (?:את )?ה?(?:ניירות|לכלוך|זבל|פסולת)`],
  ['gather',`<אלי+>|<בואו>|<לבוא>|<תבואו>|<בוא>|<תבוא>|סתדר|<בשורה>|<בטור>|תאספ|<מסדר>|<מ?סביבי>|תקרב`],
  ['wave',`<שלום>|נופפ|<להתראות>|בוקר טוב|צהרי+ם טובים|ערב טוב`],
@@ -655,7 +646,7 @@ function relSay(text,ty,e,tone){ // returns the part of the sentence that still 
     if(tg.hit&&tg.who.length)lastWho=tg.who;let who=(tg.hit?tg.who:lastWho||[]).filter(k=>!obj||k!==obj.k);const free=present.filter(k=>!k.ev&&!k.help&&(!obj||k!==obj.k));
     const volunteer=()=>{const v=free.slice().sort((a,b)=>(b.trait==='live'||b.trait==='stub'?1:0)-(a.trait==='live'||a.trait==='stub'?1:0)||b.d.rap-a.d.rap)[0];return v?[v]:[]};
     if(role){if(!who.length||who.length>3)who=volunteer();const k=who[0];if(k){handled=true;const r=role[0],fx=k.trait==='stub'||k.trait==='live'?7:4;rapAdd(k,fx);mark(k,true,'the teacher gave him a job');storyAdd(k,.5);G.O=clamp(G.O+2);G.B=clamp(G.B+1);
-        if(r==='wipe'){const p=placeXY('board',k);sendTo(k,p[0],p[1],p[2],p[3],'wipe',7)}else if(r==='window'){const p=placeXY('win',k);sendTo(k,p[0],p[1],p[2],p[3],'wipe',5);G.B=clamp(G.B+1)}else if(r==='doorj'){const p=placeXY('door',k);sendTo(k,p[0],p[1],p[2],p[3],'give',5)}
+        if(r==='wipe'){const p=placeXY('board',k);sendTo(k,p[0],p[1],p[2],p[3],'wipe',7)}else if(r==='window'){const p=placeXY('win',k);sendTo(k,p[0],p[1],p[2],p[3],'wipe',5);G.B=clamp(G.B+1);if(G.hot&&!G.cool){G.cool=true;G.B=clamp(G.B+8);later(2600,()=>toast(`🪟 אוויר! החלון הפתוח מקל על כולם בשרב.`,3000))}}else if(r==='doorj'){const p=placeXY('door',k);sendTo(k,p[0],p[1],p[2],p[3],'give',5)}
         else if(r==='light1'){const p=placeXY('door',k);sendTo(k,p[0],p[1],p[2],p[3],'wipe',4);if(/כב/.test(c0)){G.darkT=1;setTimeout(()=>{if(G===g&&!g.evs.some(v=>v.big==='dark'))g.darkT=0},6000)}else G.darkT=0}
         else if(r==='deal'){k.react={act:'runabout',until:G.t+6,cx:CAM.x,cz:CAM.z,cy:CAM.yaw};G.L=clamp(G.L+1)}else{if(!OUT(G.room)){k.out=true;k.backAt=G.t+7}}
         later(700,()=>say(k,k.trait==='stub'?`אני? טוב.`:k.trait==='shy'?`...בסדר, הרב.`:`מיד, הרב!`));toast(`🗣️ "${text}" · ${k.name} קיבל תפקיד${r==='fetch'?', ויוצא לרגע':''}. ${TRAITS[k.trait][0]} תפקיד קטן בונה קשר.`,3800)}}
@@ -665,10 +656,10 @@ function relSay(text,ty,e,tone){ // returns the part of the sentence that still 
         else if(act==='eat'){if(k.trait==='clown'||k.trait==='live'){sendTo(k,p[0],p[1],p[2],p[3],'bite',5,1);G.B=clamp(G.B+3);G.O=clamp(G.O-2);ACTSND.laugh();later(1900,()=>say(k,`האם! טעים!`));later(3000,()=>say(o,`די! אני לא כריך!`));toast(`😄 "${text}" · ${k.name} עושה את עצמו נוגס ב${o.name}, וכל הכיתה צוחקת.`,4600)}
           else{G.B=clamp(G.B+1);later(700,()=>say(k,k.trait==='genius'?`הרב, בן אדם זה לא אוכל. וגם לא כשר.`:`הרב, אי אפשר לאכול את ${o.name}!`));later(1800,()=>say(o,`הצילו!`));toast(`😄 "${text}" · ${k.name} מסרב בנימוס לאכול את ${o.name}.`,4400)}}
         else if(act==='peace'){if(k.trait==='stub'&&k.d.rap<35&&!tone.polite&&!tone.explain){rapAdd(k,-1);later(700,()=>say(k,`הוא התחיל!`));G.refuse={list:[{k,steps:[]}],until:G.t+30,n:1,peace:[k,o]};toast(`🙅 ${k.name} לא מוכן להשלים עם ${o.name} סתם ככה. בקש יפה או הסבר למה.`,4400)}
-          else{sendTo(k,p[0],p[1],p[2],p[3],'shake',6);const v2=G.evs.find(x=>!x.big&&(x.kid===k&&x.other===o||x.kid===o&&x.other===k||(x.kid===k||x.kid===o)&&/ריב|רב |מריבה|דחפ|חטפ/.test(x.text||'')));rapAdd(k,2);rapAdd(o,2);G.B=clamp(G.B+3);later(1800,()=>say(k,`סליחה, ${o.name}.`));later(3000,()=>say(o,`בסדר. שלום.`));if(v2)later(3200,()=>{if(g.evs.includes(v2)&&g.panel!==v2){apply(8,0,5);closeEv(v2);g.good++}});if(rival){D.peace=D.peace||[];D.peace.push(k.name+o.name)}
+          else{sendTo(k,p[0],p[1],p[2],p[3],'shake',6);const v2=G.evs.find(x=>!x.big&&(x.kid===k&&x.other===o||x.kid===o&&x.other===k||(x.kid===k||x.kid===o)&&/ריב|רב |מריבה|דחפ|חטפ/.test(x.text||'')));misAdd('peace');campAdd('love',2);rapAdd(k,2);rapAdd(o,2);G.B=clamp(G.B+3);later(1800,()=>say(k,`סליחה, ${o.name}.`));later(3000,()=>say(o,`בסדר. שלום.`));if(v2)later(3200,()=>{if(g.evs.includes(v2)&&g.panel!==v2){apply(8,0,5);closeEv(v2);g.good++}});if(rival){D.peace=D.peace||[];D.peace.push(k.name+o.name)}
             toast(`🤝 "${text}" · ${N} משלימים.${rival?' הם בדרך כלל רבים, אז זה צעד גדול.':''}${v2?' המריבה נגמרת.':''}`,4400)}}
         else if(act==='hug'){sendTo(k,p[0],p[1],p[2],p[3],'hug',4);G.B=clamp(G.B+3);rapAdd(o,1);later(1800,()=>say(o,rival?`עזוב אותי...`:`תודה, ${k.name}!`));toast(`🤗 "${text}" · ${k.name} ניגש אל ${o.name}.`,3200)}
-        else if(act==='help'){sendTo(k,p[0],p[1],p[2],p[3],'talk',8);const v2=G.evs.find(x=>!x.big&&x.kid===o&&g.panel!==x),ok=k.trait==='genius'||k.trait==='dilig'||friend;rapAdd(k,3);rapAdd(o,2);G.L=clamp(G.L+2);storyAdd(k,.5);later(1900,()=>say(k,`בוא, ${o.name}, אני אראה לך.`));
+        else if(act==='help'){sendTo(k,p[0],p[1],p[2],p[3],'talk',8);const v2=G.evs.find(x=>!x.big&&x.kid===o&&g.panel!==x),ok=k.trait==='genius'||k.trait==='dilig'||friend;misAdd('peace');campAdd('love',2);rapAdd(k,3);rapAdd(o,2);G.L=clamp(G.L+2);storyAdd(k,.5);later(1900,()=>say(k,`בוא, ${o.name}, אני אראה לך.`));
           if(v2&&Math.random()<(ok?.8:.5))later(3600,()=>{if(g.evs.includes(v2)&&g.panel!==v2){apply(6,2,3);closeEv(v2);say(o,`עכשיו הבנתי. תודה!`)}});toast(`🤝 "${text}" · ${k.name} עוזר ל${o.name}.${ok?' הוא בדיוק האיש המתאים.':rival?' הם לא חברים, אז זה לא פשוט להם.':''}`,4000)}
         else if(act==='give'){sendTo(k,p[0],p[1],p[2],p[3],'give',5);G.B=clamp(G.B+1);later(1900,()=>say(k,`קח, ${o.name}.`));later(2900,()=>say(o,`תודה!`));toast(`🗣️ "${text}" · ${k.name} מביא ל${o.name}.`,3000)}
         else if(act==='look'){who.forEach(x=>{x.react={act:'lookat',until:G.t+4.5,fx:o.x,fz:o.z,cx:CAM.x,cz:CAM.z,cy:CAM.yaw}});G.O=clamp(G.O+1);later(900,()=>say(o,o.trait==='shy'?`...למה כולם מסתכלים עליי?`:o.trait==='clown'?`כן, זה אני!`:`מה?`));if(o.trait==='shy')rapAdd(o,-2);toast(`👀 "${text}" · ${who.length>1?'כולם מסתכלים':k.name+' מסתכל'} על ${o.name}.${o.trait==='shy'?' הוא ביישן, וזה מביך אותו.':''}`,3600)}
@@ -772,7 +763,7 @@ function talkAsk(j,said){
   if(G.talkN>=2)gain=Math.ceil(gain/2);
   if(j===4&&r.f.length)line=`${r.f[0]}. אנחנו תמיד ביחד.`;if(j===9&&r.r.length)line=`${r.r[0]}. הוא תמיד מציק לי.`;
   if(j===5)tip=` 💡 עכשיו אתה יודע מה עובד איתו.`;
-  rapAdd(k,gain);G.B=clamp(G.B+(G.talkN?1:3));mark(k,true,'a private talk');
+  if(!G.talkN)misAdd('talk');rapAdd(k,gain);G.B=clamp(G.B+(G.talkN?1:3));mark(k,true,'a private talk');
   let open=false;if((j===1&&k.d.rap>=50||(j===5||j===9)&&k.d.rap>=65)&&!k.d.st){k.d.st=1;k.d.sp=0;open=true;line=j===1?STORY[t][0]:line+' '+STORY[t][0]}else storyAdd(k,j===1?1:.5);
   sfx.good();talkReply(k,said,line,open?`📖 ${k.name} פתח את הלב: "${STORY[t][0]}" עכשיו אתה יודע מה עומד מאחורי ההתנהגות שלו. עזור לו: תגובות טובות, מילה טובה, שאלה בכיתה.`:`💬 ${k.name}: "${line}" (קשר ${gain>=10?'עלה מאוד':'עלה'})${tip}`,open?7000:5200);
 }
@@ -825,7 +816,7 @@ EV.lag=EV.trip.concat([[`🔥`,`{n} מתקרב מדי למדורה עם מקל.`
 Object.assign(ACTX,{'🕎':'hand','🍩':'hungry','🔥':'wander','📣':'noise'});
 SAY.chanuka=Object.assign({},SAY.party,{'🕎':`אני רוצה להדליק!`,'🍩':`אוי, הבטן שלי...`});SAY.megila=Object.assign({},SAY.zal,{'📣':`רררעש! רררעש!`});SAY.lag=Object.assign({},SAY.trip,{'🔥':`תראו איזה אש!`});
 function planDay(n){
-  const kind=DAYKIND(n),d=Math.min(1,Math.max(0,n-2)/10),P=[],L=(room,t,board,dur,lines)=>({room,t,board,dur,gap:6.8-2.5*d,pat:11.5-3.2*d,d,lines});
+  const kind=DAYKIND(n),d=Math.min(1,Math.max(0,Math.max(0,n-2)/31*.9+(save.life&&save.life.adapt||0))),P=[],L=(room,t,board,dur,lines)=>({room,t,board,dur,gap:6.8-2.5*d,pat:11.5-3.2*d,d,lines});
   const a=SUBJ[(n-1)%4],b=SUBJ[n%4],les=(c,s)=>L(c,s[0],s[1],85,s[2]);
   const meet=c=>Object.assign(L(c,`היכרות עם כיתה ${c==='A'?"ה'1":"ה'2"}`,`ברוכים הבאים`,110),{meet:true,gap:16,tip:`היום הראשון של השנה. גש קרוב לכל תלמיד כדי להכיר אותו: השם שלו, האופי שלו ומה עובד איתו. כשתכיר את כולם השיעור יסתיים.`});
   const test=c=>Object.assign(L(c,`מבחן ב${a[1]}`,`מבחן ב${a[1]}`,80),{test:true,pool:'test',tip:`יום מבחן. אין לוח ואין שאלות: הסתובב בין השולחנות, שמור על שקט, ושים לב ללחץ, להעתקות ולמי שלא הבין שאלה.`});
@@ -871,7 +862,7 @@ function answer(k){
 function judge(v){
   const J=G&&G.judge;if(!J)return;const k=J.k,t=k.trait,n=k.name,q=J.q;let dO=0,dL=0,dB=0,msg;G.judge=null;
   if(v===J.ok){
-    if(J.ok){dL=5;dB=2;rapAdd(k,3);msg=`${n} ענה נכון, ואישרת.`;if(t==='shy'){dB=8;rapAdd(k,8);msg=`${n} ענה בשקט, ונכון! כל הכיתה ראתה.`}if(t==='clown'){dB=5;msg=`${n} ענה נכון, והוסיף בדיחה.`}if(t==='genius'&&G.lastAns===k){dL=3;dB=-5;msg=`${n} ענה שוב נכון, והשאר כבר לא מרימים יד.`}storyAdd(k,1);if(G.quiz){G.quiz[k.cls]++;msg+=` נקודה לכיתה ${clsName(k.cls)}!`}}
+    if(J.ok){misAdd('ans');campAdd('mish',1);dL=5;dB=2;rapAdd(k,3);msg=`${n} ענה נכון, ואישרת.`;if(t==='shy'){dB=8;rapAdd(k,8);msg=`${n} ענה בשקט, ונכון! כל הכיתה ראתה.`}if(t==='clown'){dB=5;msg=`${n} ענה נכון, והוסיף בדיחה.`}if(t==='genius'&&G.lastAns===k){dL=3;dB=-5;msg=`${n} ענה שוב נכון, והשאר כבר לא מרימים יד.`}storyAdd(k,1);if(G.quiz){G.quiz[k.cls]++;msg+=` נקודה לכיתה ${clsName(k.cls)}!`}}
     else{dL=3;dB=1;msg=`${n} טעה, ותיקנת אותו בעדינות: ${q[1]}.`;if(t==='perf'){dB=-2;msg=`${n} טעה ונבהל. התשובה: ${q[1]}.`}}
     sfx.good();
   }else{
@@ -893,13 +884,14 @@ function playersHTML(){
 }
 const DOORS=[['zal',-10,-1],['A',-4,-1],['B',2,-1],['dining',8,-1],['office',-8,1],['staff',-1,1],['yard',6,1]];
 function goMenu(){$('#aiBox').innerHTML=aiBoxHTML();if(ALL.players[ALL.cur]!==save)usePlayer(ALL.cur);view('menu');closeModal();G=null;try{document.exitPointerLock()}catch(e){}$('#players').innerHTML=playersHTML();document.querySelectorAll('#players .prowb').forEach(b=>b.onclick=()=>{usePlayer(b.dataset.n);goMenu()});$('#addP').onclick=()=>{const n=$('#newP').value.trim();if(n){usePlayer(n);goMenu()}};ambient(0);if(amb)amb.gain.value=0;$('#bStart').textContent=`מתחילים: חודש ${monthOf(save.day)}, יום ${save.day} · ${DAYNAME[DAYKIND(save.day)]}`;$('#bPhrM').onclick=phrEditor;pickVoice();$('#menuInfo').textContent=`${ALL.cur}: 📜 ${RANKS[rankOf(save.total)][1]} (★ ${save.total}) · 📖 ${solvedN()}/24 סיפורים · תחרות הכיתות: ה'1 ${save.score.A} : ${save.score.B} ה'2 · 🪙 ${save.pts} נקודות · 🏆 פרס כיתתי: ה'1 ${Math.round(save.jar.A)}/${save.jarGoal.A} · ה'2 ${Math.round(save.jar.B)}/${save.jarGoal.B}`}
-function startDay(){D={n:save.day,plan:planDay(save.day),idx:0,res:[],flags:{},calls:[],prizes:[],solved:[],from:null};enterHall()}
+function startDay(){D={n:save.day,plan:planDay(save.day),idx:0,res:[],flags:{},calls:[],prizes:[],solved:[],from:null};dayStartLife();enterHall()}
 function baseG(room,st){return{st:st||{},room,mode:'intro',t:0,dur:(st&&st.dur)||0,O:room==='A'?85:room==='B'?60:70,L:0,B:room==='A'?60:70,kids:[],evs:[],next:2.5,panel:null,panelLeft:0,panelMax:1,boost:0,
   ch:{story:1+save.up.story,nigun:1+save.up.nigun,prize:1+save.up.prize},over:false,bag:[],good:0,missN:0,step:0,score:0,maxEv:2,d:(st&&st.d)||0,goto:null,path:[],obs:[],extra:[],bigDone:[],bigAt:[],darkT:0,darkC:0,rainT:0,rainC:0,bird:null,stepT:0,
   pool:(st&&st.pool)||room,writing:0,written:0,lines:(st&&st.lines)||null,askCd:4,asking:null,focus:null,ptsGiven:0,hallT:0,lastAns:null}}
 const todo=()=>D.plan.findIndex(p=>!p.done);
 function availRooms(){const m={};D.plan.forEach((p,i)=>{if(!p.done&&m[p.room]===undefined&&DOORS.find(d=>d[0]===p.room))m[p.room]=i});return m}
-function enterHall(){
+function enterHall(){enterHall0();if(G&&G.mode==='hall'&&D)hallLife()}
+function enterHall0(){
   const ti=todo();if(ti<0)return endDay();
   closeModal();view('game');const P=D.plan[ti];D.idx=ti;G=baseG('hall');if(!DOORS.find(d=>d[0]===P.room))return startPeriod(false);G.mode='hall';G.target=P.room;G.avail=availRooms();G.leftDoor=D.from;
   const from=DOORS.find(d=>d[0]===D.from),to=DOORS.find(d=>d[0]===P.room);
@@ -913,6 +905,7 @@ function hallDock(nearStaff){
   $('#dq').innerHTML=`<div class="hint">🏫 אתה מחליט על סדר היום. מומלץ עכשיו: <b>${P.t}</b>, בדלת הצהובה.${oth.length?` דלתות ירוקות: ${oth.join(' · ')}.`:''}</div><div class="row" style="margin-top:0">`+cl.map(c=>`<button class="ghost" data-seat="${c}">🪑 סידור ישיבה ${clsName(c)}</button>`).join('')+(nearStaff?`<button class="ghost" id="bStaff">☕ להיכנס לחדר המורים</button>`:'')+(doneN?`<button class="ghost" id="bHome">🏠 לסיים את היום</button>`:'')+`</div>`;
   if(nearStaff)$('#bStaff').onclick=shop;document.querySelectorAll('#dq [data-seat]').forEach(b=>b.onclick=()=>seatModal(b.dataset.seat));
   if($('#bHome'))$('#bHome').onclick=e=>{if(e.target.dataset.sure){D.plan.forEach(p=>{if(!p.done){p.done=true;D.res.push({t:p.t+' (דילגת)',room:p.room,st:0})}});endDay()}else{e.target.dataset.sure=1;e.target.textContent=`בטוח? השיעורים שנשארו ייחשבו בלי כוכבים. לחץ שוב`}};
+  hallExtra();
 }
 function seatModal(cls){let sel=null;const draw=()=>{G.seatSel=sel;modal(`<h3>🪑 סידור ישיבה · כיתה ${clsName(cls)}</h3><div id="seatBox">${seatHTML(cls)}</div><div class="row"><button class="big" id="mx">סגור</button></div>`);$('#mx').onclick=closeModal;
   document.querySelectorAll('#seatBox .seats button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sel===null)sel=i;else{const t=seatsOf(cls);[t[sel],t[i]]=[t[i],t[sel]];sel=null;persist()}draw()})};draw()}
@@ -938,21 +931,163 @@ function beginPeriod(P,late){
   $('#bubs').innerHTML='';Object.assign(CAM,{x:0,z:story||OUT(room)?0:.6,yaw:0,pitch:-.12,yawT:null,fovT:60});buildScene();
   ['#mO','#mL','#mB'].forEach(s=>$(s).style.visibility=story?'hidden':'visible');if(!story)$('#goalLab').textContent=P.meet?`👋 היכרות`:P.test?`📝 מבחן`:P.party?`🎉 מסיבה`:P.quiz?`🏆 חידון`:ROOMS[room].goal;
   if(P.quiz){G.quiz={A:0,B:0,last:null,streak:0};G.askCd=3}
-  renderPowers();idleDock();hud();G.mode=story?'story':'play';if(story)storyStep();else sfx.bell();
+  if(!story)periodLife(P);renderPowers();idleDock();hud();G.mode=story?'story':'play';if(story)storyStep();else sfx.bell();
+}
+/* ---------- the teacher's own life: pay, shop, energy, principal, parents, missions, campaigns, special days ---------- */
+const LF=()=>{const L=save.life||(save.life={});L.cash=L.cash||0;if(L.en===undefined)L.en=100;L.inv=L.inv||{candy:0,stick:0,coffee:1};L.own=L.own||{};if(L.boss===undefined)L.boss=50;L.adapt=L.adapt||0;L.hw=L.hw||{};return L};
+const SHOP={coffee:[`☕ קפה`,15,'me',`מחזיר 35 כוח. שותים כאן, או באמצע שיעור במקש K.`,1],chair:[`🪑 כיסא נוח`,180,'me',`הכוח שלך יורד לאט יותר.`,0],book:[`📘 הספר "חינוך באהבה"`,150,'me',`בכרטיס של כל תלמיד מופיע מה עוזר לו.`,0],coat:[`🧥 חליפה חדשה`,220,'me',`השרוולים שלך משתנים, והמנהל מתרשם.`,0],
+ candy:[`🍬 שקית סוכריות (5)`,20,'kids',`סוכרייה לתלמיד מחזקת קשר. יותר מדי, וכולם ירצו.`,5],stick:[`🌟 מדבקות (6)`,15,'kids',`מדבקה במחברת: קשר, בלי קנאה.`,6],ball:[`⚽ כדור חדש לחצר`,90,'kids',`ההפסקות מתחילות שמחות יותר.`,0],games:[`🎲 משחקי קופסה`,110,'kids',`ארוחת הצהריים מתחילה רגועה יותר.`,0],pizza:[`🍕 פיצה לשתי הכיתות`,120,'kids',`שתי צנצנות הפרס מתמלאות, וכל התלמידים שמחים.`,-1]};
+function shop(){
+  const L=LF(),items={story:`📜 עוד סיפור בכל שיעור`,nigun:`🎶 עוד שיר בכל שיעור`,prize:`🎁 עוד מבצע בכל שיעור`,pat:`⏳ סבלנות: עוד שנייה וחצי לכל אירוע`};
+  let h=`<h3>☕ חדר המורים</h3><p>⚡ כוח: <b>${Math.round(L.en)}</b> · 💰 משכורת: <b>₪${L.cash}</b> · 🪙 נקודות: <b>${save.pts}</b> · 👔 המנהל: <b>${bossWord(L.boss)}</b></p><div class="row" style="margin:4px 0"><button class="ghost" id="bRest">🛋️ לנוח רגע (+15 כוח)</button><button class="ghost" id="bCof" ${L.inv.coffee>0?'':'disabled'}>☕ לשתות קפה (${L.inv.coffee})</button></div><p style="margin:8px 0 2px"><b>בשבילך</b></p>`;
+  const row=k=>{const s=SHOP[k],own=s[4]===0&&L.own[k];return`<button class="stg" data-s="${k}" ${own||L.cash<s[1]?'disabled':''} title="${s[3]}"><span>${s[0]} <small style="color:#5b6781">${s[3]}</small>${s[4]>0?` <small>(יש: ${L.inv[k]||0})</small>`:''}</span><b>${own?'נקנה':'₪'+s[1]}</b></button>`};
+  h+=Object.keys(SHOP).filter(k=>SHOP[k][2]==='me').map(row).join('')+`<p style="margin:8px 0 2px"><b>לתלמידים</b></p>`+Object.keys(SHOP).filter(k=>SHOP[k][2]==='kids').map(row).join('')+`<p style="margin:8px 0 2px"><b>שדרוגים בנקודות</b></p>`;
+  for(const k in items){const lv=save.up[k],cost=120*(lv+1),max=lv>=2;h+=`<button class="stg" data-k="${k}" ${max||save.pts<cost?'disabled':''}><span>${items[k]} (רמה ${lv}/2)</span><b>${max?'מלא':'🪙 '+cost}</b></button>`}
+  h+=`<div class="row"><button class="ghost" id="mx">חזרה למסדרון</button></div>`;modal(h);$('#mx').onclick=closeModal;
+  $('#bRest').onclick=()=>{L.en=Math.min(100,L.en+15);if(G&&G.mode==='hall')G.hallT+=8;sfx.mid();persist();shop()};$('#bCof').onclick=()=>{drinkCoffee();shop()};
+  document.querySelectorAll('#mcard [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,cost=120*(save.up[k]+1);if(save.pts>=cost&&save.up[k]<2){save.pts-=cost;save.up[k]++;persist();sfx.good();shop()}});
+  document.querySelectorAll('#mcard [data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s,s=SHOP[k];if(L.cash<s[1])return;L.cash-=s[1];if(s[4]>0)L.inv[k]=(L.inv[k]||0)+s[4];else if(s[4]===0){L.own[k]=1;if(k==='coat')L.boss=clamp(L.boss+5)}else{save.jar.A+=30;save.jar.B+=30;NA.concat(NB).forEach(n=>{kd(n).rap=clamp(kd(n).rap+3)});D.pizza=true}persist();sfx.good();shop()});
+}
+const bossWord=b=>b>=80?`מעריך אותך מאוד`:b>=60?`מרוצה`:b>=40?`עוקב מקרוב`:b>=20?`מודאג`:`שוקל את המשך דרכך`;
+function drinkCoffee(){const L=LF();if(L.inv.coffee<=0){toast(`☕ אין לך קפה. קונים בחדר המורים.`);return}L.inv.coffee--;L.en=Math.min(100,L.en+35);sfx.good();toast(`☕ קפה. הכוח שלך: ${Math.round(L.en)}.`);persist()}
+const MIS=[['talk',`לקיים 3 שיחות אישיות עם תלמידים`,3],['star',`לסיים 5 שיעורים עם שני כוכבים לפחות`,5],['ans',`לקבל 8 תשובות נכונות לשאלות בכיתה`,8],['point',`לחלק 8 נקודות לתלמידים`,8],['peace',`3 פעמים לבקש מתלמיד לעזור לחבר או להשלים איתו`,3],['hw',`לתת שיעורי בית בשלושה שיעורים`,3]];
+const CAMP=[['mish',`מבצע משניות בעל פה`,`כל תשובה נכונה וכל שורה על הלוח מקדמות את המבצע`,36],['love',`מבצע "ואהבת לרעך כמוך"`,`עזרה לחבר, השלמה, נקודות ומילים טובות מקדמות את המבצע`,22],['quiet',`מבצע דרך ארץ`,`כל שיעור שנגמר עם סדר מעל 75 מקדם את המבצע`,7]];
+function misAdd(id,n){const L=LF(),m=L.mis;if(m&&m.id===id&&m.prog<m.goal){m.prog=Math.min(m.goal,m.prog+(n||1));if(m.prog>=m.goal){L.cash+=150;L.boss=clamp(L.boss+8);sfx.good();setTimeout(()=>toast(`📋 עמדת במשימת המנהל! קיבלת בונוס של ₪150.`,4200),1500)}}}
+function campAdd(id,n){const L=LF(),c=L.camp;if(c&&c.id===id&&c.prog<c.goal){c.prog=Math.min(c.goal,c.prog+(n||1));if(c.prog>=c.goal){L.cash+=200;L.boss=clamp(L.boss+6);save.jar.A+=40;save.jar.B+=40;NA.concat(NB).forEach(n=>{kd(n).rap=clamp(kd(n).rap+4)});c.won=true;sfx.good();setTimeout(()=>toast(`🏅 ${CAMP.find(x=>x[0]===id)[1]} הושלם! כל בית הספר חוגג, וקיבלת ₪200.`,5200),1800)}}}
+const MODS={snow:[`❄️ יום שלג`,`ירד שלג בלילה, והילדים נרגשים מאוד. בחצר שמח במיוחד, ובכיתה קשה להתרכז.`],blackout:[`🕯️ הפסקת חשמל`,`אין חשמל היום. הכיתות חשוכות, וזה זמן טוב לסיפור או לשיר.`],hot:[`🥵 שרב`,`חם מאוד. כולם עייפים, גם אתה. בקש ממישהו לפתוח חלון.`],rain:[`🌧️ יום גשום`,`גשם כל היום. בהפסקה רטוב, והילדים חסרי מנוחה.`],visit:[`🎩 אורח חשוב`,`רב חשוב מבקר היום בתלמוד התורה, והמנהל ייכנס איתו לאחד השיעורים.`]};
+function dayStartLife(){
+  const L=LF(),n=D.n,kind=DAYKIND(n),y=yday(n);L.en=L.en<15?85:100;D.callsN=0;D.myCalls=0;D.news=[];
+  if(L.mis&&n>=L.mis.end){if(L.mis.prog<L.mis.goal){L.boss=clamp(L.boss-4);D.news.push(`📋 לא עמדת במשימת המנהל מהשבוע שעבר.`)}L.mis=null}
+  if(!L.mis&&n>=2){const m=MIS[Math.floor((n-2)/3)%MIS.length];L.mis={id:m[0],goal:m[2],prog:0,end:n+3};D.news.push(`📋 משימה חדשה מהמנהל: ${m[1]}, עד יום ${n+2}.`)}
+  if(L.camp&&n>=L.camp.end){const c=CAMP.find(x=>x[0]===L.camp.id);if(!L.camp.won)D.news.push(`🏅 ${c[1]} הסתיים. הגעתם ל-${Math.round(L.camp.prog/L.camp.goal*100)}% מהיעד.`);L.camp=null}
+  if(!L.camp&&n>=3&&(y-3)%6===0){const c=CAMP[Math.floor((n-3)/6)%CAMP.length];L.camp={id:c[0],goal:c[3],prog:0,end:n+6};D.news.push(`🏅 מתחיל ${c[1]}! ${c[2]}. נמשך שישה ימים.`)}
+  if((kind==='normal'||kind==='quiz')&&n>2&&Math.random()<.4){const s=seasonOf(n);D.mod=rnd(s==='winter'?['snow','blackout','rain']:s==='summer'?['hot','hot','visit']:s==='autumn'?['rain','blackout','visit']:['visit','hot','blackout']);D.news.push(`${MODS[D.mod][0]}: ${MODS[D.mod][1]}`)}
+  const cl=D.plan.filter(p=>(p.room==='A'||p.room==='B')&&p.lines&&!p.test&&!p.meet);if(cl.length&&(D.mod==='visit'||n>2&&y%3===0))D.insp=rnd(cl);
+  NA.concat(NB).forEach(nm=>{const d=kd(nm);if(d.rap0===undefined)d.rap0=d.rap});persist();
+}
+function hallLife(){
+  if(D.news&&D.news.length){const t=D.news.join('  ·  ');D.news=[];setTimeout(()=>{if(G&&G.mode==='hall')toast(t,7500)},600)}
+  else if(D.plan.some(p=>p.done)&&D.callsN<2&&Math.random()<.55)setTimeout(()=>{if(G&&G.mode==='hall'&&!$('#modal').classList.contains('on'))parentCall()},1200);
+}
+function hallExtra(){
+  const L=LF(),m=L.mis,c=L.camp,mm=m&&MIS.find(x=>x[0]===m.id),cc=c&&CAMP.find(x=>x[0]===c.id),el=document.createElement('div');el.className='tip';el.style.cssText='font-size:14px;margin-top:6px';
+  el.innerHTML=(D.mod?`<b>${MODS[D.mod][0]}</b> · `:'')+(mm?`📋 משימת המנהל: ${mm[1]} <b>(${m.prog}/${m.goal})</b> · `:'')+(cc?`🏅 ${cc[1]} <b>${Math.round(c.prog/c.goal*100)}%</b> · `:'')+`⚡ ${Math.round(L.en)} · ₪${L.cash}`;$('#dq').appendChild(el);
+  const row=$('#dq .row');if(row){const b=document.createElement('button');b.className='ghost';b.textContent=`📞 להתקשר להורה`;b.disabled=D.myCalls>=2;b.onclick=callParent;row.appendChild(b);const d=document.createElement('button');d.className='ghost';d.textContent=`📒 יומן הכיתה`;d.onclick=()=>diary();row.appendChild(d)}
+}
+function lifeModal(h,opts,done){modal(h+opts.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><b>${o[0]}</b></button>`).join(''));document.querySelectorAll('#mcard .opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];const r=o[1]();persist();modal(`<h3>📞</h3><p>${r}</p><div class="row"><button class="big" id="mx">המשך</button></div>`);$('#mx').onclick=()=>{closeModal();if(done)done();if(G&&G.mode==='hall')hallDock(G.nearStaff)}})}
+function parentCall(){
+  const L=LF(),all=NA.concat(NB),bad=all.filter(n=>{const f=D.flags[n]||{},m=kd(n).m;return f.noteB||f.sent||m&&m.last&&m.last[0]===D.n&&!m.last[1]}),good=all.filter(n=>{const f=D.flags[n]||{};return f.noteG||kd(n).rap>=82}),wor=all.filter(n=>kd(n).st===1);
+  let type=bad.length&&Math.random()<.55?'bad':good.length&&Math.random()<.6?'good':wor.length?'wor':bad.length?'bad':good.length?'good':null;if(!type)return;D.callsN++;const n=rnd(type==='bad'?bad:type==='good'?good:wor),d=kd(n),t=idOf(n).trait;sfx.bell();
+  if(type==='bad')lifeModal(`<h3>📞 הטלפון בחדר המורים מצלצל</h3><p><b>אבא של ${n}:</b> "שלום הרב. ${n} חזר היום הביתה פגוע. הוא אומר שלא מתייחסים אליו יפה בכיתה. מה קורה?"</p>`,[
+    [`להקשיב עד הסוף, ולהסביר ברוגע מה קרה`,()=>{d.rap=clamp(d.rap+4);L.boss=clamp(L.boss+2);return`האבא נרגע. "תודה שהסברת. נדבר איתו בבית." (קשר עם ${n} +4)`}],
+    [`להתנצל, ולהבטיח ל${n} דף חדש מחר`,()=>{d.rap=clamp(d.rap+8);if(d.m)d.m.b=0;return`"זה לא מובן מאליו שמלמד מתנצל." ${n} ישמע על זה בבית. (קשר +8, הטינה נמחקה)`}],
+    [`"הבן שלך מפריע לכל הכיתה"`,()=>{d.rap=clamp(d.rap-6);L.boss=clamp(L.boss-5);return`האבא נעלב, והתקשר למנהל. (קשר עם ${n} -6, המנהל פחות מרוצה)`}]]);
+  else if(type==='good')lifeModal(`<h3>📞 הטלפון בחדר המורים מצלצל</h3><p><b>אבא של ${n}:</b> "רציתי רק להגיד תודה. ${n} חוזר הביתה שמח, ומספר על השיעורים שלך."</p>`,[
+    [`"זה הכול בזכותו. הוא ילד מיוחד"`,()=>{d.rap=clamp(d.rap+5);return`האבא סיפר ל${n} מה אמרת עליו. (קשר +5)`}],
+    [`"תודה. אשמח אם תספר גם למנהל"`,()=>{L.boss=clamp(L.boss+5);return`האבא שלח מכתב תודה למנהל. (המנהל מרוצה יותר)`}],
+    [`"תעזרו לו גם בבית עם שיעורי הבית"`,()=>{d.home=D.n+6;return`האבא הבטיח לשבת איתו כל ערב. בימים הקרובים ${n} יכין שיעורי בית.`}]]);
+  else lifeModal(`<h3>📞 הטלפון בחדר המורים מצלצל</h3><p><b>אבא של ${n}:</b> "הרב, אני קצת מודאג מ${n}. בזמן האחרון הוא לא כמו תמיד. שמת לב למשהו?"</p>`,[
+    [`"כן. דיברנו על זה, ואני עוזר לו"`,()=>{d.sp=(d.sp||0)+1.5;d.rap=clamp(d.rap+4);return`האבא הוקל. "טוב לדעת שמישהו רואה אותו." (הסיפור של ${n} מתקדם)`}],
+    [`"הכול בסדר גמור, אין מה לדאוג"`,()=>{d.rap=clamp(d.rap-2);return`האבא לא השתכנע, ו${n} שמע שאמרת שהכול בסדר.`}],
+    [`"בוא ניפגש ונחשוב יחד איך לעזור לו"`,()=>{d.sp=(d.sp||0)+1;L.boss=clamp(L.boss+3);return`קבעתם פגישה. המנהל שמע והעריך את היוזמה.`}]]);
+}
+function callParent(){
+  if(D.myCalls>=2)return;const L=LF(),opt=l=>l.map(n=>`<option value="${n}">${TRAITS[idOf(n).trait][0]} ${n} · 🤝 ${Math.round(kd(n).rap)}</option>`).join('');
+  modal(`<h3>📞 להתקשר להורה</h3><p>אפשר שתי שיחות ביום. כל שיחה עולה 6 כוח.</p><p><select id="cpWho" style="font-size:17px;padding:6px"><optgroup label="כיתה ה'1">${opt(NA)}</optgroup><optgroup label="כיתה ה'2">${opt(NB)}</optgroup></select></p><button class="opt" data-c="praise"><kbd>1</kbd><b>לספר לאבא כמה הבן שלו מתקדם</b></button><button class="opt" data-c="care"><kbd>2</kbd><b>לשאול בעדינות אם הכול בסדר בבית</b></button><button class="opt" data-c="warn"><kbd>3</kbd><b>להתלונן על ההתנהגות שלו</b></button><div class="row"><button class="ghost" id="mx">ביטול</button></div>`);
+  $('#mx').onclick=closeModal;document.querySelectorAll('#mcard [data-c]').forEach(b=>b.onclick=()=>{const n=$('#cpWho').value,d=kd(n),t=idOf(n).trait,c=b.dataset.c;let r;D.myCalls++;L.en=Math.max(0,L.en-6);
+    if(c==='praise'){d.rap=clamp(d.rap+6);(d.m=d.m||{g:0,b:0}).g++;d.m.last=[D.n,1,'the teacher called his father to praise him'];r=`אבא של ${n} התרגש. "אף פעם לא התקשרו אליי עם דבר טוב!" מחר ${n} יגיע עם חיוך. (קשר +6)`}
+    else if(c==='care'){if(!d.st&&d.rap>=40){d.st=1;d.sp=0;r=`האבא נאנח וסיפר: "${STORY[t][0]}" עכשיו אתה יודע מה עומד מאחורי ההתנהגות של ${n}.`}else if(d.st===1){d.sp=(d.sp||0)+2;r=`האבא שמח שאתה שם לב, וסיפר עוד פרטים. הסיפור של ${n} מתקדם.`}else{d.rap=clamp(d.rap+2);r=`"הכול בסדר, תודה ששאלת." (קשר +2)`}}
+    else{const s=t==='stub'||t==='clown'||t==='shy'||t==='perf';d.rap=clamp(d.rap-(s?8:4));(d.m=d.m||{g:0,b:0}).b++;d.m.last=[D.n,0,'the teacher complained to his father'];d.warn=D.n+1;L.boss=clamp(L.boss+1);r=`האבא הבטיח לטפל בזה. מחר ${n} יהיה שקט יותר, אבל הוא יודע מי התקשר. (קשר -${s?8:4})`}
+    persist();modal(`<h3>📞</h3><p>${r}</p><div class="row"><button class="big" id="mx">המשך</button></div>`);$('#mx').onclick=()=>{closeModal();if(G&&G.mode==='hall')hallDock(G.nearStaff)}});
+}
+function periodLife(P){
+  const L=LF(),r=P.room,cls=r==='A'||r==='B',g=G,msg=[];
+  if(D.mod==='snow'){if(OUT(r)){G.B=clamp(G.B+15);G.O=clamp(G.O-12)}else{G.B=clamp(G.B+6);G.O=clamp(G.O-6)}}
+  if(D.mod==='blackout'&&!OUT(r)){G.blackout=true;G.darkT=1;G.B=clamp(G.B+4);G.O=clamp(G.O-6)}
+  if(D.mod==='hot'){G.B=clamp(G.B-8);G.hot=true}if(D.mod==='rain'&&OUT(r)){G.rainT=1;G.O=clamp(G.O-8);G.B=clamp(G.B-6)}
+  if(r==='yard'&&L.own.ball)G.B=clamp(G.B+10);if(r==='dining'&&L.own.games)G.O=clamp(G.O+8);if(D.pizza)G.B=clamp(G.B+6);
+  G.kids.forEach(k=>{if(k.d&&k.d.warn>=D.n)G.O=clamp(G.O+2)});
+  if(P===D.insp){G.insp=true;msg.push(`👔 המנהל${D.mod==='visit'?' והאורח':''} יושב${D.mod==='visit'?'ים':''} בסוף הכיתה. זה שיעור ביקורת.`)}
+  if(cls&&P.lines&&!P.test){const h=L.hw[r];if(h&&h.day<D.n&&!h.checked){h.checked=true;const P0={genius:.9,dilig:.97,perf:.95,shy:.85,dream:.5,clown:.5,stub:.55,live:.55};let done=0;G.kids.forEach(k=>{const ok=Math.random()<P0[k.trait]+(k.d.rap-50)*.004-(h.amt===2?.15:0)+(k.d.home>=D.n?.4:0);k.noHw=!ok;if(ok)done++});
+      const tot=G.kids.length,miss=tot-done;G.L=clamp(G.L+done/tot*(h.amt===2?12:7));if(h.amt===2)G.B=clamp(G.B-4);G.hwBag=Math.min(2,miss);msg.push(`📚 בדיקת שיעורי בית ב${h.subj}: ${done} מתוך ${tot} הכינו.${miss?' מי שלא הכין יצוץ במהלך השיעור.':' כל הכבוד להם!'}`)}}
+  if(msg.length)setTimeout(()=>{if(G===g)toast(msg.join('  ·  '),6500)},6800);
+}
+EV.hw=[[`📓`,`{n} לא הכין שיעורי בית.`,[[`"מה קרה אתמול? תשלים עד מחר, ואני אבדוק"`,6,3,6,`הוא הנהן. מחר זה יהיה מוכן.`],[`פתק להורים, מול כל הכיתה`,8,0,-9,`הוא הוריד את הראש. הכיתה השתתקה.`],[`מוותר לו`,-4,-3,1,`מחר עוד שלושה לא יכינו.`]]]];ACTX['📓']='stress';
+function lifeTick(dt){
+  const L=LF();L.en=Math.max(0,L.en-dt*.15*(L.own.chair?.75:1)*(G.hot&&!G.cool?1.35:1));if(L.en<=0)G.B=clamp(G.B-.25*dt);if(G.blackout)G.darkT=1;
+  if(L.en<22&&!G.tiredSaid){G.tiredSaid=true;toast(`😮‍💨 אתה עייף מאוד. קפה (מקש K) או מנוחה בחדר המורים יעזרו.`,4200)}
+  if(G.hwBag>0&&G.t>10&&!G.evs.length&&G.next<3){G.hwBag--;G.bag.push(EV.hw[0])}
+  if(G.chav)chavTick(dt);
+}
+const lifeHud=()=>{const L=LF();return` · ⚡ ${Math.round(L.en)} · ₪${L.cash}`};
+function giveTreat(k,a){
+  const L=LF(),n=k.name;if(!(L.inv[a]>0))return;L.inv[a]--;
+  if(a==='candy'){G.candyN=(G.candyN||0)+1;rapAdd(k,5);G.B=clamp(G.B+2);mark(k,true,'the teacher gave him a sweet');say(k,`תודה, הרב!`);if(G.candyN>3){G.O=clamp(G.O-4);const o=G.kids.find(x=>x!==k&&!x.ev);if(o)setTimeout(()=>say(o,`גם אני רוצה סוכרייה!`),1200);toast(`🍬 סוכרייה ל${n}. עכשיו כולם רוצים, והסדר יורד.`,3400)}else toast(`🍬 סוכרייה ל${n}. (נשארו ${L.inv.candy})`,2600)}
+  else{rapAdd(k,3);storyAdd(k,.5);campAdd('love',1);say(k,k.trait==='perf'?`איזה יופי! אדביק ישר.`:`תודה, הרב!`);toast(`🌟 מדבקה ל${n}. (נשארו ${L.inv.stick})`,2600)}
+  sfx.good();persist();cardDock(k);
+}
+function lifeCardBtns(k,B){const L=LF();return(L.inv.candy>0?B('candy',`🍬 ${L.inv.candy}`,false):'')+(L.inv.stick>0?B('stick',`🌟 ${L.inv.stick}`,false):'')}
+function finishLife(st,P){
+  const L=LF(),r=G.room,cls=r==='A'||r==='B';let h='';
+  if(st>=2)misAdd('star');if(G.O>=75&&!G.st.meet&&r!=='office')campAdd('quiet',1);if(r==='dining')L.en=Math.min(100,L.en+20);
+  if(G.insp){const sc=(G.O+G.L+G.B)/3,k=D.mod==='visit'?1.5:1;if(sc>=75){L.boss=clamp(L.boss+8*k);L.cash+=40;h+=`<div class="tip" style="font-size:15px;color:#17233d">👔 המנהל: "שיעור מצוין. ככה מלמדים." (בונוס ₪40)</div>`}else if(sc>=50){L.boss=clamp(L.boss+2);h+=`<div class="tip" style="font-size:15px;color:#17233d">👔 המנהל: "שיעור סביר. יש עוד מה לשפר."</div>`}else{L.boss=clamp(L.boss-8*k);h+=`<div class="tip" style="font-size:15px;color:#17233d">👔 המנהל: "ציפיתי ליותר. נדבר על זה."</div>`}}
+  if(cls){G.kids.forEach(k=>{if(k.d)k.d.lvl=Math.min(40,(k.d.lvl||0)+st*.5+G.L/200)})}
+  if(G.test&&cls){const B0={genius:93,dilig:88,perf:90,shy:80,dream:64,clown:60,stub:68,live:66};G.grades=G.kids.map(k=>{const g=Math.round(clamp(B0[k.trait]+(k.d.lvl||0)*.3+(k.d.rap-50)*.12+(G.O-60)*.1+(Math.random()*16-8),30,100));(k.d.gr=k.d.gr||[]).push([D.n,g]);if(k.d.gr.length>8)k.d.gr.shift();if(k.trait==='perf'&&g<85)rapAdd(k,-2);return[k.name,g,k.trait]}).sort((a,b)=>b[1]-a[1]);h+=`<div class="row" style="margin-top:2px"><button class="ghost" id="bGrades">📝 הציונים במבחן</button></div>`}
+  if(cls&&P.lines&&!P.test&&!P.meet)h+=`<div class="row" id="hwRow" style="margin-top:2px;gap:6px"><span style="align-self:center;color:#17233d">📚 שיעורי בית:</span><button class="ghost" data-hw="0">בלי</button><button class="ghost" data-hw="1">קצת</button><button class="ghost" data-hw="2">הרבה</button></div>`;
+  return h;
+}
+function finishWire(){
+  const L=LF(),r=G.room,g=G;if($('#bGrades'))$('#bGrades').onclick=()=>{const avg=Math.round(g.grades.reduce((a,x)=>a+x[1],0)/g.grades.length);modal(`<h3>📝 ציוני המבחן · כיתה ${clsName(r)}</h3><p>ממוצע הכיתה: <b>${avg}</b></p>`+g.grades.map(x=>`<div class="stg" style="cursor:default"><span>${TRAITS[x[2]][0]} ${x[0]}</span><b>${x[1]}</b></div>`).join('')+`<p style="color:#5b6781">ציון נמוך אצל תלמיד פרפקציוניסט פוגע בו. מילה טובה מחר תעזור.</p><div class="row"><button class="big" id="mx">סגור</button></div>`);$('#mx').onclick=closeModal};
+  document.querySelectorAll('#hwRow [data-hw]').forEach(b=>b.onclick=()=>{const amt=+b.dataset.hw;if(amt){L.hw[r]={day:D.n,amt,subj:g.st.board};if(!D.hwGiven){D.hwGiven={}}if(!D.hwGiven[r+g.st.t]){D.hwGiven[r+g.st.t]=1;misAdd('hw')}}else delete L.hw[r];const k=g.kids.find(x=>x.trait===(amt===2?'live':amt?'dilig':'clown'))||g.kids[0];if(k)say(k,amt===2?`אוף! כל כך הרבה?`:amt?`בסדר, הרב.`:`יש! אין שיעורים!`);if(amt===2)g.kids.forEach(x=>rapAdd(x,-1));if(!amt)g.kids.forEach(x=>rapAdd(x,.5));$('#hwRow').innerHTML=`<span style="color:#17233d">📚 ${amt===2?'נתת הרבה שיעורי בית. מחר נבדוק מי הכין.':amt?'נתת קצת שיעורי בית. מחר נבדוק מי הכין.':'היום בלי שיעורי בית.'}</span>`;persist()});
+}
+function endLife(tot,max){
+  const L=LF(),pct=max?tot/max:0,ri=rankOf(save.total),pay=120+tot*12+ri*20+Math.round((L.boss-50)*.6);L.cash+=pay;
+  L.adapt=Math.max(-.35,Math.min(.35,L.adapt+(pct>=.85?.07:pct<.5?-.1:0)));
+  return`<p>💰 משכורת היום: <b>₪${pay}</b> (בקופה: ₪${L.cash}) · ⚡ כוח בסוף היום: ${Math.round(L.en)} · 👔 המנהל ${bossWord(L.boss)}.</p><p style="color:#5b6781;font-size:14px">${pct>=.85?'היום הלך מצוין, אז מחר יהיה קצת יותר מאתגר.':pct<.5?'היה יום קשה, אז מחר יהיה קצת יותר רגוע.':'רמת הקושי נשארת כמו היום, ועולה לאט במהלך השנה.'}</p>`+(DAYKIND(D.n)==='final'?`<div class="row"><button class="ghost" id="bYear">📒 סיכום השנה לכל תלמיד</button></div>`:'');
+}
+function kidSummary(n){
+  const d=kd(n),t=idOf(n).trait,dr=Math.round(d.rap-(d.rap0===undefined?50:d.rap0)),gr=d.gr&&d.gr.length?Math.round(d.gr.reduce((a,x)=>a+x[1],0)/d.gr.length):null,m=d.m||{g:0,b:0};
+  const line=d.st===2?`${STORY[t][1]}`:dr>=20?`נפתח אליך מאוד במהלך השנה.`:dr>=6?`מתקרב אליך לאט ובטוח.`:dr<=-10?`התרחק ממך. הוא צריך התחלה חדשה.`:m.b>m.g?`עדיין זוכר לך כמה רגעים קשים.`:`נשאר בערך כמו שהיה בתחילת השנה.`;
+  return`<div class="stg" style="cursor:default;align-items:flex-start"><span><b>${TRAITS[t][0]} ${n}</b> · ${TRAITS[t][1]}<br><small style="color:#5b6781">${line}</small></span><b style="white-space:nowrap;font-size:14px">🤝 ${Math.round(d.rap)} (${dr>=0?'+':''}${dr})${gr!==null?` · 📝 ${gr}`:''} · ${d.st===2?'📖⭐':d.st===1?'📖':'—'}</b></div>`;
+}
+function diary(year){modal(`<h3>📒 ${year?'סיכום השנה':'יומן הכיתה'}</h3><p style="color:#5b6781">🤝 קשר (והשינוי מתחילת השנה) · 📝 ממוצע במבחנים · 📖 הסיפור האישי</p><p><b>כיתה ה'1</b></p>${NA.map(kidSummary).join('')}<p><b>כיתה ה'2</b></p>${NB.map(kidSummary).join('')}<div class="row"><button class="big" id="mx">סגור</button></div>`);$('#mx').onclick=()=>{closeModal();if(!G)view('menu')}}
+/* ---------- deeper teaching: the board in your own hand, chavrutot ---------- */
+function boardModal(){
+  if(!G||G.mode!=='play'||G.over||G.panel||!G.board||!G.lines)return;if(CAM.z<.2){toast(`כדי לכתוב צריך לעמוד ליד הלוח, בקדמת הכיתה.`);return}
+  const g=G;modal(`<h3>🖍️ הלוח שלך</h3><canvas id="bdC" width="1024" height="308" style="width:100%;border-radius:10px;touch-action:none;cursor:crosshair;background:#24513f"></canvas><div class="sayrow" style="margin-top:8px"><input id="bdT" class="freein" maxlength="38" placeholder="הקלד שורה ולחץ Enter, והיא תיכתב על הלוח" autocomplete="off"></div><p style="color:#5b6781;font-size:14px">אפשר גם לצייר על הלוח עם העכבר. כל שורה שתכתוב מחליפה את השורה הבאה בתוכנית השיעור.</p><div class="row"><button class="ghost" id="bdClr">למחוק את הציור</button><button class="big" id="mx">חזרה לכיתה</button></div>`);
+  const c=$('#bdC'),x=c.getContext('2d'),ink=G.ink||(G.ink=Object.assign(document.createElement('canvas'),{width:1024,height:308})),ix=ink.getContext('2d');let drew=false,down=false,lx=0,ly=0;
+  const paint=()=>{x.drawImage(g.board.g.canvas,0,0)};drawBoard();paint();
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1024,(e.clientY-r.top)/r.height*308]};
+  c.onpointerdown=e=>{down=true;[lx,ly]=pos(e);c.setPointerCapture(e.pointerId)};c.onpointerup=()=>{down=false};
+  c.onpointermove=e=>{if(!down)return;const[px,py]=pos(e);ix.strokeStyle='#f4f4ea';ix.lineWidth=5;ix.lineCap='round';ix.beginPath();ix.moveTo(lx,ly);ix.lineTo(px,py);ix.stroke();lx=px;ly=py;drew=true;drawBoard();paint()};
+  $('#bdClr').onclick=()=>{ix.clearRect(0,0,1024,308);drawBoard();paint()};
+  $('#bdT').onkeydown=e=>{e.stopPropagation();if(e.key!=='Enter')return;const t=e.target.value.trim();if(!t)return;e.target.value='';g.lines=g.st.lines=g.lines.slice();if(g.written<g.lines.length){g.lines[g.written]=t;g.written++;if(g.written===1)subjFx();g.L=clamp(g.L+5);campAdd('mish',1)}else g.lines[g.lines.length-1]=t;g.typedN=(g.typedN||0)+1;sfx.mid();drawBoard();paint()};
+  $('#mx').onclick=()=>{closeModal();if(drew&&!(g.drawCd>g.t)){g.drawCd=g.t+25;g.B=clamp(g.B+3);g.L=clamp(g.L+2);g.kids.forEach(k=>{if(k.trait==='dream')rapAdd(k,1)});const k=g.kids.find(o=>o.trait==='dream'&&!o.ev)||g.kids.find(o=>!o.ev);if(k)setTimeout(()=>{if(G===g)say(k,`עכשיו אני מבין!`)},800);toast(`🖍️ ציור על הלוח עוזר במיוחד לחולמים להבין.`,3000)}g.next=Math.min(g.next,2);renderPowers()};setTimeout(()=>{if($('#bdT'))$('#bdT').focus()},50);
+}
+function startChav(){
+  if(!G||G.chav||!(G.room==='A'||G.room==='B')||G.test||G.meet||G.chavCd>G.t)return;const rows={};G.kids.forEach(k=>{if(k.absent||k.out||k.ev)return;(rows[k.row]=rows[k.row]||[]).push(k)});const pairs=[];
+  for(const r in rows){const l=rows[r].sort((a,b)=>a.col-b.col);for(let i=0;i+1<l.length;i+=2){const a=l[i],b=l[i+1],rl=relOf(a.name),S=['genius','dilig','perf'],kind=rl.r.includes(b.name)?'rival':rl.f.includes(b.name)?'friend':S.includes(a.trait)!==S.includes(b.trait)?'match':'plain';pairs.push({a,b,kind,seen:0})}}
+  if(!pairs.length)return;G.chav={until:G.t+18,pairs};pairs.forEach(p=>{[p.a,p.b].forEach((k,i)=>{const o=i?p.a:p.b;k.react={act:'goto',until:G.t+18,tx:k.x+(o.x-k.x)*.18,tz:k.z,fx:o.x,fz:o.z,then:p.kind==='friend'?'talk':'read',cx:CAM.x,cz:CAM.z,cy:CAM.yaw}})});
+  setTimeout(()=>toast(`👥 חברותות ל-18 שניות. הסתובב בין הזוגות: זוג שאתה עומד לידו לומד טוב יותר. חברים נוטים לפטפט, ויריבים לריב.`,5200),200);
+}
+function chavTick(dt){
+  const C=G.chav;C.pairs.forEach(p=>{if(Math.hypot((p.a.x+p.b.x)/2-CAM.x,(p.a.z+p.b.z)/2-CAM.z)<2.7)p.seen+=dt});if(G.t<C.until)return;G.chav=null;G.chavCd=G.t+25;let good=0,chat=0,fight=0;
+  C.pairs.forEach(p=>{const near=p.seen>3;if(p.kind==='match'||p.kind==='plain'&&(near||Math.random()<.6)){good++;G.L=clamp(G.L+(p.kind==='match'?3.5:2.5));rapAdd(p.a,1);rapAdd(p.b,1)}else if(p.kind==='friend'){if(near){good++;G.L=clamp(G.L+2.5);G.B=clamp(G.B+1)}else{chat++;G.O=clamp(G.O-2);G.B=clamp(G.B+1)}}else if(p.kind==='rival'){if(near){good++;G.L=clamp(G.L+2);rapAdd(p.a,2);rapAdd(p.b,2);campAdd('love',1)}else{fight++;G.O=clamp(G.O-4)}}else{chat++;G.O=clamp(G.O-1)}});
+  toast(`👥 החברותות נגמרו: ${good} זוגות למדו יפה`+(chat?`, ${chat} פטפטו`:'')+(fight?`, ${fight} רבו`:'')+`.${fight||chat?' בפעם הבאה עמוד ליד הזוגות הבעייתיים, או שנה את סידור הישיבה.':''}`,5600);
 }
 function endDay(){
   const tot=D.res.reduce((a,r)=>a+r.st,0),max=D.res.length*3,all=NA.concat(NB),best=all.slice().sort((a,b)=>kd(b).rap-kd(a).rap)[0],worst=all.slice().sort((a,b)=>kd(a).rap-kd(b).rap)[0];
   const calls=[];for(const n in D.flags){const f=D.flags[n];if(f.noteG&&Math.random()<.6){calls.push(`📞 אבא של ${n} התקשר להודות על הפתק הטוב. (+20 נקודות)`);save.pts+=20}if(f.noteB)calls.push(`📞 אבא של ${n} ביקש לדבר איתך על פתק ההערה.`)}
-  save.day=D.n+1;persist();G=null;ambient(0);if(amb)amb.gain.value=0;view('menu');
+  const LIFE=endLife(tot,max);save.day=D.n+1;persist();G=null;ambient(0);if(amb)amb.gain.value=0;view('menu');
   const pct=max?tot/max:0,grade=pct>=.9?`מצוין`:pct>=.75?`טוב מאוד`:pct>=.55?`טוב`:pct>=.35?`כמעט טוב`:`טעון שיפור`,ri=rankOf(save.total),nx=RANKS[ri+1],sc=save.score,lead=sc.A===sc.B?`שוויון`:`כיתה ${clsName(sc.A>sc.B?'A':'B')} מובילה`;
   modal(`<div class="cert"><h4>📜 תעודת מלמד · יום ${D.n}</h4><div class="gr">${grade}</div><div>★ ${tot} מתוך ${max}</div><div style="margin-top:6px"><b>התואר שלך: ${RANKS[ri][1]}</b></div>${nx?`<div class="pbar"><i style="width:${clamp((save.total-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100)}%"></i></div><div style="font-size:13px">עוד ${nx[0]-save.total} כוכבים לתואר "${nx[1]}"</div>`:''}</div>`+D.res.map(r=>`<div class="stg" style="cursor:default"><span>${ROOMS[r.room].e} ${r.t}</span><b>${starStr(r.st)}</b></div>`).join('')+
-    `<p>🏆 תחרות הכיתות: <b>ה'1 ${sc.A} : ${sc.B} ה'2</b> · ${lead}</p><p>הקשר הכי חזק היום: <b>${TRAITS[idOf(best).trait][0]} ${best}</b> (${Math.round(kd(best).rap)}). מי שצריך אותך מחר: <b>${TRAITS[idOf(worst).trait][0]} ${worst}</b> (${Math.round(kd(worst).rap)}).</p>${calls.map(c=>`<p>${c}</p>`).join('')}${D.prizes.map(c=>`<p>🎉 כיתה ${clsName(c)} זכתה בפרס כיתתי.</p>`).join('')}${D.solved.map(n=>`<p>📖⭐ הסיפור של ${n} נפתר: ${n} ${STORY[idOf(n).trait][1]}</p>`).join('')}<p>📖 סיפורים אישיים שנפתרו: <b>${solvedN()} מתוך 24</b></p>${DAYKIND(D.n)==='final'?`<div class="cert"><h4>🎓 תעודת סוף שנה</h4><div>סיימת שנת לימודים שלמה: ★ ${save.total} כוכבים, ${solvedN()} סיפורים שנפתרו, ותואר "${RANKS[rankOf(save.total)][1]}". השנה הבאה מתחילה מחר, והיא קשה יותר.</div></div>`:''}<div class="row"><button class="big" id="nd">ליום ${D.n+1}</button><button class="ghost" id="mx">לתפריט</button></div>`);
-  $('#nd').onclick=()=>{closeModal();startDay()};$('#mx').onclick=goMenu;
+    `${LIFE}<p>🏆 תחרות הכיתות: <b>ה'1 ${sc.A} : ${sc.B} ה'2</b> · ${lead}</p><p>הקשר הכי חזק היום: <b>${TRAITS[idOf(best).trait][0]} ${best}</b> (${Math.round(kd(best).rap)}). מי שצריך אותך מחר: <b>${TRAITS[idOf(worst).trait][0]} ${worst}</b> (${Math.round(kd(worst).rap)}).</p>${calls.map(c=>`<p>${c}</p>`).join('')}${D.prizes.map(c=>`<p>🎉 כיתה ${clsName(c)} זכתה בפרס כיתתי.</p>`).join('')}${D.solved.map(n=>`<p>📖⭐ הסיפור של ${n} נפתר: ${n} ${STORY[idOf(n).trait][1]}</p>`).join('')}<p>📖 סיפורים אישיים שנפתרו: <b>${solvedN()} מתוך 24</b></p>${DAYKIND(D.n)==='final'?`<div class="cert"><h4>🎓 תעודת סוף שנה</h4><div>סיימת שנת לימודים שלמה: ★ ${save.total} כוכבים, ${solvedN()} סיפורים שנפתרו, ותואר "${RANKS[rankOf(save.total)][1]}". השנה הבאה מתחילה מחר, והיא קשה יותר.</div></div>`:''}<div class="row"><button class="big" id="nd">ליום ${D.n+1}</button><button class="ghost" id="mx">לתפריט</button></div>`);
+  $('#nd').onclick=()=>{closeModal();startDay()};$('#mx').onclick=goMenu;if($('#bYear'))$('#bYear').onclick=()=>diary(true);
 }
 /* ---------- teaching: board, questions, notebooks, rewards ---------- */
 function drawBoard(){
   const b=G.board;if(!b)return;const g=b.g,w=1024,h=308;g.fillStyle='#24513f';g.fillRect(0,0,w,h);txt(g,'בס"ד',w-70,34,'30px','#cfe0d2');txt(g,G.room==='A'?"כיתה ה'1":"כיתה ה'2",110,34,'28px','#cfe0d2');txt(g,G.st.board,w/2,40,'bold 46px','#fff7c2');
-  (G.lines||[]).slice(0,G.written).forEach((l,i)=>{g.font='36px "Segoe UI","Heebo",Arial,sans-serif';g.fillStyle='#f4f4ea';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText((i+1)+'. '+l,w/2,98+i*44)});b.t.needsUpdate=true;
+  (G.lines||[]).slice(0,G.written).forEach((l,i)=>{g.font='36px "Segoe UI","Heebo",Arial,sans-serif';g.fillStyle='#f4f4ea';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText((i+1)+'. '+l,w/2,98+i*44)});if(G.ink)g.drawImage(G.ink,0,0);b.t.needsUpdate=true;
 }
 function writeBoard(){
   if(!G||G.mode!=='play'||G.over||G.panel||G.writing>0||!G.lines||G.written>=G.lines.length)return;
@@ -980,16 +1115,16 @@ function setFocus(){
 function cardDock(k){
   const T=TRAITS[k.trait],r=relOf(k.name),fl=D.flags[k.name]||(D.flags[k.name]={}),cls=G.room==='A'||G.room==='B',talk=OUT(G.room)||G.room==='dining';let n=0;
   const B=(a,l,dis)=>`<button data-a="${a}" ${dis?'disabled':''}><kbd>${++n}</kbd> ${l}</button>`,st=k.d.st===2?`📖⭐ הסיפור שלו נפתר`:k.d.st===1?`📖 אתה יודע מה מטריד אותו (${Math.min(5,Math.floor(k.d.sp||0))}/5)`:`📖 עוד לא סיפר לך מה מטריד אותו`;
-  $('#dq').innerHTML=`<div class="q">${T[0]} ${k.name} · ${T[1]} <small>🤝 ${Math.round(k.d.rap)} · ⭐ ${k.d.pts} · ${st}</small></div><div class="tip">${T[2]}${r.f.length?` חבר של ${r.f.join(', ')}.`:''}${r.r.length?` רב הרבה עם ${r.r.join(', ')}.`:''}</div>
-  <div class="acts">${B('point','⭐ נקודה',k.gotPt||G.ptsGiven>=6)}${talk?B('talk','💬 שיחה',fl.talked):cls?B('book','📓 מחברת',k.checked):''}${B('noteG','📝 פתק טוב',fl.noteG)}${G.more?B('noteB','📝 פתק הערה',fl.noteB)+(cls?B('move','🔀 לשורה ראשונה',k.moved||k.row===0):'')+(!OUT(G.room)?B('out','🚪 להוציא',k.sent):''):B('more','⚙️ עונשים…',false)}</div>`;
+  $('#dq').innerHTML=`<div class="q">${T[0]} ${k.name} · ${T[1]} <small>🤝 ${Math.round(k.d.rap)} · ⭐ ${k.d.pts} · ${st}</small></div><div class="tip">${T[2]}${LF().own.book?` 💡 הוא אומר: "${TALKA[k.trait][5]}"`:''}${r.f.length?` חבר של ${r.f.join(', ')}.`:''}${r.r.length?` רב הרבה עם ${r.r.join(', ')}.`:''}</div>
+  <div class="acts">${B('point','⭐ נקודה',k.gotPt||G.ptsGiven>=6)}${talk?B('talk','💬 שיחה',fl.talked):cls?B('book','📓 מחברת',k.checked):''}${B('noteG','📝 פתק טוב',fl.noteG)}${lifeCardBtns(k,B)}${G.more?B('noteB','📝 פתק הערה',fl.noteB)+(cls?B('move','🔀 לשורה ראשונה',k.moved||k.row===0):'')+(!OUT(G.room)?B('out','🚪 להוציא',k.sent):''):B('more','⚙️ עונשים…',false)}</div>`;
   document.querySelectorAll('#dq .acts button').forEach(b=>b.onclick=()=>{if(b.dataset.a==='more'){G.more=true;cardDock(k)}else kidAct(k,b.dataset.a)});
 }
 function kidAct(k,a){
   if(!G||G.mode!=='play'||G.over||k.ev)return;const n=k.name,t=k.trait,fl=D.flags[n]||(D.flags[n]={});let msg='';
-  if(a==='talk')return talkStart(k);
+  if(a==='talk')return talkStart(k);if(a==='candy'||a==='stick')return giveTreat(k,a);
   if(a==='point'||a==='noteG'||a==='book')mark(k,true,{point:'the teacher gave him a star',book:'the teacher checked his notebook kindly',noteG:'the teacher sent a good note to his parents'}[a]);if(a==='noteB'||a==='out')mark(k,false,a==='out'?'the teacher sent him out of the class':'the teacher sent a complaint note to his parents');if(a==='point')ripple(k,true,'point');if(a==='noteB'||a==='out')ripple(k,false,a);
   if(a==='point')storyAdd(k,.5);if(a==='noteG')storyAdd(k,1);if(a==='book')storyAdd(k,.5);
-  if(a==='point'){k.gotPt=true;G.ptsGiven++;k.d.pts++;rapAdd(k,6);G.B=clamp(G.B+3);jarAdd(2);msg=`⭐ נקודה ל${n}. יש לו עכשיו ${k.d.pts}.`;sfx.good()}
+  if(a==='point'){misAdd('point');campAdd('love',1);k.gotPt=true;G.ptsGiven++;k.d.pts++;rapAdd(k,6);G.B=clamp(G.B+3);jarAdd(2);msg=`⭐ נקודה ל${n}. יש לו עכשיו ${k.d.pts}.`;sfx.good()}
   if(a==='book'){k.checked=true;const r=Math.random();
     if(t==='genius'){G.L=clamp(G.L+3);G.B=clamp(G.B+4);rapAdd(k,4);msg=`📓 ${n} כבר סיים הכול. נתת לו שאלת אתגר.`}
     else if(t==='perf'){G.L=clamp(G.L+2);G.B=clamp(G.B+3);rapAdd(k,5);msg=`📓 ${n} מחק שלוש פעמים כדי שיהיה מושלם. אמרת לו שזה יפה כבר עכשיו.`}
@@ -1008,14 +1143,14 @@ function renderPowers(){
   const off=!G||G.room==='office'||G.room==='hall'||G.over;if(off){$('#powers').innerHTML='';return}
   const ob=$('#sayBox'),oval=ob?ob.value:'',ofoc=ob&&document.activeElement===ob;let h='';
   if(G.quiz)h+=`<button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}><kbd>R</kbd> ❓ שאלה · ה'1 ${G.quiz.A} : ${G.quiz.B} ה'2</button>`;
-  if(G.lines)h+=`<button id="bWrite" ${G.written>=G.lines.length||G.writing>0?'disabled':''}><kbd>B</kbd> ✍️ לוח ${G.written}/${G.lines.length}</button><button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}><kbd>R</kbd> ❓ שאלה</button>`;
+  if(G.lines)h+=`<button id="bWrite" ${G.written>=G.lines.length||G.writing>0?'disabled':''}><kbd>B</kbd> ✍️ לוח ${G.written}/${G.lines.length}</button><button class="ico" id="bDraw" title="לכתוב במילים שלך או לצייר על הלוח">🖍️</button><button id="bAsk" ${G.askCd>0||G.asking?'disabled':''}><kbd>R</kbd> ❓ שאלה</button>`;
   h+=save.phr.map((p,i)=>`<button data-p="${i}" title="${PTYPE[p.ty]}"><kbd>${'ZXCV'[i]}</kbd> ${esc(p.t)}</button>`).join('');
   h+=Object.keys(POW).map(k=>`<button class="ico" data-k="${k}" title="${POW[k][1]}: ${POW[k][2]}" ${G.ch[k]>0?'':'disabled'}>${POW[k][0]}${G.ch[k]}</button>`).join('')+`<button class="ico" id="bPhr" title="לערוך את המשפטים">✏️</button>`+(canEnd()?`<button class="ico" id="bEnd" title="לסיים את השיעור עכשיו">🔔</button>`:'');
   if(G.lines&&!G.test&&G.written===0&&!(G.writing>0))h=`<button id="bSubj" title="להחליף את נושא השיעור, לפני שמתחילים לכתוב">📚 ${G.st.board} ⟳</button>`+h;
   h+=`<div class="sayrow"><input id="sayBox" maxlength="120" placeholder="🗣️ כתוב הוראה או שאלה במילים שלך ולחץ Enter (מקש T)" autocomplete="off">${MIC?`<button class="ico${MIC.on?' rec':''}" id="bMic" title="לדבר במיקרופון">🎤</button>`:''}</div>`;
   $('#powers').innerHTML=h;$('#sayBox').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){command(e.target.value);e.target.value='';e.target.blur()}if(e.key==='Escape')e.target.blur()};if($('#bMic'))$('#bMic').onclick=micToggle;$('#sayBox').value=oval;if(ofoc)$('#sayBox').focus();
   document.querySelectorAll('#powers [data-k]').forEach(b=>b.onclick=()=>usePower(b.dataset.k));document.querySelectorAll('#powers [data-p]').forEach(b=>b.onclick=()=>phrase(+b.dataset.p));$('#bPhr').onclick=phrEditor;if($('#bEnd'))$('#bEnd').onclick=e=>{if(G.endAsk>performance.now())endEarly();else{G.endAsk=performance.now()+3500;toast(`🔔 לסיים את השיעור עכשיו? לחץ שוב על הפעמון.`,3400)}};if($('#bSubj'))$('#bSubj').onclick=nextSubj;
-  if(G.lines)$('#bWrite').onclick=writeBoard;if(G.lines||G.quiz)$('#bAsk').onclick=ask;
+  if(G.lines){$('#bWrite').onclick=writeBoard;$('#bDraw').onclick=boardModal}if(G.lines||G.quiz)$('#bAsk').onclick=ask;
 }
 function idleDock(){if(G)G.focus=null;$('#dq').innerHTML=''}
 function toast(s,ms=2400){const t=$('#toast');t.textContent=s;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
@@ -1133,7 +1268,7 @@ function ripple(k,good,why){
 }
 function greet(k){
   const fl=D.flags[k.name]||(D.flags[k.name]={});if(fl.greet||G.meet||!k.d)return;fl.greet=true;const m=k.d.m;if(!m||!m.last||m.last[0]>=D.n)return;const good=m.last[1],w=m.last[2]||'';
-  say(k,good?(w.includes('private talk')?`הרב, חשבתי על מה שדיברנו.`:rnd([`בוקר טוב, הרב! היום אני אשתדל.`,`הרב, סיפרתי לאבא מה שאמרת לי.`])):w.includes('insult')?`...בפעם הקודמת הרב העליב אותי.`:w.includes('refused')?`...היום אני לא רוצה לריב.`:rnd([`...הרב עוד כועס עליי?`,`...בפעם הקודמת הרב כעס עליי.`]));
+  say(k,good?(w.includes('private talk')?`הרב, חשבתי על מה שדיברנו.`:w.includes('called his father')?`הרב! אבא אמר שהתקשרת אליו!`:rnd([`בוקר טוב, הרב! היום אני אשתדל.`,`הרב, סיפרתי לאבא מה שאמרת לי.`])):w.includes('insult')?`...בפעם הקודמת הרב העליב אותי.`:w.includes('complained to his father')?`...הרב התקשר לאבא שלי.`:w.includes('refused')?`...היום אני לא רוצה לריב.`:rnd([`...הרב עוד כועס עליי?`,`...בפעם הקודמת הרב כעס עליי.`]));
   if(!good)toast(`💭 ${k.name} זוכר מה היה ${m.last[0]===D.n-1?'אתמול':'בפעם הקודמת'}. מילה טובה, התנצלות או שיחה אישית יתקנו את זה.`,4400);
 }
 function chatter(){
@@ -1165,9 +1300,9 @@ function finish(st,msg){
   const pts=st?st*40+G.good*4+Math.round(G.L/3):10;save.pts+=pts;save.total+=st;if(cls)save.score[cls]+=st*10+G.good;
   if(G.quiz){const q=G.quiz,w=q.A===q.B?null:q.A>q.B?'A':'B';if(w)save.score[w]+=30;save.score.A+=q.A*5;save.score.B+=q.B*5;msg+=` תוצאת החידון: ה'1 ${q.A} : ${q.B} ה'2. `+(w?`כיתה ${clsName(w)} ניצחה!`:`תיקו!`)}D.res.push({t:P.t,room:G.room,st});if(st)setTimeout(sfx.win,500);
   let prize='';if(cls){save.jar[cls]+=st*8;if(save.jar[cls]>=save.jarGoal[cls]){save.jar[cls]-=save.jarGoal[cls];save.jarGoal[cls]+=40;save.pts+=60;D.prizes.push(cls);G.kids.forEach(k=>rapAdd(k,6));prize=`<p><b>🎉 כיתה ${cls==='A'?"ה'1":"ה'2"} מילאה את צנצנת הפרס הכיתתי! מחר מסיבה קטנה בסוף השיעור. (+60 נקודות)</b></p>`}}
-  persist();D.from=G.room;P.done=true;clearAsk();G.evs.slice().forEach(closeEv);G.panel=G.talk=G.judge=null;G.focus=null;const last=todo()<0;
-  $('#dq').innerHTML=`<div class="q">🔔 ${st?'השיעור נגמר':'שיעור קשה'} <span class="stars" style="font-size:24px;margin:0 8px">${starStr(st)}</span><b>🪙 +${pts}</b></div><div class="tip" style="font-size:15px;color:#17233d">${msg}${G.room==='office'?'':` · תגובות טובות: ${G.good} · פספוסים: ${G.missN}`}</div>${prize}<div class="row" style="margin-top:4px"><button class="big" id="nxt" style="font-size:18px;padding:8px 26px">${last?'🏠 סוף היום':'🚪 יוצאים למסדרון'} · Enter</button></div>`;
-  $('#nxt').onclick=leaveRoom;renderPowers();
+  const LX=finishLife(st,P);persist();D.from=G.room;P.done=true;clearAsk();G.evs.slice().forEach(closeEv);G.panel=G.talk=G.judge=null;G.focus=null;const last=todo()<0;
+  $('#dq').innerHTML=`<div class="q">🔔 ${st?'השיעור נגמר':'שיעור קשה'} <span class="stars" style="font-size:24px;margin:0 8px">${starStr(st)}</span><b>🪙 +${pts}</b></div><div class="tip" style="font-size:15px;color:#17233d">${msg}${G.room==='office'?'':` · תגובות טובות: ${G.good} · פספוסים: ${G.missN}`}</div>${prize}${LX}<div class="row" style="margin-top:4px"><button class="big" id="nxt" style="font-size:18px;padding:8px 26px">${last?'🏠 סוף היום':'🚪 יוצאים למסדרון'} · Enter</button></div>`;
+  $('#nxt').onclick=leaveRoom;finishWire();renderPowers();
 }
 function leaveRoom(){if(G&&G.mode==='done')enterHall()}
 
@@ -1185,7 +1320,7 @@ function update(dt){
   if(G.later&&G.later.length){const due=G.later.filter(x=>x.at<=G.t);G.later=G.later.filter(x=>x.at>G.t);due.forEach(x=>x.run())}
   if(r==='bus'){G.boardT-=dt;if(G.boardT<=0){G.boardT=G.dur*.05;const c=G.kids.filter(o=>!o.ev&&!o.help&&!o.out&&!o.absent).sort((a,b)=>Math.hypot(a.x-G.exitPos[0],a.z-G.exitPos[1])-Math.hypot(b.x-G.exitPos[0],b.z-G.exitPos[1]));if(c.length)c[0].out=true}G.L=G.kids.filter(o=>o.absent).length/G.kids.length*100}
   if(G.bigAt.length&&G.t>=G.bigAt[0]){G.bigAt.shift();spawnBig()}
-  if(G.writing>0){G.writing-=dt;G.next-=dt*.9;if(G.writing<=0){G.written++;if(G.written===1)subjFx();drawBoard();G.L=clamp(G.L+5);toast(`✍️ על הלוח: ${G.lines[G.written-1]}`);sfx.mid();renderPowers()}}
+  if(G.writing>0){G.writing-=dt;G.next-=dt*.9;if(G.writing<=0){G.written++;if(G.written===1)subjFx();campAdd('mish',1);drawBoard();G.L=clamp(G.L+5);toast(`✍️ על הלוח: ${G.lines[G.written-1]}`);sfx.mid();renderPowers()}}
   if(G.askCd>0){G.askCd-=dt;if(G.askCd<=0)renderPowers()}
   if(G.asking){G.asking.left-=dt;if(G.asking.left<=0){clearAsk();G.B=clamp(G.B-3);toast(`❓ לא בחרת אף אחד, והידיים ירדו.`);renderPowers()}}
   for(const o of G.kids)if(o.out&&o.absent&&G.t>=o.backAt){o.out=false;o.absent=false;o.mesh.visible=true}
@@ -1200,7 +1335,7 @@ function update(dt){
   for(const ev of G.evs.slice()){if(!(ev.hushUntil>G.t))ev.left-=dt;
     if(!ev.big&&!ev.peer&&ev.left<ev.pat*.5){ev.peer=true;const h=G.kids.find(o=>o!==ev.kid&&!o.ev&&!o.help&&!o.absent&&!o.out&&(o.d.rap>=75||o.trait==='dilig'&&o.d.rap>=60)&&Math.hypot(o.x-ev.kid.x,o.z-ev.kid.z)<2.7);if(h&&Math.random()<.35){say(h,`ששש, ${ev.kid.name}. הרב מלמד.`);apply(2,0,0);toast(`🤝 ${h.name} הרגיע את ${ev.kid.name} בשבילך. ככה נראית כיתה שסומכת על המלמד.`,3600);closeEv(ev);continue}}
     if(ev.left<=0)miss(ev)}
-  G.chatT=(G.chatT===undefined?9:G.chatT)-dt;if(G.chatT<=0){G.chatT=8+Math.random()*7;if(!G.meet&&!G.test)chatter()}
+  lifeTick(dt);G.chatT=(G.chatT===undefined?9:G.chatT)-dt;if(G.chatT<=0){G.chatT=8+Math.random()*7;if(!G.meet&&!G.test)chatter()}
   G.next-=dt;if(G.next<=0&&G.evs.length<G.maxEv){spawn();G.next=G.st.gap*.85*(.7+.6*Math.random())}
   if(G.L>=100)endLesson('done');else if(G.O<=0)endLesson('order');else if(G.B<=0)endLesson('bond');else if(G.t>=G.dur)endLesson('bell');
 }
@@ -1209,7 +1344,7 @@ function hud(){
   {const ct=coachText(),ce=$('#coach');if(ce.textContent!==ct)ce.textContent=ct}
   const set=(id,v)=>{const m=$(id);m.querySelector('.bar i').style.width=v+'%';m.querySelector('.lab span:last-child').textContent=Math.round(v)+'%'};
   set('#mO',G.O);set('#mL',G.L);set('#mB',G.B);
-  if(D){const P=D.plan[Math.min(D.idx,D.plan.length-1)],c=G.room==='A'||G.room==='B'?G.room:null;$('#sub').textContent=`חודש ${monthOf(D.n)} · יום ${D.n} (${DAYNAME[DAYKIND(D.n)]}) · ${D.plan.filter(p=>p.done).length}/${D.plan.length} · ${P.t}`}
+  if(D){const P=D.plan[Math.min(D.idx,D.plan.length-1)],c=G.room==='A'||G.room==='B'?G.room:null;$('#sub').textContent=`חודש ${monthOf(D.n)} · יום ${D.n} (${DAYNAME[DAYKIND(D.n)]}) · ${D.plan.filter(p=>p.done).length}/${D.plan.length} · ${P.t}`+lifeHud()}
   if(G.room==='hall'){const left=Math.max(0,Math.ceil(40-G.hallT));$('#clock').textContent=`🔔 0:${String(left).padStart(2,'0')}`;$('#clock').style.color=left<=8?'#d6452f':'#1c2333';return}
   if(G.room==='office')$('#clock').textContent=`שאלה ${Math.min(G.step+1,4)}/4`;
   else{const left=Math.max(0,Math.ceil(G.dur-G.t));$('#clock').textContent=`🔔 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;$('#clock').style.color=left<=10?'#d6452f':'#1c2333'}
@@ -1439,7 +1574,7 @@ function buildScene(){
     for(let i=0;i<8;i++)box(.5,1.5,.3,[0x3b6ea5,0xb5532f,0x23583f,0x8a6a1c][i%4],4.2+i*.55,.75,2.02);
   }else if(OUT(r)){
     const trip=r==='trip',bus=r==='bus',SE=SEASON[D?seasonOf(D.n):'spring'];scene.background=new THREE.Color(SE[3]);
-    const gr=new THREE.Mesh(new THREE.PlaneGeometry(140,140),M(SE[0]));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);G.ZB=-11;G.ZF=9;
+    const gr=new THREE.Mesh(new THREE.PlaneGeometry(140,140),M(D&&D.mod==='snow'?0xf2f5fa:SE[0]));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);G.ZB=-11;G.ZF=9;
     if(D&&seasonOf(D.n)==='spring')for(let i=0;i<60;i++)sph(.07,[0xf2c230,0xd6452f,0xffffff,0xb56fd6][i%4],((i*37)%50)-25,.06,((i*53)%40)-22);
     const tree=(x,z,q=1)=>{const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2*q,.28*q,2.2*q,10),M(0x7a5433));tr.position.set(x,1.1*q,z);tr.castShadow=true;scene.add(tr);sph(1.5*q,SE[1],x,3.1*q,z).castShadow=true;sph(1*q,SE[2],x+.8*q,2.6*q,z+.3)};
     if(trip){
@@ -1529,7 +1664,7 @@ function camUpdate(dt){
   else if((G.mode==='play'||G.mode==='hall')&&G.room!=='office'){
     const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),sd=(keys.KeyD?1:0)-(keys.KeyA?1:0),tr=(keys.ArrowLeft||keys.KeyQ?1:0)-(keys.ArrowRight||keys.KeyE?1:0);
     if(tr){CAM.yaw+=tr*2.5*dt;CAM.yawT=null}
-    if(f||sd){const n=Math.hypot(f,sd),sp=(keys.ShiftLeft||keys.ShiftRight?6.2:4.3)*dt/n,sy=Math.sin(CAM.yaw),cy=Math.cos(CAM.yaw);CAM.x+=(-sy*f+cy*sd)*sp;CAM.z+=(-cy*f-sy*sd)*sp;collide();mv=1;CAM.yawT=null}
+    if(f||sd){const n=Math.hypot(f,sd),sp=(keys.ShiftLeft||keys.ShiftRight?6.2:4.3)*(save.life&&save.life.en<15?.62:1)*dt/n,sy=Math.sin(CAM.yaw),cy=Math.cos(CAM.yaw);CAM.x+=(-sy*f+cy*sd)*sp;CAM.z+=(-cy*f-sy*sd)*sp;collide();mv=1;CAM.yawT=null}
   }
   if(mv){CAM.bob+=dt*11;G.stepT-=dt;if(G.stepT<=0){G.stepT=.36;sfx.step()}}
   if(CAM.yawT!=null){let d=CAM.yawT-CAM.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));CAM.yaw+=d*a;if(!G.panel&&!G.goto&&!(G.writing>0)&&Math.abs(d)<.03)CAM.yawT=null}
@@ -1604,15 +1739,15 @@ const endDrag=e=>{
 };
 cv.addEventListener('wheel',e=>{e.preventDefault();CAM.fovT=clamp((CAM.fovT||60)+Math.sign(e.deltaY)*7,26,72)},{passive:false});
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=>drag=null);
-addEventListener('keydown',e=>{if(!G)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(G.mode==='done'&&e.code==='Enter'&&!$('#modal').classList.contains('on')){e.preventDefault();return leaveRoom()}if(['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3','Digit4','Digit5','Digit6','Digit7'].includes(e.code)){const n=+e.code.slice(-1)-1;if(G.judge)judge(n===0);else if(G.talk)talkChoose(n);else if(G.panel||G.mode==='story')choose(n);else if(G.focus){const bs=document.querySelectorAll('#dq .acts button');if(bs[n]&&!bs[n].disabled)bs[n].click()}}if(e.code==='Tab'){e.preventDefault();try{document.exitPointerLock()}catch(_){}}keys[e.code]=true;
+addEventListener('keydown',e=>{if(!G)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(G.mode==='done'&&e.code==='Enter'&&!$('#modal').classList.contains('on')){e.preventDefault();return leaveRoom()}if(G.mode==='play'&&!G.over&&e.code==='KeyK'&&!e.repeat&&!$('#modal').classList.contains('on')){drinkCoffee();return}if(['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3','Digit4','Digit5','Digit6','Digit7'].includes(e.code)){const n=+e.code.slice(-1)-1;if(G.judge)judge(n===0);else if(G.talk)talkChoose(n);else if(G.panel||G.mode==='story')choose(n);else if(G.focus){const bs=document.querySelectorAll('#dq .acts button');if(bs[n]&&!bs[n].disabled)bs[n].click()}}if(e.code==='Tab'){e.preventDefault();try{document.exitPointerLock()}catch(_){}}keys[e.code]=true;
   if(G.mode==='play'&&!e.repeat){const pi='ZXCV'.indexOf(e.code.slice(-1));if(/^Key[ZXCV]$/.test(e.code))phrase(pi);if(e.code==='KeyB')writeBoard();if(e.code==='KeyR')ask();if(e.code==='KeyT'||e.code==='Enter'){const sb=$('#sayBox');if(sb){e.preventDefault();sb.focus()}}}
   if((e.code==='Space'||e.code==='KeyF')&&G.mode==='play'&&!G.panel){const ev=G.evs.slice().sort((a,b)=>a.left-b.left)[0];if(ev)openEv(ev)}
   if($('#game').classList.contains('on')&&/^(Arrow|Key[WASDQEFZXCVBR]|Space)/.test(e.code)){e.preventDefault();if(G.goto&&/^(ArrowUp|ArrowDown|Key[WASD])/.test(e.code)){if(G.goto.el)G.goto.el.classList.remove('sel');G.goto=null}}});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 $('#bStart').onclick=()=>{beep(1,.01,'sine',.001);startDay()};
 $('#bMute').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}muted=!muted;$('#bMute').textContent=muted?'🔇':'🔊'};
-$('#bQuit').onclick=()=>{modal(`<h3>לצאת לתפריט?</h3><p>ההתקדמות של היום הנוכחי לא תישמר.</p><div class="row"><button class="big" id="qy">כן, לצאת</button><button class="ghost" id="qn">להמשיך לשחק</button></div>`);$('#qy').onclick=goMenu;$('#qn').onclick=closeModal};goMenu();
-window.__T={relSay,leaveRoom,enterHall,todo,chatter,ripple,greet,nextSubj,endEarly,showPanel,brainSay,parseSay,actsOf,targetsOf,findQ,mathQ,ruleRespond,talkFree,talkAsk,hn,toneOf,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
+$('#bDiaryM').onclick=()=>diary();$('#bQuit').onclick=()=>{modal(`<h3>לצאת לתפריט?</h3><p>ההתקדמות של היום הנוכחי לא תישמר.</p><div class="row"><button class="big" id="qy">כן, לצאת</button><button class="ghost" id="qn">להמשיך לשחק</button></div>`);$('#qy').onclick=goMenu;$('#qn').onclick=closeModal};goMenu();
+window.__T={LF,shop,parentCall,callParent,diary,boardModal,startChav,dayStartLife,drinkCoffee,relSay,leaveRoom,enterHall,todo,chatter,ripple,greet,nextSubj,endEarly,showPanel,brainSay,parseSay,actsOf,targetsOf,findQ,mathQ,ruleRespond,talkFree,talkAsk,hn,toneOf,runSteps,command,PWORDS,judge,usePlayer,get ALL(){return ALL},QBANK,talkStart,talkChoose,planDay,phrEditor,spawnBig,SUR,CAM,get G(){return G},get D(){return D},startDay,startPeriod,beginPeriod,writeBoard,ask,answer,kidAct,openEv,choose,spawn,update,usePower,EV,STORIES,save,TRAITS};
 </script>
 </body>
 </html>
