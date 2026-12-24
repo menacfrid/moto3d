@@ -357,7 +357,7 @@ function steer(p, tx, tz, max, dt, arrive) {
   const k = Math.min(1, dt * 9 * (M.C.grip < 1 ? 0.5 + M.C.grip * 0.5 : 1)); p.vx += (dx - p.vx) * k; p.vz += (dz - p.vz) * k;
 }
 function maxSpeed(p, mul) {
-  let s = p === ctrl && !demo ? 8.7 : p.team === 0 ? 8.5 : M.D.spd + M.teams[1].str * 0.12 + (M.teams[1].spdAdj || 0);
+  let s = p === ctrl && !demo ? 9.0 : p.team === 0 ? 8.5 : M.D.spd + M.teams[1].str * 0.08 + (M.teams[1].spdAdj || 0);
   s *= p.spdMul * M.F.spd * M.C.spd * (mul || 1);
   if (p.role === 'gk' && p !== ctrl) s *= 0.95;
   if (ball.owner === p) s *= 0.93;
@@ -412,7 +412,7 @@ function update(dt) {
     for (const p of A) {
       p.cool -= dt; p.lunge -= dt; p.lungeCd -= dt; p.kickT -= dt; p.down -= dt; p.dive -= dt; p.boost -= dt; p.hatT -= dt;
       const sprinting = p === ctrl && live && sprintKey() && p.stamina > 0.03;
-      p.stamina = clamp(p.stamina + (sprinting && Math.hypot(p.vx, p.vz) > 3 ? -0.26 / p.stamMul : 0.13) * dt, 0, 1);
+      p.stamina = clamp(p.stamina + (sprinting && Math.hypot(p.vx, p.vz) > 3 ? -0.18 / p.stamMul : 0.16) * dt, 0, 1);
       if (p.down > 0 || freezeT > 0 || p.hatT > 0) { p.vx *= 0.8; p.vz *= 0.8; continue; }
       if (sp) {
         const r = restart;
@@ -514,7 +514,7 @@ function update(dt) {
         const v = Math.hypot(ball.vx, ball.vz), foe = ball.last && ball.last.team !== p.team;
         if (gk && foe && v > 13) {
           if (p.tried === ball.shot) continue; p.tried = ball.shot;
-          const skill = p.team === 0 ? 0.77 : Math.min(0.93, M.D.gk + M.teams[1].str * 0.03);
+          const skill = p.team === 0 ? 0.82 : Math.min(0.93, M.D.gk + M.teams[1].str * 0.03);
           if (Math.random() > skill) continue;
           p.dive = 0.45; p.diveDir = Math.sign(ball.z - p.z) || 1; sfx.save(); caption(pick(TXT.save), 1500);
           if (v > 22 && Math.random() < 0.5) { ball.vx *= -0.45; ball.vz = ball.vz * 0.4 + rnd(-5, 5); ball.vy = 4; ball.last = p; ball.shot++; p.cool = 0.5; taker = null; break; }
@@ -528,13 +528,13 @@ function update(dt) {
         if (q.team === o.team || q.cool > 0 || q.down > 0 || q.hatT > 0 || freezeT > 0) continue;
         const d = d2(q, ball); let win = false;
         if (q === ctrl) {
-          if (q.lunge > 0 && d < 1.7 && !q.lungeHit) {
+          if (q.lunge > 0 && d < 2.0 && !q.lungeHit) {
             q.lungeHit = true;
-            if (q.fx * o.fx + q.fz * o.fz > 0.55 && Math.random() < 0.5) { foul(q, o, true); break; }
+            if (q.fx * o.fx + q.fz * o.fz > 0.7 && Math.random() < 0.25) { foul(q, o, true); break; }
             win = true;
-          } else if (d < 1.0 && Math.random() < 1.2 * dt) win = true;
+          } else if (d < 1.1 && Math.random() < 2.2 * dt) win = true;
         } else if (d < 1.15) {
-          const r = (q.team === 0 ? 2.4 : M.D.steal) * q.tack / o.tack * dt * (o === ctrl && sprintKey() ? 1.25 : 1);
+          const r = (q.team === 0 ? 2.8 : M.D.steal) * q.tack / o.tack * dt * (o === ctrl && sprintKey() ? 1.25 : 1);
           if (Math.random() < r) { if (Math.random() < (q.team === 0 ? 0.04 : M.D.foul)) { foul(q, o, false); break; } win = true; }
         }
         if (win) { ball.owner = q; ball.last = q; q.hold = 0; o.cool = 0.75; if (q.team === 0) setCtrl(q); if (o === ctrl) { charging = false; charge = 0; } break; }

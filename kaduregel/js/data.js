@@ -53,9 +53,9 @@ const CONDS = {
 };
 
 const DIFFS = {
-  easy: { name: 'קל',     spd: 7.9, err: 2.6, steal: 1.6, gk: 0.58, shoot: 1.8, press: false, foul: 0.05 },
-  mid:  { name: 'בינוני', spd: 8.6, err: 1.7, steal: 2.6, gk: 0.72, shoot: 3.0, press: true,  foul: 0.08 },
-  hard: { name: 'קשה',    spd: 9.0, err: 1.25, steal: 3.4, gk: 0.84, shoot: 3.6, press: true,  foul: 0.1 }
+  easy: { name: 'קל',     spd: 7.2, err: 2.8, steal: 1.0, gk: 0.52, shoot: 1.5, press: false, foul: 0.04 },
+  mid:  { name: 'בינוני', spd: 8.0, err: 2.1, steal: 1.6, gk: 0.66, shoot: 2.4, press: false, foul: 0.06 },
+  hard: { name: 'קשה',    spd: 8.4, err: 1.6, steal: 2.0, gk: 0.74, shoot: 3.0, press: true,  foul: 0.08 }
 };
 
 // home positions for a team attacking +x
