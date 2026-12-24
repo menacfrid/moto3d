@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כדורגל חסידי</title>
+<meta name="claude:search" content="כדורגל חסידי: משחק כדורגל תלת־ממדי לדפדפן, שבעה מול שבעה, עם ליגה של שמונה קבוצות ישיבה, טורניר נוק־אאוט ומשחק ידידות. משחקים במקלדת: חצים לתנועה, רווח לבעיטה ותיקול, X למסירה. שחקנים מצוירים עם כובע, זקן וציצית, חוקים מלאים (חוץ, קרן, פנדל, כרטיסים), מגרשים ומזג אוויר, הפתעות מצחיקות ומוזיקה קופצנית. Chassidic soccer football arcade game, 3D, keyboard.">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hudel">
+  <span class="tn"><span class="dot" id="dotA"></span><span id="nmA"></span></span>
+  <span class="sc" id="sc">0 : 0</span>
+  <span class="tn"><span id="nmB"></span><span class="dot" id="dotB"></span></span>
+  <span class="tm" id="tm">2:00</span>
+  <span class="hf" id="hf"></span>
+</div>
+<div id="cap" class="hudel"></div>
+<div id="tag" class="hudel"></div>
+<div id="stam" class="hudel"><i id="stami"></i></div>
+<canvas id="mini" class="hudel" width="380" height="244"></canvas>
+<div id="help" class="hudel"><b>חצים</b> תנועה · <b>רווח</b> בעיטה / תיקול · <b>X</b> מסירה / החלפה · <b>Shift</b> ריצה · <b>V</b> מצלמה · <b>P</b> עצירה</div>
+<div id="big"><h2 id="bigT"></h2><p id="bigS"></p></div>
+<div id="card"><i id="cardI"></i><span id="cardT"></span></div>
+
+<div class="ov on" id="menu"><div class="card" id="menuCard"></div></div>
+<div class="ov" id="pause"><div class="card">
+  <h3>עצירה</h3><p class="msg">המשחק מחכה לך.</p>
+  <button class="go" id="resume">ממשיכים</button>
+  <button class="go alt" id="quit">יציאה לתפריט</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
