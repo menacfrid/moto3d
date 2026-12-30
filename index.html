@@ -207,6 +207,7 @@
     <div class="bal">💰 <b id="menuPts">0</b> נקודות</div>
     <div class="keys">
       ✈️ השלב השישי בכל עולם הוא שלב תעופה: מטוס · מסוק · רחפן · חללית – טסים דרך הטבעות ומתחמקים מכדורים פורחים, ספינות אוויר, ציפורים וענני סערה<br>
+      🎯 בכל שלב משימה עם בונוס נקודות · 👹 בשלב התעופה מחכה בוס העולם · ⏱️ מצב נגד השעון, בלי יריבים<br>
       ⚡ לכל כלי יכולת מיוחדת – מקש <kbd>F</kbd> (טורבו, פגז, קפיצה, מגן, שיבוש ועוד) · ✈️ בטיסה: <kbd>E</kbd> עולה, <kbd>Q</kbd> יורד<br>
       🎚️ היריבים מתחזקים מעולם לעולם: בעולם 1 מספיק הרכב הפשוט, בעולם 4 צריך רכב כמעט הכי טוב – כדאי לשדרג בחנות<br>
       📈 כל שלב קשה מקודמו: מתחילים קל – פחות מכשולים, פניות רחבות ויריבים איטיים – ומשלב לשלב הכול מתגבר<br>
@@ -227,6 +228,7 @@
     <button class="btn" id="startBtn">🏎️ התחל מרוץ</button>
     <button class="btn gold" id="shopBtn">🛒 חנות</button><br>
     <button class="btn ghost" id="twoBtn">👥 מצב 2 שחקנים: כבוי</button>
+    <button class="btn ghost" id="ttBtn">⏱️ נגד השעון: כבוי</button>
     <button class="btn ghost musicBtn">🎵 מוזיקה: פועלת</button><br>
     <button class="btn ghost hidden" id="lvl1Btn">התחל משלב 1</button>
   </div>
@@ -5928,6 +5930,7 @@ function playerStats() {
 
 const GRID_ORDER = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];   // שורה 1: 6 הרוכבים; שורות 2–3 (צמוד מאחור): 10 הבוטים המהירים
 function placeOnGrid(cfg) {
+  game.m = { coins: 0, crash: 0, abil: 0 }; game.tt = ttOn();
   Object.assign(FAST, cfg.fast);                                  // 📈 כוח הבוטים המהירים לפי רמת הקושי של השלב
   const m = currentModel();
   player.color = m.color; player.css = m.css;
@@ -5964,6 +5967,11 @@ function placeOnGrid(cfg) {
     armWeapons(b);
     b.mesh.root.visible = true;
   });
+  // 👹 בוס העולם (בשלב התעופה): יריב ענק וחזק שמטיל מוקשים; ⏱️ נגד השעון: בלי יריבים
+  for (const b of bikes) { b.boss = false; b.ttOff = false; }
+  if (game.tt) { for (const b of bikes) if (!b.human) { b.ttOff = true; b.finished = true; b.finishTime = Infinity; placeAt(b, TR.startS - 60 - bikes.indexOf(b) * 4, 0); } }
+  else if (cfg.sky) { const B = bikes.find(x => x.fast && !x.human); if (B) { B.boss = true; B.bossHP = 3; B.vmax *= 1.05; B.st.bike.vmax *= 1.05; B.bossName = B.bossName || B.name; } }
+  for (const b of bikes) if (b.bossName) b.name = b.boss ? '👹 הבוס' : b.bossName;
 }
 
 /* =========================================================
@@ -6619,6 +6627,7 @@ function updateBike(b, ctl, dt) {
     const CR = !b.air && b.onRamp && b.onRamp.coaster ? b.onRamp : null, csl = CR ? rampSl(CR, b.s) : 0;
     b.coastK = (b.coastK || 1) + ((CR ? 1 + clamp(-csl, 0, 1) * 0.75 : 1) - (b.coastK || 1)) * Math.min(1, dt * (csl < -0.05 ? 3 : 0.5));   // 🎢 המהירות מהירידה נשמרת לאט
     if (game.env.sky) altStep(b, dt);
+    bossStep(b, dt);
     const VM = specFx(b, dt) * abilityStep(b, dt) * b.vmax * (b.rb || 1) * (b.draft ? 1.06 : 1) * (b.sub ? b.diveK || 0.8 : 1) * (b.mud > 0 ? 0.6 : 1) * b.coastK;   // מהירות מרבית בפועל (סליפסטרים / רדיפה / מתחת למים)
     const v = b.speed, airK = b.air ? (b.glide ? 0.8 * ((b.gl && b.gl.steer) || 1) : b.airT > 0.4 ? 0.4 : 0.25) : 1;
     if (ctl.throttle) {
@@ -6926,8 +6935,10 @@ function obstacleCheck(b) {
 }
 
 function crash(b, dir, msg) {
-  if (b.crashed > 0 || b.ghost > 0 || b.shieldT > 0) return;        // 🛡️ מגן פעיל (דורסן / נסיקה)
-  b.altOff = 0; b.abT = 0;
+  if (b.crashed > 0 || b.ghost > 0 || b.shieldT > 0) return;
+  if (b.boss && (b.bossHP = (b.bossHP ?? 3) - 1) > 0) { sparks.spawn(b.x, b.y + 1.5, b.z, 26); b.speed *= 0.8; return; }   // 👹 הבוס נופל רק בפגיעה השלישית        // 🛡️ מגן פעיל (דורסן / נסיקה)
+  b.altOff = 0; b.abT = 0; if (b.isPlayer && game.m) game.m.crash++;
+  if (b.boss) b.bossHP = 3;
   b.crashed = CFG.CRASH_TIME; b.crashDir = dir || 1; b.spin = rand(-3, 3); b.spinOut = 0;
   b.air = false; b.vy = 0; b.y = game.env.sea ? b.y : surfaceY(b); b.onRamp = null; b.glide = false; b.glideOK = false;
   fx(b.x, b.y + 0.4, b.z, 18);
@@ -7151,7 +7162,7 @@ function collectCoinsFor(b) {
   for (let k = lowerBound(C, b.s - 2.5); k < C.length && C[k].s < b.s + 2.5; k++) {
     const c = C[k];
     if (c.taken || Math.abs(c.d - b.d) > rad || Math.abs(c.y - (b.y + 0.9)) > 1.4) continue;
-    c.taken = true; addPoints(10); Sound.coin();
+    c.taken = true; addPoints(10); Sound.coin(); game.m.coins++;
     const cm = world.userData.coinMesh; if (cm) { cm.setMatrixAt(k, _m4.makeScale(0, 0, 0)); cm.instanceMatrix.needsUpdate = true; }
   }
 }
@@ -7321,7 +7332,7 @@ function useAbility(b) {
   if (game.state !== 'racing' || b.crashed > 0 || b.finished || b.abCd > 0 || b.loop) return;
   const [type, name] = abilOf(b), near = (r) => bikes.filter(o => o !== b && !o.finished && Math.abs(o.s - b.s) < r && o.crashed <= 0);
   if (type === 'hop' && (b.air || game.env.sky)) return;
-  b.abCd = 12;
+  b.abCd = 12; if (b.isPlayer && game.m) game.m.abil++;
   if (type === 'turbo') b.abT = 3;
   else if (type === 'ram') { b.abT = 4; b.shieldT = 4; }
   else if (type === 'ghost') b.ghost = Math.max(b.ghost || 0, 3.2);
@@ -7385,6 +7396,24 @@ function applyWeather() {
   if (wx === 'fog' || wx === 'sand' || wx === 'rain') { const k = wx === 'fog' ? 0.38 : wx === 'sand' ? 0.5 : 0.7; scene.fog.far *= k; scene.fog.near *= k; }
 }
 
+// 🎯 משימה בכל שלב (בונוס נקודות), ⏱️ מרוץ נגד השעון, 👹 בוס בשלב האחרון של כל עולם
+const MISSIONS = [
+  { id: 'coins', text: n => `אסוף לפחות ${30 + Math.min(40, n)} מטבעות`, ok: n => game.m.coins >= 30 + Math.min(40, n), prog: n => `${game.m.coins}/${30 + Math.min(40, n)}` },
+  { id: 'clean', text: () => 'סיים עם התרסקות אחת לכל היותר', ok: () => game.m.crash <= 1, prog: () => `${game.m.crash} התרסקויות` },
+  { id: 'abil', text: () => 'השתמש ביכולת המיוחדת (F) לפחות 3 פעמים', ok: () => game.m.abil >= 3, prog: () => `${game.m.abil}/3` },
+  { id: 'win', text: () => 'נצח את המרוץ', ok: () => !!game.won, prog: () => '' },
+];
+const missionOf = n => MISSIONS[(n * 7 + Math.floor(n / 6)) % MISSIONS.length];
+const missionPts = n => 300 + n * 25;
+const ttOn = () => !!Records.data.tt && !twoP();
+const isBossStage = n => envFor(n).sky;
+function bossStep(b, dt) {                                             // הבוס: מטיל מוקשים כשאתה מאחוריו, ומתאושש מפגיעות
+  if (!b.boss || b.crashed > 0) return;
+  b.bossT = (b.bossT || 4) - dt;
+  const gap = b.s - player.s;
+  if (b.bossT <= 0) { b.bossT = 3.5 + Math.random() * 3; if (gap > 4 && gap < 110) { b.wM = Math.max(b.wM || 0, 1); const a = b.air; b.air = false; dropMine(b); b.air = a; } }
+}
+
 // 🚦 מסך בחירת כלי רכב – נפתח לפני כל שלב חדש (בהמשך מנקודת ביקורת שמורה נשארים עם אותו כלי)
 let pickN = null;
 const pickOpen = () => !$('pick').classList.contains('hidden');
@@ -7410,7 +7439,7 @@ function openPicker(n) {
   $('pickTitle').textContent = sky ? '✈️ בחר כלי טיס' : sea ? '⚓ בחר כלי שיט' : '🚦 בחר כלי רכב';
   const stars = clamp(Math.ceil(effLevel(n) / 3), 1, 6), vk = vehK(n), rm = recModel(n);
   const fit = vk > 1.12 ? `⚠️ הרכב שלך חלש לעולם הזה – מומלץ ${rm.name}` : vk < 0.9 ? '💪 הרכב שלך חזק מהיריבים כאן' : '⚖️ הרכב שלך מתאים לעולם הזה';
-  $('pickSub').innerHTML = `${flagHTML(c)} ${c.name} · עולם ${W.num} · שלב ${W.stage}/${STG} · קושי ${'🔥'.repeat(stars)}<br>${fit} · יכולת מיוחדת: <kbd>F</kbd><br>${sky ? 'שלב תעופה! ממריאים, טסים דרך הטבעות ונוחתים – במה אתה טס?' : sea ? 'מרוץ ימי! סירה, ספינת קרב או ספינת שודדים – במה אתה שט?' : 'כל מתחרה נוהג בכלי אחר – במה אתה נוסע?'}`;
+  $('pickSub').innerHTML = `${flagHTML(c)} ${c.name} · עולם ${W.num} · שלב ${W.stage}/${STG} · קושי ${'🔥'.repeat(stars)}<br>${fit} · יכולת מיוחדת: <kbd>F</kbd><br>${ttOn() ? '⏱️ מרוץ נגד השעון – רק אתה והמסלול' : `🎯 משימה: <b>${missionOf(n).text(n)}</b> (+${missionPts(n)})`}${isBossStage(n) && !ttOn() ? '<br>👹 שלב הבוס: יריב ענק שמטיל מוקשים – צריך לפגוע בו 3 פעמים כדי לעצור אותו' : ''}<br>${sky ? 'שלב תעופה! ממריאים, טסים דרך הטבעות ונוחתים – במה אתה טס?' : sea ? 'מרוץ ימי! סירה, ספינת קרב או ספינת שודדים – במה אתה שט?' : 'כל מתחרה נוהג בכלי אחר – במה אתה נוסע?'}`;
   renderPicker(); $('pick').classList.remove('hidden');
 }
 function closePicker() { $('pick').classList.add('hidden'); }
@@ -7513,7 +7542,7 @@ const curLevel = () => clamp(Records.data.lastLevel || Records.data.maxLevel, 1,
 function toast(html, d = 2) { if (CLEAN_HUD && ['racing', 'countdown'].includes(game.state)) return; $('toast').innerHTML = html; $('toast').classList.add('show'); toastT = d; }
 
 function standings() {
-  return [...bikes].sort((a, b) => (b.finished - a.finished) || (a.finished ? a.finishTime - b.finishTime : b.s - a.s));
+  return [...bikes].sort((a, b) => ((a.ttOff ? 1 : 0) - (b.ttOff ? 1 : 0)) || (b.finished - a.finished) || (a.finished ? a.finishTime - b.finishTime : b.s - a.s));
 }
 
 function checkFinish() {
@@ -7524,14 +7553,16 @@ function checkFinish() {
         game.winner = b; game.won = b.human; game.state = 'result'; game.resultTimer = 1.6;
         // בונוס מקום (לפי מיקום השחקן ברגע הסיום; בשני שחקנים – המיקום הטוב מביניכם)
         const place = Math.min(...humans().map(h => standings().indexOf(h) + 1));
-        const bonus = [250 + game.level * 50, 120, 60, 30, 20, 20][place - 1] ?? 10;
+        const bonus = game.tt ? 40 : [250 + game.level * 50, 120, 60, 30, 20, 20][place - 1] ?? 10;
         const before = game.racePts; addPoints(bonus);
-        game.earn = { race: before, bonus, place };
+        const M = missionOf(game.level), mOk = !game.tt && M.ok(game.level), mPts = mOk ? missionPts(game.level) : 0;
+        if (mPts) addPoints(mPts);
+        game.earn = { race: before, bonus, place, mission: M.text(game.level), mOk, mPts, mProg: M.prog(game.level) };
         if (b.human) {
           const prev = Records.data.best[game.level];
           game.record = prev == null || game.time < prev;
           if (game.record) Records.data.best[game.level] = game.time;
-          Records.data.wins++; Records.data.maxLevel = Math.max(Records.data.maxLevel, game.level + 1); Records.data.lastLevel = game.level + 1;
+          if (!game.tt) { Records.data.wins++; Records.data.maxLevel = Math.max(Records.data.maxLevel, game.level + 1); Records.data.lastLevel = game.level + 1; }   // ⏱️ נגד השעון לא פותח שלבים
           delete Records.data.resume;
           Sound.beep(660, .15); setTimeout(() => Sound.beep(990, .45), 170);
           toast('🏆 ניצחון!');
@@ -7547,7 +7578,8 @@ function showResult() {
   const list = standings().map((b, i) => `<li class="${b.human ? 'me' : ''}"><span>${i + 1}. <span class="chip" style="background:${b.css}"></span>${b.name}</span>
     <b>${b.finished ? fmt(b.finishTime) : Math.floor(clamp((b.s - TR.startS) / (TR.finishS - TR.startS), 0, .99) * 100) + '%'}</b></li>`).join('');
   const e = game.earn || { race: game.racePts, bonus: 0, place: 0 };
-  const earn = `<div class="earn">💰 נקודות מהמרוץ: <b>${e.race}</b> · בונוס מקום ${e.place}: <b>${e.bonus}</b><br>סה"כ ברשותך: <b>${Records.data.points.toLocaleString()}</b></div>`;
+  const mLine = game.tt ? '⏱️ מרוץ נגד השעון – בלי יריבים<br>' : e.mission ? `🎯 משימה: ${e.mission} – ${e.mOk ? `<b style="color:#7dff7a">הושלמה! +${e.mPts}</b>` : `<span style="opacity:.75">לא הושלמה ${e.mProg ? '(' + e.mProg + ')' : ''}</span>`}<br>` : '';
+  const earn = `<div class="earn">${mLine}💰 נקודות מהמרוץ: <b>${e.race}</b> · בונוס מקום ${e.place}: <b>${e.bonus}</b><br>סה"כ ברשותך: <b>${Records.data.points.toLocaleString()}</b></div>`;
   const nextEnv = envFor(game.level + 1), NC = nextEnv.city;
   const nextTxt = `✈️ העיר הבאה: <b>${flagHTML(NC)} ${NC.name}</b>${nextEnv.sea ? ' – מרוץ סירות בנמל!' : nextEnv.sky ? ' – שלב תעופה!' : ''}<br><span style="opacity:.8">${NC.desc}</span>`;
   const W = worldOf(game.level), NW = worldOf(game.level + 1);
@@ -7804,6 +7836,7 @@ function syncMeshes(dt) {
     m.root.rotation.x = -b.pitch;
     m.lean.rotation.z = b.lean + (b.crashed > 0 ? 0 : b.roll || 0);
     for (const w of m.wheels) w.rotation.x += b.speed / 0.38 * dt;
+    m.root.visible = !b.ttOff; const bs = b.boss ? 1.9 : 1; if (m.root.scale.x !== bs) m.root.scale.setScalar(bs);   // 👹 הבוס ענק; ⏱️ נגד השעון – בלי יריבים
     if (m.rotors) for (const [o, ax, k] of m.rotors) o.rotation[ax] += 34 * (k || 1) * dt;                 // מדחפים ורוטורים
     if (m.steerW) for (const sw of m.steerW) sw.rotation.y = -b.steer * 0.42;   // גלגלים קדמיים מסתובבים עם ההגה
     m.root.visible = b.ghost > 0 ? Math.floor(b.ghost * 10) % 2 === 0 : true;
@@ -8054,6 +8087,8 @@ renderer.domElement.addEventListener('webglcontextrestored', () => location.relo
 $('startBtn').onclick = () => startLevel(curLevel());
 $('lvl1Btn').onclick = () => startLevel(1);
 $('shopBtn').onclick = () => openShop('menu');
+const ttLabel = () => { const b = $('ttBtn'); b.textContent = `⏱️ נגד השעון: ${Records.data.tt ? 'פעיל' : 'כבוי'}`; b.style.background = Records.data.tt ? '#0f766e' : ''; };
+$('ttBtn').onclick = () => { Records.data.tt = !Records.data.tt; Records.save(); Sound.init(); Sound.beep(Records.data.tt ? 900 : 400, .1); ttLabel(); };
 $('twoBtn').onclick = () => { Records.data.twoP = !Records.data.twoP; Records.save(); Sound.init(); Sound.beep(Records.data.twoP ? 900 : 400, .1); showMenu(); };
 $('shopClose').onclick = closeShop;
 $('pickGo').onclick = confirmPick;
@@ -8068,6 +8103,7 @@ addEventListener('pagehide', saveOnLeave);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveOnLeave(); });
 $('resumeRaceBtn').onclick = () => { const rs = Records.data.resume; if (rs) startLevel(rs.level, rs); };
 Records.load();
+ttLabel();
 Music.on = Records.data.music !== false; Music.label();
 document.querySelectorAll('.musicBtn').forEach(b => { b.onclick = () => { Sound.init(); Music.toggle(); }; });
 // הדפדפן מתיר סאונד רק אחרי מגע/לחיצה ראשונה – אז מתחילה מנגינת התפריט
