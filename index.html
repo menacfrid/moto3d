@@ -140,7 +140,7 @@
   .pickOpts span { opacity: .8; margin-inline-end: 4px; }
   .po { cursor: pointer; color: #fff; font: inherit; font-size: 13px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); border-radius: 9px; padding: 4px 10px; margin: 0 2px; }
   .po.on { background: rgba(168,85,247,.45); border-color: #c084fc; font-weight: 800; }
-  #abil { position: fixed; left: 16px; bottom: 96px; z-index: 5; color: #fff; font: 700 15px system-ui, sans-serif; background: rgba(10,14,24,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 7px 12px; direction: rtl; }
+  #abil { cursor: pointer; pointer-events: auto; position: fixed; left: 16px; bottom: 96px; z-index: 5; color: #fff; font: 700 15px system-ui, sans-serif; background: rgba(10,14,24,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 7px 12px; direction: rtl; }
   #abil b { color: #7dff7a; } #abil small { color: #ffd166; font-size: 15px; }
   .pickRow { margin: 10px 0 4px; font-weight: 800; }
   .pickGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -5962,7 +5962,7 @@ addEventListener('keydown', e => {
   }
   if (e.code === 'Space') { e.preventDefault(); if (game.state === 'racing') fireRocket(player); }
   if ((e.code === 'KeyB' || e.code === 'KeyX' || e.code === 'ShiftRight') && game.state === 'racing') dropMine(player);
-  if (e.code === 'KeyF') useAbility(player);                            // ⚡ היכולת המיוחדת של הכלי
+  if (e.code === 'KeyF' || e.code === 'ShiftLeft') useAbility(player);                            // ⚡ היכולת המיוחדת של הכלי
   if (e.code === 'KeyY' && player2.p2) useAbility(player2);
   if (e.code === 'KeyE' || e.code === 'PageUp') { altIn.up = true; e.preventDefault(); }
   if (e.code === 'KeyQ' || e.code === 'PageDown') { altIn.dn = true; e.preventDefault(); }
@@ -7489,28 +7489,33 @@ function useAbility(b) {
   const [type, name] = abilOf(b), near = (r) => bikes.filter(o => o !== b && !o.finished && Math.abs(o.s - b.s) < r && o.crashed <= 0);
   if (type === 'hop' && (b.air || game.env.sky)) return;
   b.abCd = 12; if (b.isPlayer && game.m) game.m.abil++;
-  if (type === 'turbo') b.abT = 3;
-  else if (type === 'ram') { b.abT = 4; b.shieldT = 4; }
-  else if (type === 'ghost') b.ghost = Math.max(b.ghost || 0, 3.2);
+  if (type === 'turbo') { b.abT = 3.5; b.speed += 14; }                         // בעיטה מיידית + מהירות מרבית גבוהה ב-50%
+  else if (type === 'ram') { b.abT = 5; b.shieldT = 5; }
+  else if (type === 'ghost') b.ghost = Math.max(b.ghost || 0, 4.5);
   else if (type === 'shell') { b.wR = (b.wR || 0) + 1; fireRocket(b); }
   else if (type === 'hop') { b.air = true; b.vy = 11.5; b.airT = 0; b.onRamp = null; b.glideOK = false; }
   else if (type === 'climb') { b.altOff = 9; b.shieldT = 2.5; }
-  else if (type === 'warp') { placeAt(b, Math.min(b.s + 75, TR.finishS - 5), b.d); b.ghost = Math.max(b.ghost || 0, 1.2); sparks.spawn(b.x, b.y + 1, b.z, 30); }
-  else if (type === 'shove') for (const o of near(16)) { const sg = Math.sign(o.d - b.d) || 1, r = TR.R[o.idx]; o.px += r.x * sg * 9; o.pz += r.z * sg * 9; o.speed *= 0.7; sparks.spawn(o.x, o.y + 0.8, o.z, 8); }
+  else if (type === 'warp') { const v0 = b.speed; placeAt(b, Math.min(b.s + 75, TR.finishS - 5), b.d); b.speed = Math.max(v0, b.speed); b.ghost = Math.max(b.ghost || 0, 1.2); sparks.spawn(b.x, b.y + 1, b.z, 30); }
+  else if (type === 'shove') for (const o of near(24)) { const sg = Math.sign(o.d - b.d) || 1, r = TR.R[o.idx]; o.px += r.x * sg * 13; o.pz += r.z * sg * 13; o.speed *= 0.5; o.mud = Math.max(o.mud || 0, 1.2); sparks.spawn(o.x, o.y + 0.8, o.z, 8); }
   else if (type === 'emp') for (const o of near(45)) { o.mud = 2.6; sparks.spawn(o.x, o.y + 1, o.z, 10); }
+  if (type === 'shove' || type === 'emp') auraWave(b, type === 'emp' ? 45 : 24);
   if (b.isPlayer || b.p2) { pop('⚡ ' + name); Sound.beep(520, .12); Sound.beep(880, .16); }
 }
 function abilityStep(b, dt) {                                                 // נקרא בכל פריים לכל מתחרה; מחזיר מקדם למהירות המרבית
   if (b.abCd > 0) b.abCd -= dt;
   if (b.shieldT > 0) b.shieldT -= dt;
-  if (b.abT > 0) { b.abT -= dt; if (abilOf(b)[0] === 'turbo') { b.speed += 13 * dt; if (Math.random() < 0.5) sparks.spawn(b.x - Math.sin(b.h) * 2, b.y + 0.5, b.z - Math.cos(b.h) * 2, 1); return 1.35; } }
+  if (b.abT > 0 && abilOf(b)[0] === 'ram') for (const o of bikes) {              // 🛡️ דורסן: מעיף כל יריב שנוגעים בו
+    if (o === b || o.crashed > 0 || o.finished || o.ghost > 0 || o.loop || Math.abs(o.s - b.s) > 5.5 || Math.abs(o.d - b.d) > 2.9 || Math.abs((o.y || 0) - (b.y || 0)) > 3) continue;
+    crash(o, Math.sign(o.d - b.d) || 1, '🛡️ נדרסת!'); if (b.human) { addPoints(40, '🛡️ דריסה!'); Sound.beep(300, .15); }
+  }
+  if (b.abT > 0) { b.abT -= dt; if (abilOf(b)[0] === 'turbo') { b.speed += 22 * dt; if (Math.random() < 0.5) sparks.spawn(b.x - Math.sin(b.h) * 2, b.y + 0.5, b.z - Math.cos(b.h) * 2, 1); return 1.5; } }
   return 1;
 }
 function updateAbilHud() {
   const el = $('abil'); if (!el) return;
   const show = game.state === 'racing' || game.state === 'countdown'; el.style.display = show ? '' : 'none'; if (!show) return;
-  const cd = player.abCd || 0, txt = `<kbd>F</kbd> ${abilOf(player)[1]} ${cd > 0 ? `<small>${Math.ceil(cd)}</small>` : '<b>מוכן</b>'}`;
-  if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = txt; el.style.opacity = cd > 0 ? .55 : 1; }
+  const cd = player.abCd || 0, on = player.abT > 0 || player.shieldT > 0 || player.ghost > 0.2 && cd > 7, txt = `<kbd>F</kbd> ${abilOf(player)[1]} ${on ? '<b>פעיל!</b>' : cd > 0 ? `<small>${Math.ceil(cd)}</small>` : '<b>מוכן</b>'}`;
+  if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = txt; el.style.opacity = on || cd <= 0 ? 1 : .55; el.style.borderColor = on ? '#7dff7a' : ''; }
 }
 
 // ✈️ שליטה בגובה בשלבי התעופה: הגובה אוטומטי, ו-E / Q (או PageUp / PageDown) מעלים ומורידים עד 9 מ' כדי להתחמק
@@ -7574,7 +7579,23 @@ function blast(x, y, z, size = 1) {                                       // �
   const b = blasts[blastI++ % blasts.length]; b.t = 0.45; b.size = size; b.m.position.set(x, y + 0.8, z); b.m.visible = true;
   fireFx.spawn(x, y + 0.6, z, Math.round(18 * size), 0, 0, 7, [3, 9]); smokeFx.spawn(x, y + 1, z, Math.round(7 * size), 1.3 * size);
 }
+// 🔵 הילה סביב הכלי כשהיכולת פעילה (מוצגת בכל איכות) + גל הדף לדחיפה/שיבוש
+const auras = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color: 0x4db8ff, transparent: true, opacity: .28, depthWrite: false, toneMapped: false })); m.visible = false; scene.add(m); return m; });
+const waves = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.visible = false; scene.add(m); return { m, t: 0, r: 20 }; });
+let waveI = 0;
+function auraWave(b, r) { const w = waves[waveI++ % waves.length]; w.t = 0.6; w.r = r; w.m.position.set(b.x, (b.y || 0) + 0.5, b.z); w.m.visible = true; }
+function auraStep(dt) {
+  [player, player2].forEach((b, i) => {
+    const m = auras[i], racing = game.state === 'racing' && (i === 0 || b.p2) && b.x != null && !(b.crashed > 0);
+    const turbo = racing && b.abT > 0 && abilOf(b)[0] === 'turbo', col = !racing ? 0 : b.shieldT > 0 ? 0x4db8ff : turbo ? 0xff7a1a : b.ghost > 0.2 && b.abCd > 7 ? 0xffffff : 0;
+    m.visible = !!col && !(i === 0 && game.cam === 'fp'); if (!m.visible) return;
+    m.material.color.setHex(col); m.material.opacity = 0.2 + 0.1 * Math.sin(performance.now() / 90);
+    m.position.set(b.x, (b.y || 0) + 1.1, b.z); m.rotation.y = b.h; m.scale.set(2.3, 2.0, turbo ? 4.6 : 3.9);
+  });
+  for (const w of waves) if (w.t > 0) { w.t -= dt; const u = 1 - w.t / 0.6; w.m.scale.set(1 + w.r * u, 1, 1 + w.r * u); w.m.material.opacity = 0.9 * (1 - u); if (w.t <= 0) w.m.visible = false; }
+}
 function fxStep(dt) {
+  auraStep(dt);
   fireFx.update(dt); smokeFx.update(dt);
   for (const b of blasts) if (b.t > 0) { b.t -= dt; const u = 1 - b.t / 0.45; b.m.scale.setScalar(b.size * (0.6 + 3.6 * u)); b.m.material.opacity = 0.9 * (1 - u); if (b.t <= 0) b.m.visible = false; }
   if (!gfx().wx || game.state !== 'racing') return;
@@ -8368,6 +8389,7 @@ document.querySelectorAll('.musicBtn').forEach(b => { b.onclick = () => { Sound.
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => Sound.init(), { once: true }));
 game.cam = Records.data.cam === 'chase' ? 'chase' : 'fp';
 showMenu();
+$('abil').addEventListener('pointerdown', e => { e.stopPropagation(); useAbility(player); });
 requestAnimationFrame(frame);
 </script>
 </body>
