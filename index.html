@@ -211,6 +211,7 @@
       ⚡ לכל כלי יכולת מיוחדת – מקש <kbd>F</kbd> (טורבו, פגז, קפיצה, מגן, שיבוש ועוד) · ✈️ בטיסה: <kbd>E</kbd> עולה, <kbd>Q</kbd> יורד<br>
       🎚️ היריבים מתחזקים מעולם לעולם: בעולם 1 מספיק הרכב הפשוט, בעולם 4 צריך רכב כמעט הכי טוב – כדאי לשדרג בחנות<br>
       📈 כל שלב קשה מקודמו: מתחילים קל – פחות מכשולים, פניות רחבות ויריבים איטיים – ומשלב לשלב הכול מתגבר<br>
+      ⭐ בעולמות 4 ו-5: גשר חבלים בצמרות · סלע מתגלגל · שביל לבה · שערי אבן · מפל · מטרו · אוטובוסים קומתיים · אמת מים · נהר קפוא · התעלה הגדולה<br>
       ⭐ בעולמות 2 ו-3 לכל עיר קטע ארוך ומיוחד: פירמידות · המגדל הגבוה בעולם · בזאר · דיונות · דג מעופף · חג הצבעים · החומה הגדולה · כביש הקשת · לולאות העל · גלי ענק<br>
       ⭐ בעולם אמריקה לכל עיר קטע נסיעה משלה: גגות גורדי שחקים · כביש הר · גלגל ענק · מגרש הוקי קרח · זרם שער הזהב<br>
       ⚓ בשלבי הים בוחרים: סירה · ספינת קרב · ספינת שודדים – והמסלול בים ובאוויר רחב יותר<br>
@@ -474,30 +475,30 @@ const CITIES = [
     special: 'swells', desc: 'גלי הענק: חמישה הרי מים שהסירות מטפסות עליהם וגולשות מהם' },
 
   { id: 'amazon', flag: '🇧🇷', name: 'האמזונס', en: 'AMAZON', theme: 'jungle', tod: 'jungle', lm: ['waterfall'], fc: ['#009c3b', '#ffdf00', '#002776'],
-    desc: 'יער גשם עבות, עצי ענק, נהר ג׳ונגל ומפל אדיר' },
+    special: 'canopy', desc: 'גשר החבלים: שביל עץ צר ומתנדנד בצמרות עצי הענק, 26 מטר מעל הג׳ונגל' },
   { id: 'yucatan', flag: '🇲🇽', name: 'יוקטן', en: 'YUCATAN', theme: 'jungle', tod: 'jungleDusk', lm: ['mayan'], fc: ['#006847', '#ffffff', '#ce1126'],
-    desc: 'פירמידת המאיה בלב הג׳ונגל, בוץ וגזעים נופלים' },
+    special: 'boulder', desc: 'הסלע המתגלגל: מסדרון מקדש צר וסלע ענק שרודף אחריך – אסור להאט!' },
   { id: 'congo', flag: '🇨🇩', name: 'קונגו', en: 'CONGO', theme: 'jungle', tod: 'jungle', lm: ['waterfall'], fc: ['#007fff', '#f7d618', '#ce1021'],
-    desc: 'ג׳ונגל פראי, סלעים מתגלגלים ושריפת יער' },
+    special: 'lava', desc: 'שביל הלבה: שביל בזלת צר בלי מעקות מעל אגם לבה רותח' },
   { id: 'angkor', flag: '🇰🇭', name: 'אנגקור', en: 'ANGKOR', theme: 'jungle', tod: 'jungleDusk', lm: ['angkor'], fc: ['#032ea1', '#e00025', '#032ea1'],
-    desc: 'מקדשי אנגקור וואט ששורשי העצים בולעים' },
+    special: 'gates', desc: 'שערי האבן: מסדרון מקדש עם בולמי אבן שעולים ויורדים – עוברים בתזמון' },
   { id: 'borneo', flag: '🇲🇾', name: 'בורנאו', en: 'BORNEO', theme: 'jungle', tod: 'jungle', lm: ['waterfall'], fc: ['#cc0001', '#ffffff', '#010066'],
-    desc: 'מרוץ סירות בנהר ג׳ונגל סבוך' },
+    special: 'falls', desc: 'המפל הגדול: הנהר מטפס 20 מטר, והסירות נופלות מהמפל ודואות' },
 
   { id: 'paris', flag: '🇫🇷', name: 'פריז', en: 'PARIS', theme: 'city', tod: 'sunset', lm: ['eiffel', 'arc'], fc: ['#0055a4', '#ffffff', '#ef4135'],
-    pal: ['#e9dfc9', '#ddd0b5', '#d4c6a8', '#e6dcc6', '#cbbd9f', '#efe6d2'], hK: 0.62, towerP: 0, skyMax: 70, desc: 'דרך שער הניצחון, מתחת למגדל אייפל, שייט על הסיין מתחת לגשרים ודאייה מהגגות', realistic: true },
+    pal: ['#e9dfc9', '#ddd0b5', '#d4c6a8', '#e6dcc6', '#cbbd9f', '#efe6d2'], hK: 0.62, towerP: 0, skyMax: 70, desc: 'דרך שער הניצחון, מתחת למגדל אייפל, שייט על הסיין מתחת לגשרים, דאייה מהגגות – ומנהרת המטרו עם טבעות אור והאצה', special: 'metro', realistic: true },
   { id: 'london', flag: '🇬🇧', name: 'לונדון', en: 'LONDON', theme: 'city', tod: 'overcast', lm: ['bigben', 'eye'], fc: ['#012169', '#ffffff', '#c8102e'],
     pal: ['#8e4a3a', '#a0583f', '#7a3f33', '#b8a88c', '#c9bfae', '#6e6a66'], hK: 0.8, towerP: 0.04, skyMax: 150,
     bridge: { gothic: true, col: '#d8cdb6', cable: '#4f8fc0' }, real: 'london',
-    desc: 'לונדון האמיתית: רחובות לפי מפה אמיתית – The Mall, וייטהול, הביג בן, שייט וצלילה בתמזה, סנט פול, הסיטי וקפיצה בגשר המצודה' },
+    special: 'buses', desc: 'קפיצה מעל אוטובוסים קומתיים אדומים – שלוש רמפות ברצף' },
   { id: 'rome', flag: '🇮🇹', name: 'רומא', en: 'ROMA', theme: 'city', tod: 'day', lm: ['colosseum', 'dome'], trees: 'umbrella', fc: ['#009246', '#ffffff', '#ce2b37'],
     pal: ['#d9a066', '#c98b55', '#e3b77d', '#cf9a6b', '#b8774a', '#e8c79a'], hK: 0.5, towerP: 0, skyMax: 45, real: 'rome', indoorTop: 30,
-    desc: 'רומא האמיתית: כיכר פטרוס, קסטל סנט’אנג’לו, שייט וצלילה בטיבר, קפיצה בפונטה פלטינו, הוויטוריאנו, הפורום והקולוסיאום' },
+    special: 'aqueduct', desc: 'אמת המים: נוסעים בתוך תעלת מים רומית צרה על קשתות בגובה 24 מטר' },
   { id: 'moscow', flag: '🇷🇺', name: 'מוסקבה', en: 'MOSCOW', theme: 'snow', tod: 'snowDusk', lm: ['basil', 'kremlin'], skyline: true, fc: ['#ffffff', '#0039a6', '#d52b1e'],
     pal: ['#e9d3a6', '#d9b48a', '#f0e6d2', '#c98e74', '#b9c2c9', '#e6d7b8'], hK: 0.9, towerP: 0.06, skyMax: 140, real: 'moscow',
-    desc: 'מוסקבה האמיתית: מוסקבה-סיטי, נובי ארבאט, הכיכר האדומה והקרמלין, שייט וצלילה בנהר מוסקבה וקפיצה בגשר קרסנוחולמסקי' },
+    special: 'iceriver', desc: 'הנהר הקפוא: 650 מטר של קרח חלק וסלאלום בין בקתות דייגים' },
   { id: 'venice', flag: '🇮🇹', name: 'ונציה', en: 'VENEZIA', theme: 'city', tod: 'day', lm: ['campanile', 'palazzo'], fc: ['#009246', '#ffffff', '#ce2b37'],
-    pal: ['#e8c9a0', '#d98e6a', '#efd9b5', '#c97b5a', '#f0e2c8', '#d9b48c'], hK: 0.3, skyMax: 28, desc: 'מרוץ סירות בלגונה מול מגדל סן מרקו' },
+    pal: ['#e8c9a0', '#d98e6a', '#efd9b5', '#c97b5a', '#f0e2c8', '#d9b48c'], hK: 0.3, skyMax: 28, special: 'canal', desc: 'התעלה הגדולה: תעלה צרה בין ארמונות, מתחת לגשרים ובין גונדולות' },
 ];
 // 🎢 עולם 6: פארקי רכבות הרים (בדיוניים) – כל המסלול הוא מסילת רכבת הרים ענקית
 WORLDS.push({ icon: '🎢', name: 'עולם רכבות ההרים', desc: 'מסילות ענק, ירידות תלולות, לולאות ושיגורים לאוויר' });
@@ -695,6 +696,149 @@ const SPEC_ZONE = {
   },
 };
 
+/* ⭐ הקטעים הייחודיים של עולמות 4 ו-5 */
+Object.assign(SPEC_LEN, { canopy: 960, lava: 900, falls: 760, aqueduct: 1010, boulder: 820, gates: 740, iceriver: 820, canal: 840, metro: 800 });
+SEA_SPECIALS.add('falls'); SEA_SPECIALS.add('canal');
+Object.assign(SPEC_BRIDGE, {
+  // 🌳 האמזונס: גשר חבלים בצמרות העצים – צר, מתנדנד מעץ ענק לעץ ענק בגובה 26 מ'
+  canopy(a) {
+    const s0 = a + 75, edge = 110, span = 110, N = 6, H = 26, hw = 5.8, len = 2 * edge + N * span;
+    const prof = s => { const u = s - s0; if (u <= 0 || u >= len) return 0; if (u < edge) return H * sm01(u / edge); if (u > len - edge) return H * sm01((len - u) / edge);
+      const v = ((u - edge) % span) / span; return H - 4.5 * Math.sin(Math.PI * v); };
+    const B = { kind: 'canopy', s0, len, H, endY: 0, endSl: 0, hw, noPillars: true, prof };
+    (TR.narrow || (TR.narrow = [])).push({ s0: s0 - 6, s1: s0 + len + 6, hw });
+    const wood = c => () => new THREE.MeshStandardMaterial({ color: c, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    B.roadM = wood(0x9a6b3c); B.deckM = wood(0x6b4423); B.paraM = wood(0x5a3d22);
+    B.deco = () => { const bark = flatMat(0x5b4026), leaf = flatMat(0x2f7d32), leaf2 = flatMat(0x3f9a3a);
+      for (let k = 0; k <= N; k++) for (const sd of [-1, 1]) { const s = s0 + edge + k * span, q = trackPos(s, sd * (hw + 6));
+        putMesh(new THREE.CylinderGeometry(2.6, 4, H + 16, 9), bark, q.x, (H + 16) / 2, q.z);
+        putMesh(new THREE.IcosahedronGeometry(12, 1), k % 2 ? leaf : leaf2, q.x, H + 20, q.z).scale.y = 0.7;
+        putMesh(new THREE.CylinderGeometry(0.15, 0.15, 12, 5), leaf, q.x - sd * 3, H + 8, q.z); } };
+    coinsOn(B, 85, 10, 3); return B;
+  },
+  // 🌋 קונגו: שביל בזלת צר מעל אגם לבה רותח – בלי מעקות
+  lava(a) {
+    const s0 = a + 80, up = 90, flat = 660, dn = 90, H = 7, hw = 7.4, len = up + flat + dn;
+    const prof = s => { const u = s - s0; return u <= 0 || u >= len ? 0 : u < up ? H * sm01(u / up) : u < up + flat ? H + 1.6 * Math.sin((u - up) / flat * Math.PI * 6) : H * sm01((len - u) / dn); };
+    const B = { kind: 'lava', s0, len, H, endY: 0, endSl: 0, hw, noRail: true, noPillars: true, prof };
+    (TR.narrow || (TR.narrow = [])).push({ s0: s0 - 8, s1: s0 - 2, hw });
+    (TR.open || (TR.open = [])).push({ s0: s0 + 2, s1: s0 + len - 2, hw, prof, msg: '🌋 נפלת ללבה!' });
+    B.roadM = () => new THREE.MeshStandardMaterial({ color: 0x2a2422, roughness: .9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    B.deckM = () => new THREE.MeshStandardMaterial({ color: 0x1a1513, roughness: 1, side: THREE.DoubleSide });
+    B.deco = () => { const lava = glowMat(0xff5a1f), hot = glowMat(0xffc23d), rock = flatMat(0x2b2422);
+      for (let s = s0; s < s0 + len; s += 24) { const c = trackPos(s + 12, 0), m = putMesh(new THREE.PlaneGeometry(90, 25).rotateX(-Math.PI / 2), lava, c.x, 0.25, c.z, c.h + Math.PI / 2); }
+      for (let k = 0; k < 70; k++) { const s = s0 + 10 + k * 12, q = trackPos(s, (k % 2 ? 1 : -1) * (hw + 4 + (k * 7) % 30));
+        if (k % 3) putMesh(new THREE.IcosahedronGeometry(1.2 + (k % 4) * 0.5, 0), hot, q.x, 0.5, q.z); else putMesh(new THREE.ConeGeometry(3 + (k % 5), 5 + (k % 7), 6), rock, q.x, 2.5, q.z); }
+      for (let s = s0 + 20; s < s0 + len - 10; s += 30) { const c = trackPos(s, 0), y = prof(s) - 1.6; if (y > 1) putMesh(new THREE.CylinderGeometry(2.2, 3.4, y, 7), rock, c.x, y / 2, c.z); } };
+    coinsOn(B, 82, 10, 4); return B;
+  },
+  // 💦 בורנאו: המפל הגדול – הנהר מטפס לגובה 20 מ' והסירות נופלות מהמפל ודואות
+  falls(a) {
+    const s0 = a + 50, up = 300, flat = 110, kl = 8, H = 20, len = up + flat + kl;
+    const B = { kind: 'falls', s0, len, H, endY: H + 0.9, endSl: 0.9 / kl, glide: true, water: true, noRail: true, noPillars: true,
+      prof: s => { const u = s - s0; return u <= 0 ? 0 : u < up ? H * sm01(u / up) : u < up + flat ? H : H + 0.9 * Math.min(1, (u - up - flat) / kl); } };
+    B.deco = W => { const foam = new THREE.MeshBasicMaterial({ color: 0xf1fbff, transparent: true, opacity: .85, side: THREE.DoubleSide }), rock = flatMat(0x5a5f55), c = trackPos(s0 + len + 1, 0);
+      putMesh(new THREE.PlaneGeometry(2 * W + 8, H + 3), foam, c.x, (H + 1) / 2 - 1, c.z, c.h);
+      for (const sd of [-1, 1]) for (let j = 0; j < 5; j++) { const q = trackPos(s0 + len - 30 + j * 9, sd * (W + 7 + j * 2)); putMesh(new THREE.ConeGeometry(7, H + 6 - j * 2, 6), rock, q.x, (H + 6 - j * 2) / 2 - 1, q.z); } };
+    coinsOn(B, 36, 10, 8); return B;
+  },
+  // 🏛️ רומא: אמת המים – נוסעים בתוך תעלת מים רומית צרה על קשתות בגובה 24 מ'
+  aqueduct(a, b = a + 1085) {
+    const s0 = a + 75, edge = 130, flat = clamp(b - a - 365, 100, 720), H = 24, hw = 5.6, len = 2 * edge + flat;
+    const prof = s => { const u = s - s0; return u <= 0 || u >= len ? 0 : u < edge ? H * sm01(u / edge) : u > len - edge ? H * sm01((len - u) / edge) : H; };
+    const B = { kind: 'aqueduct', s0, len, H, endY: 0, endSl: 0, hw, noPillars: true, prof };
+    (TR.narrow || (TR.narrow = [])).push({ s0: s0 - 6, s1: s0 + len + 6, hw });
+    const stone = () => new THREE.MeshStandardMaterial({ color: 0xcdbb97, roughness: 1, side: THREE.DoubleSide });
+    B.roadM = () => new THREE.MeshStandardMaterial({ color: 0x3aa0d8, roughness: .12, metalness: .2, transparent: true, opacity: .9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    B.deckM = stone; B.paraM = stone; B.skirt = stone;
+    B.deco = () => { const dark = flatMat(0x4a4133);
+      for (let s = s0 + 30; s < s0 + len - 20; s += 22) { const y = prof(s) - 4; if (y < 5) continue; for (const sd of [-1, 1]) { const q = trackPos(s, sd * (hw + 1.05));
+        putMesh(new THREE.BoxGeometry(0.5, y * 0.72, 13), dark, q.x, y * 0.36, q.z, q.h); putMesh(new THREE.CylinderGeometry(6.5, 6.5, 0.5, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), dark, q.x, y * 0.72, q.z, q.h); } } };
+    coinsOn(B, 92, 10, 2.5); return B;
+  },
+});
+Object.assign(SPEC_ZONE, {
+  // 🪨 יוקטן: הסלע המתגלגל – מסדרון מקדש צר וסלע ענק שרודף אחריך. מי שמאט – נדרס
+  boulder(a, b) {
+    const s0 = a + 70, s1 = b - 40, hw = 8.6;
+    (TR.narrow || (TR.narrow = [])).push({ s0, s1, hw });
+    TR.boulder = { s0, s1, hw, s: s0 - 50, on: false, R: 5.2 };
+    for (let c = 0; c < 60; c++) TR.coins.push({ s: s0 + 20 + c * 11, d: 4 * Math.sin(c * 0.6), y: 0.9 });
+  },
+  // 🗿 אנגקור: שערי האבן – מסדרון מקדש עם בולמי אבן שעולים ויורדים; עוברים בתזמון הנכון
+  gates(a, b) {
+    const s0 = a + 70, s1 = b - 45, hw = 9.4;
+    (TR.narrow || (TR.narrow = [])).push({ s0, s1, hw }); TR.temple = { s0, s1, hw };
+    for (let s = s0 + 45, k = 0; s < s1 - 30; s += 52, k++) {
+      TR.obst.push({ type: 'crusher', s, d0: (k % 2 ? 1 : -1) * 4.7, amp: 0, w: 4.4, l: 1.0, h: 2.2, om: 1.5 + (k % 3) * 0.35, ph: k * 1.9, k: -1 });
+      for (let c = 0; c < 4; c++) TR.coins.push({ s: s + 14 + c * 4, d: (k % 2 ? -1 : 1) * 4.5, y: 0.9 });
+    }
+  },
+  // 🧊 מוסקבה: הנהר הקפוא – 650 מ' של קרח חלק עם סלאלום בין בקתות דייגים
+  iceriver(a, b) {
+    const s0 = a + 60, s1 = b - 50, len = s1 - s0; TR.icer = { s0, s1 };
+    TR.obst.push({ type: 'icePatch', s: s0 + len / 2, d0: 0, amp: 0, w: CFG.RAIL, l: len / 2, h: 0, om: 0, ph: 0, k: -1 });
+    for (let s = s0 + 70, k = 0; s < s1 - 40; s += 75, k++) { TR.obst.push({ type: 'block', s, d0: [-6, 6, 0, 6, -6][k % 5], amp: 0, w: 1.5, l: 0.5, h: 1.0, om: 0, ph: 0, k: -1, hut: true });
+      for (let c = 0; c < 4; c++) TR.coins.push({ s: s + 20 + c * 5, d: [5, -5, 6, -5, 5][k % 5], y: 0.9 }); }
+  },
+  // 🚇 פריז: המטרו – מנהרה עגולה וחשוכה עם טבעות אור, והאצה לכל האורך
+  metro(a, b) {
+    const s0 = a + 70, s1 = b - 45, hw = 8.2;
+    (TR.narrow || (TR.narrow = [])).push({ s0, s1, hw }); TR.metro = { s0, s1, hw };
+    (TR.currents || (TR.currents = [])).push({ s0: s0 + 30, s1: s1 - 20, k: 1.22, push: 6, noArrows: true });
+    for (let c = 0; c < 62; c++) TR.coins.push({ s: s0 + 20 + c * 10, d: 4.5 * Math.sin(c * 0.5), y: 0.9 });
+  },
+  // 🛶 ונציה: התעלה הגדולה – תעלה צרה בין ארמונות, מתחת לגשרים קשתיים, בין גונדולות
+  canal(a, b) {
+    const s0 = a + 70, s1 = b - 45, hw = 8.2;
+    (TR.narrow || (TR.narrow = [])).push({ s0, s1, hw }); TR.vcanal = { s0, s1, hw };
+    for (let s = s0 + 60, k = 0; s < s1 - 30; s += 70, k++) { TR.obst.push({ type: 'log', s, d0: [-4, 4, 0, 4, -4][k % 5], amp: 0, w: 0.6, l: 2.4, h: 0.9, om: 0, ph: 0, k: -1, gondola: true });
+      for (let c = 0; c < 4; c++) TR.coins.push({ s: s + 18 + c * 5, d: [4, -4, 5, -4, 4][k % 5], y: 0.9 }); }
+  },
+});
+// 🚌 לונדון (מפה אמיתית): קפיצה מעל אוטובוסים קומתיים – נבחר קטע ישר מתאים על המסלול
+function planBuses(pick) {
+  pick(1, 70, 330, 0.004, s => { TR.buses = [];
+    for (let k = 0; k < 3; k++) { const rs = s + k * 105;
+      TR.ramps.push({ s: rs, len: 13, h: 3.4, hw: CFG.HW + 0.2, F: frameAt(rs), mega: true });
+      TR.obst.push({ type: 'block', s: rs + 36, d0: 0, amp: 0, w: 9.5, l: 5.5, h: 4.4, om: 0, ph: 0, k: -1 }); TR.buses.push(rs + 36);
+      for (let c = 0; c < 5; c++) TR.coins.push({ s: rs + 22 + c * 6, d: 0, y: 7.5 - Math.abs(c - 2) * 0.8 }); } });
+}
+function buildSpecials2() {
+  const wallRow = (z, mats, h, step, depth, extra) => { for (let s = z.s0, k = 0; s < z.s1; s += step, k++) for (const sd of [-1, 1]) {
+    const q = trackPos(s + step / 2, sd * (z.hw + 0.8 + depth / 2)), g = new THREE.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h; world.add(g);
+    const hh = typeof h === 'function' ? h(k, sd) : h; putMesh(new THREE.BoxGeometry(depth, hh, step - 0.1), mats[(k + (sd > 0 ? 1 : 0)) % mats.length], sd * 0, hh / 2 - 1.5, 0, 0, g); if (extra) extra(g, k, sd, hh); } };
+  if (TR.boulder) { const Z = TR.boulder, st = [0x8d8468, 0x7d745c, 0x9a9070].map(c => flatMat(c)), moss = flatMat(0x4f7a3a);
+    wallRow(Z, st, k => 8 + (k % 3), 9, 4, (g, k, sd, hh) => { if (k % 2 === 0) putMesh(new THREE.BoxGeometry(4.6, 1.2, 4), moss, 0, hh - 1.2, 0, 0, g); });
+    Z.m = putMesh(new THREE.IcosahedronGeometry(Z.R, 1), flatMat(0x6f6a5a), 0, -50, 0); Z.m.castShadow = true; }
+  if (TR.temple) { const Z = TR.temple, st = [0x8a8573, 0x77735f].map(c => flatMat(c)), face = flatMat(0x5f5b4c);
+    wallRow(Z, st, k => 9 + (k % 2) * 2, 10, 4.5, (g, k, sd, hh) => { if (k % 3 === 0) { putMesh(new THREE.BoxGeometry(0.6, 3.4, 3), face, -sd * 2.4, 4.5, 0, 0, g); putMesh(new THREE.BoxGeometry(0.8, 0.5, 2.2), face, -sd * 2.5, 3.6, 0, 0, g); putMesh(new THREE.ConeGeometry(3.4, 5, 4), st[0], 0, hh + 1, 0, Math.PI / 4, g); } }); }
+  if (TR.icer) { const Z = TR.icer, hut = [0xb23b3b, 0x2f6fb2, 0xd9a43a].map(c => flatMat(c)), roof = flatMat(0xeef3f6), snow = flatMat(0xf3f7fa);
+    TR.obst.forEach((o, k) => { if (!o.hut) return; const q = trackPos(o.s, o.d0), g = new THREE.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h; world.add(g);
+      putMesh(new THREE.BoxGeometry(3.2, 2.4, 2.6), hut[k % 3], 0, 1.2, 0, 0, g); putMesh(new THREE.ConeGeometry(2.6, 1.4, 4), roof, 0, 3.1, 0, Math.PI / 4, g); });
+    for (let s = Z.s0, k = 0; s < Z.s1; s += 14, k++) for (const sd of [-1, 1]) { const q = trackPos(s, sd * (CFG.RAIL + 2.5 + (k % 3))); putMesh(new THREE.IcosahedronGeometry(2.2 + (k % 3) * 0.5, 0), snow, q.x, 0.4, q.z).scale.y = 0.55; } }
+  if (TR.metro) { const Z = TR.metro, tube = new THREE.MeshStandardMaterial({ color: 0x1b1d24, roughness: .7, side: THREE.BackSide }), cols = [0x22e6ff, 0xffe066, 0xff4fd8, 0x7dff7a];
+    for (let s = Z.s0, k = 0; s < Z.s1; s += 12, k++) { const c = trackPos(s + 6, 0);
+      const t = putMesh(new THREE.CylinderGeometry(Z.hw + 1.6, Z.hw + 1.6, 12.4, 18, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), tube, c.x, 0, c.z, c.h); t.rotation.z = 0;
+      if (k % 2 === 0) putMesh(new THREE.TorusGeometry(Z.hw + 1.3, 0.16, 6, 26, Math.PI), glowMat(cols[(k / 2) % 4]), c.x, 0, c.z, c.h);
+      if (k % 5 === 0) for (const sd of [-1, 1]) { const q = trackPos(s, sd * (Z.hw + 0.4)); putMesh(new THREE.BoxGeometry(0.2, 1.4, 6), glowMat(0xf5f1e6), q.x, 3.2, q.z, q.h); } } }
+  if (TR.vcanal) { const Z = TR.vcanal, pal = [0xe8b79a, 0xd98a6a, 0xf0d9a8, 0xc9705a, 0xe9c9b0].map(c => flatMat(c)), win = flatMat(0x3a2a22), br = flatMat(0xd9d2c4), gon = flatMat(0x15151a);
+    wallRow(Z, pal, k => 12 + (k * 5) % 7, 11, 6, (g, k, sd, hh) => { for (let j = 0; j < 3; j++) for (const y of [3, 7]) putMesh(new THREE.BoxGeometry(0.3, 1.8, 1.2), win, -sd * 3.05, y, -3.4 + j * 3.4, 0, g); });
+    for (let s = Z.s0 + 110; s < Z.s1 - 40; s += 150) { const c = trackPos(s, 0), g = new THREE.Group(); g.position.set(c.x, 0, c.z); g.rotation.y = c.h; world.add(g);
+      putMesh(new THREE.BoxGeometry(2 * Z.hw + 4, 1.2, 5), br, 0, 8.6, 0, 0, g); for (const sd of [-1, 1]) putMesh(new THREE.BoxGeometry(1.6, 10, 5), br, sd * (Z.hw + 1.4), 4, 0, 0, g); }
+    TR.obst.forEach(o => { if (!o.gondola) return; const q = trackPos(o.s, o.d0), m = putMesh(new THREE.BoxGeometry(1.2, 0.7, 5.6), gon, q.x, WATER_Y + 0.5, q.z, q.h); putMesh(new THREE.BoxGeometry(0.3, 1.4, 0.5), gon, q.x, WATER_Y + 1.4, q.z, q.h); }); }
+  if (TR.buses) { const red = flatMat(0xc8102e), win = flatMat(0x1b2733);
+    for (const s of TR.buses) for (const d of [-6.4, 0, 6.4]) { const q = trackPos(s, d), g = new THREE.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h + Math.PI / 2; world.add(g);
+      putMesh(new THREE.BoxGeometry(2.6, 4.3, 10.5), red, 0, 2.45, 0, 0, g); for (const y of [1.8, 3.6]) putMesh(new THREE.BoxGeometry(2.66, 0.9, 9.4), win, 0, y, 0, 0, g); } }
+}
+function boulderStep(dt) {                                                // 🪨 הסלע מתחיל להתגלגל כשהראשון נכנס למסדרון, ורודף במהירות קבועה
+  const Z = TR.boulder; if (!Z || !Z.m) return;
+  if (!Z.on && bikes.some(b => b.s > Z.s0 + 25 && b.s < Z.s1)) { Z.on = true; Z.s = Z.s0 - 40; Z.v = 0.8 * player.vmax; }
+  if (Z.on && game.state === 'racing') { Z.s += Z.v * dt; if (Z.s > Z.s1 + 30) { Z.on = false; Z.done = true; Z.m.visible = false; }
+    const q = trackPos(Z.s, 0); Z.m.position.set(q.x, Z.R, q.z); Z.m.rotation.x += Z.v / Z.R * dt;
+    for (const b of bikes) if (b.crashed <= 0 && !b.air && b.s > Z.s - 7 && b.s < Z.s + 4 && b.s > Z.s0) { crash(b, Math.random() < .5 ? -1 : 1, '🪨 הסלע הענק דרס אותך!'); b.ghost = 0; } }
+}
+
 // 📈 עקומת הקושי: כל שלב קשה מקודמו. e = "רמה אפקטיבית" שעולה בהדרגה לאורך 36 שלבי הסבב הראשון (1 → 15) וממשיכה לטפס לאט בסבבים הבאים;
 // D = 0 (הכי קל) .. 1 (סוף הסבב הראשון), X = כמה עברנו את הסבב הראשון
 const effLevel = n => n <= 36 ? 1 + (n - 1) * 14 / 35 : 15 + (n - 36) * 0.15;
@@ -749,7 +893,7 @@ function longKinds(cfg) {
   if (cfg.coaster) return ['loopzone', 'inferno', 'loopzone', 'loopzone'];
   if (cfg.ldn) return ['inferno', 'indoor'];                       // לונדון: השריפה הגדולה בצ'יפסייד, ריצה בתוך מגדל בלידנהול
   // פריז הריאליסטית: שאנז אליזה → אייפל + שייט בסיין → גשר קפיצה → ריצת גגות ודאייה
-  if (cfg.env.city.realistic && !cfg.env.sea) return ['canal', ...Array(cfg.jumps || 0).fill('jump'), 'fork', 'inferno', 'indoor', 'roof', 'dive', ...(cfg.canals > 1 ? ['canal'] : []), 'fork'];
+  if (cfg.env.city.realistic && !cfg.env.sea) return ['canal', ...Array(cfg.jumps || 0).fill('jump'), 'fork', ...(SPEC_ZONE[cfg.special] ? [cfg.special] : []), 'inferno', 'indoor', 'roof', 'dive', ...(cfg.canals > 1 ? ['canal'] : []), 'fork'];
   const kinds = [];
   for (let j = cfg.jumps || 0, k = cfg.seaBridges || 0; j > 0 || k > 0; j--, k--) { if (j > 0) kinds.push('jump'); if (k > 0) kinds.push('sea'); }
   if (cfg.roofs) kinds.splice(Math.min(1, kinds.length), 0, 'roof');
@@ -760,7 +904,7 @@ function longKinds(cfg) {
   if (cfg.dive) kinds.splice(Math.min(4, kinds.length), 0, 'dive');
   if (!cfg.env.sea) { kinds.splice(Math.min(1, kinds.length), 0, 'fork'); kinds.push('fork'); }   // 🔀 שני פיצולי מסלול
   const sp = cfg.special;                                                    // ⭐ הקטע הייחודי של העיר: הר (ריו), גלגל ענק (וגאס), מגרש הוקי (טורונטו), זרם (סן פרנסיסקו)
-  if (SEA_SPECIALS.has(sp) ? cfg.env.sea : sp && sp !== 'roofs' && !cfg.env.sea) kinds.splice(Math.min(2, kinds.length), 0, sp);
+  if (SEA_SPECIALS.has(sp) ? cfg.env.sea : sp && sp !== 'roofs' && sp !== 'buses' && !cfg.env.sea) kinds.splice(Math.min(2, kinds.length), 0, sp);
   return kinds;
 }
 // תכנון ריצת הגגות (מרחקים יחסית לתחילת הקטע)
@@ -2460,6 +2604,13 @@ function planFeatures(cfg) {
   });
   if (cfg.ldn) planLondon(cfg, used);                              // 🇬🇧 התמזה וגשר המצודה
   if (cfg.ldn) planRealForks(cfg, used, free, straight);           // 🔀 פיצולים ברחובות האמיתיים
+  if (cfg.ldn && cfg.special && cfg.special !== 'buses') {         // ⭐ ערי המפה האמיתית (רומא, מוסקבה): מחפשים קטע ישר מספיק ארוך לקטע הייחודי
+    let done = false;
+    for (const L of [780, 580, 430]) { if (done) break; pick(1, 30, L, 0.005, s => { done = true; const a = s - 30, b = s + L;
+      if (SPEC_ZONE[cfg.special]) SPEC_ZONE[cfg.special](a, b, cfg);
+      else { const B = SPEC_BRIDGE[cfg.special](a, b, cfg); TR.skip.push([B.s0, B.s0 + B.len]); B.sEnd = B.s0 + B.len; TR.bridges.push(B);
+        TR.ramps.push({ s: B.s0, len: B.len, h: B.endY, hw: B.hw || CFG.RAIL + 0.8, prof: B.prof, endY: B.endY, endSl: B.endSl, bridge: B, jump: !!B.glide }); } }); }
+  }
   if (cfg.coaster) planCoasters(cfg, free, used);                  // 🎢 מסילות רכבת ההרים
   // לולאות: רדיוס 9מ', "מתיחה" של 12מ' קדימה כך שהיציאה לא חוסמת את הכניסה
   pick(cfg.loops, 80, 70, 0.0025, s => TR.loops.push({ s0: s, R: 9, Lx: 12, F: frameAt(s) }));
@@ -2520,6 +2671,7 @@ function planFeatures(cfg) {
     if (o.gapD != null) o.gapD *= RW;
     TR.obst.push(o);
   });
+  if (cfg.special === 'buses') planBuses(pick);                   // 🚌 לונדון
   if (cfg.sky) {                                                  // ✈️ מכשולי אוויר – בין הטבעות: כדורים פורחים, ספינות אוויר, להקות ציפורים וענני סערה
     const cnt = clamp(Math.round(4 + n * 0.8), 5, 20), slots = [];
     for (let s = TR.startS + 395; s < TR.finishS - 340; s += 130) slots.push(s);
@@ -2760,6 +2912,7 @@ function buildWorld(n, cfg) {
   for (const c of TR.cps) world.add(makeGate(c.s, 'CHECKPOINT', '#15803d', false));
   if (cfg.sky) buildSky();                                        // ✈️ טבעות ועננים
   buildSpecials(env);                                              // ⭐ הקטעים הייחודיים לערים
+  buildSpecials2();
   buildHazards(env);
   buildTrains(env);
   buildInferno(env);
@@ -8049,6 +8202,7 @@ function frame(now) {
     }
     updateSnow(dt);
     updateAbilHud();
+    boulderStep(dt);
     beaconMat.emissiveIntensity = game.tod.night > 0 ? (Math.sin(game.t * 3) > 0.5 ? 4 : 0.2) : 0;
     sparks.update(dt); spray.update(dt, game.env.sea ? -0.2 : player.boat ? WATER_Y : 0.03);
     syncMeshes(game.state === 'paused' ? 0 : dt);
