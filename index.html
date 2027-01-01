@@ -209,7 +209,7 @@
     <div class="keys">
       ✈️ השלב השישי בכל עולם הוא שלב תעופה: מטוס · מסוק · רחפן · חללית – טסים דרך הטבעות ומתחמקים מכדורים פורחים, ספינות אוויר, ציפורים וענני סערה<br>
       🎯 בכל שלב משימה עם בונוס נקודות · 👹 בשלב התעופה מחכה בוס העולם · ⏱️ מצב נגד השעון, בלי יריבים<br>
-      ⚡ לכל כלי יכולת מיוחדת – מקש <kbd>F</kbd> (טורבו, פגז, קפיצה, מגן, שיבוש ועוד) · ✈️ בטיסה: <kbd>E</kbd> עולה, <kbd>Q</kbd> יורד<br>
+      ⚡ לכל כלי יכולת מיוחדת – מקש <kbd>F</kbd> (טורבו, פגז, קפיצה, מגן, שיבוש ועוד)<br>
       🎚️ היריבים מתחזקים מעולם לעולם: בעולם 1 מספיק הרכב הפשוט, בעולם 4 צריך רכב כמעט הכי טוב – כדאי לשדרג בחנות<br>
       📈 כל שלב קשה מקודמו: מתחילים קל – פחות מכשולים, פניות רחבות ויריבים איטיים – ומשלב לשלב הכול מתגבר<br>
       ⭐ בעולמות 4 ו-5: גשר חבלים בצמרות · סלע מתגלגל · שביל לבה · שערי אבן · מפל · מטרו · אוטובוסים קומתיים · אמת מים · נהר קפוא · התעלה הגדולה<br>
@@ -330,10 +330,10 @@ const MODELS = [
   { id: 'turbo',  name: 'Turbo GTR',   price: 17000, color: 0xf97316, css: '#f97316', accent: 0x111111, vmax: 77, accel: 26, handling: 1.22, armor: 1.4, desc: 'טורבו כפול ושריון קל', dual: true },
   { id: 'rocket', name: 'Rocket R1',  price: 28000, color: 0x7c3aed, css: '#7c3aed', accent: 0x22d3ee, vmax: 83, accel: 29, handling: 1.27, armor: 1.65, desc: 'מכונית-טיל: מהירה ועמידה במיוחד', dual: true, wide: 1.08 },
   // 👑 אופנוע-העל היוקרתי: מהירות ותאוצה מטורפות, אחיזה ושריון ברמה אחרת
-  { id: 'elite', name: '👑 Elite Hypercar', price: 250000, color: 0x0b0b0f, css: '#d4a017', accent: 0xffc93c, vmax: 96, accel: 40, handling: 1.38, armor: 1.95,
+  { id: 'elite', name: '👑 Elite Hypercar', price: 15000, color: 0x0b0b0f, css: '#d4a017', accent: 0xffc93c, vmax: 96, accel: 40, handling: 1.38, armor: 1.95,
     desc: 'מכונית-העל האולטימטיבית: 345+ קמ"ש, תאוצה מטורפת ושריון כבד – הכי מהירה בחנות', dual: true, wide: 1.1 },
-  // 🔫 מכונית-העל הקרבית (900,010 נקודות): ביצועים קיצוניים + תותח אוטומטי כפול שמחסל ניידות, מטוסי קרב, ספינות ומכשולים
-  { id: 'apex', name: '🔫 Apex Combat Hypercar', price: 900010, color: 0x101418, css: '#ef4444', accent: 0xef4444, vmax: 104, accel: 46, handling: 1.48, armor: 2.3,
+  // 🔫 מכונית-העל הקרבית (25,000 נקודות): ביצועים קיצוניים + תותח אוטומטי כפול שמחסל ניידות, מטוסי קרב, ספינות ומכשולים
+  { id: 'apex', name: '🔫 Apex Combat Hypercar', price: 25000, color: 0x101418, css: '#ef4444', accent: 0xef4444, vmax: 104, accel: 46, handling: 1.48, armor: 2.3,
     desc: 'מכונית-על קרבית: 375+ קמ"ש, תאוצה והיגוי קיצוניים, ותותח אוטומטי כפול שיורה קדימה ומחסל ניידות, מטוסים, ספינות ומכשולים (G – הפעלה/כיבוי)', dual: true, wide: 1.12, gun: true },
 ];
 // סירות (במקטעי מים ובשלבי ים): מקדמים ביחס לאופנוע
@@ -2679,7 +2679,7 @@ function planFeatures(cfg) {
     for (let k = slots.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [slots[k], slots[j]] = [slots[j], slots[k]]; }
     slots.slice(0, cnt).forEach((s, k) => {
       const type = ['balloon', 'birds', 'blimp', 'storm', 'balloon', 'birds'][k % 6], side = rnd() < 0.5 ? -1 : 1;
-      const o = { type, s, om: 0, ph: rnd() * 6.28, k: -1, sky: true, amp: 0, h: 6, yOff: [0, -4, 4, 0, 4, -4][(k + (rnd() < .5 ? 1 : 0)) % 6] };   // גבהים שונים: עוקפים מהצד או עולים/יורדים
+      const o = { type, s, om: 0, ph: rnd() * 6.28, k: -1, sky: true, amp: 0, h: 6, yOff: 0 };   // כל המכשולים בגובה הטיסה – עוקפים מהצד
       if (type === 'balloon') Object.assign(o, { d0: side * (2 + rnd() * 13), w: 2.3, l: 2.3 });
       else if (type === 'blimp') Object.assign(o, { d0: side * (7 + rnd() * 5), w: 5.2, l: 2.4 });
       else if (type === 'birds') Object.assign(o, { d0: 0, amp: 13, w: 1.8, l: 1.3, om: 0.45 + rnd() * 0.4 + Math.min(n, 30) * 0.02 });
@@ -5965,15 +5965,13 @@ addEventListener('keydown', e => {
   if ((e.code === 'KeyB' || e.code === 'KeyX' || e.code === 'ShiftRight') && game.state === 'racing') dropMine(player);
   if (e.code === 'KeyF' || e.code === 'ShiftLeft') useAbility(player);                            // ⚡ היכולת המיוחדת של הכלי
   if (e.code === 'KeyY' && player2.p2) useAbility(player2);
-  if (e.code === 'KeyE' || e.code === 'PageUp') { altIn.up = true; e.preventDefault(); }
-  if (e.code === 'KeyQ' || e.code === 'PageDown') { altIn.dn = true; e.preventDefault(); }
   if (e.code === 'KeyG') setGun(!Records.data.gunOn);                   // G: הפעלה (לחיצה אחת) / כיבוי מכוון של התותח
   if ((e.code === 'KeyP' || e.code === 'Escape') && (game.state === 'racing' || game.state === 'paused')) togglePause();
   if (e.code === 'KeyM') Sound.muted = !Sound.muted;
   if (e.code === 'KeyN') { Sound.init(); Music.toggle(); }             // N: מוזיקה פועלת/כבויה (M משתיק הכול)
   if ((e.code === 'KeyC' || e.code === 'KeyV') && !player2.p2) setCamMode(game.cam === 'fp' ? (Records.data.cam2 || 'chase') : 'fp');
 });
-addEventListener('keyup', e => { if (e.code === 'KeyE' || e.code === 'PageUp') altIn.up = false; if (e.code === 'KeyQ' || e.code === 'PageDown') altIn.dn = false; if (KEYS[e.code]) input[KEYS[e.code]] = false; if (KEYS2[e.code]) input2[KEYS2[e.code]] = false; });
+addEventListener('keyup', e => { if (KEYS[e.code]) input[KEYS[e.code]] = false; if (KEYS2[e.code]) input2[KEYS2[e.code]] = false; });
 addEventListener('blur', () => { for (const k in input) input[k] = false; for (const k in input2) input2[k] = false; if (game.state === 'racing') togglePause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'racing') togglePause(); });
 
@@ -7306,7 +7304,7 @@ function buildSky() {
   });
   TR.rings = [];
   for (let s = TR.startS + 330, k = 0; s < TR.finishS - 290; s += 130, k++) {
-    const d = [-10, 0, 10, 0][k % 4], yo = [0, 6, 0, -6, 0, 6][k % 6], p = trackPos(s, d);
+    const d = [-10, 0, 10, 0][k % 4], yo = 0, p = trackPos(s, d);
     const m = new THREE.Mesh(new THREE.TorusGeometry(3.5, .3, 8, 28), new THREE.MeshBasicMaterial({ color: cols[k % 4], toneMapped: false }));
     m.position.set(p.x, skyAlt(s) + 1.2 + yo, p.z); m.rotation.y = TR.H[idxAt(s)]; world.add(m);
     TR.rings.push({ s, d, m, yo, sky: true });
@@ -7524,7 +7522,7 @@ function updateAbilHud() {
   if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = txt; el.style.opacity = on || cd <= 0 ? 1 : .55; el.style.borderColor = on ? '#7dff7a' : ''; }
 }
 
-// ✈️ שליטה בגובה בשלבי התעופה: הגובה אוטומטי, ו-E / Q (או PageUp / PageDown) מעלים ומורידים עד 9 מ' כדי להתחמק
+// ✈️ הגובה בשלבי התעופה אוטומטי לגמרי (השליטה בגובה בוטלה); רק "נסיקה" של המסוק מרימה לרגע
 const altIn = { up: false, dn: false };
 function altStep(b, dt) {
   const k = clamp(skyAlt(b.s) / 14, 0, 1);                                    // על המסלול (המראה/נחיתה) אין סטייה
@@ -7686,7 +7684,7 @@ function buildProps(cfg) {
 const BOSSES = [
   { name: 'נשר הפלדה',      icon: '🦅', hp: 8,  col: 0x2b4c9b, acc: 0xffd23d, pat: 'aim',    tip: 'יורה כדור אחד ישר אליך' },
   { name: 'עקרב המדבר',     icon: '🦂', hp: 11, col: 0xc9963c, acc: 0x7a2d12, pat: 'spread', tip: 'יורה שלושה כדורים במניפה' },
-  { name: 'דרקון האש',      icon: '🐉', hp: 14, col: 0xc81e1e, acc: 0xffc400, pat: 'wall',   tip: 'יורק חומת אש עם פתח אחד – חפש אותו (או טפס מעל עם E)' },
+  { name: 'דרקון האש',      icon: '🐉', hp: 14, col: 0xc81e1e, acc: 0xffc400, pat: 'wall',   tip: 'יורק חומת אש עם פתח אחד – חפש אותו ועבור דרכו' },
   { name: 'גורילת הג׳ונגל', icon: '🦍', hp: 17, col: 0x2e2a26, acc: 0x6b8f3a, pat: 'drift',  tip: 'זורקת סלעים שנעים מצד לצד' },
   { name: 'האביר השחור',    icon: '🏰', hp: 20, col: 0x1d1f2b, acc: 0x9aa4c4, pat: 'homing', tip: 'טילים מתבייתים ומגן כחול – כשהמגן דולק אי אפשר לפגוע בו' },
   { name: 'הליצן המכני',    icon: '🤡', hp: 24, col: 0xd81b9a, acc: 0x22e6ff, pat: 'mix',    tip: 'כל ההתקפות יחד, מהר יותר, וגם מגן' },
