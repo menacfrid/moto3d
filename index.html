@@ -140,7 +140,7 @@
   .pickOpts span { opacity: .8; margin-inline-end: 4px; }
   .po { cursor: pointer; color: #fff; font: inherit; font-size: 13px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); border-radius: 9px; padding: 4px 10px; margin: 0 2px; }
   .po.on { background: rgba(168,85,247,.45); border-color: #c084fc; font-weight: 800; }
-  #abil { cursor: pointer; pointer-events: auto; position: fixed; left: 16px; bottom: 96px; z-index: 5; color: #fff; font: 700 15px system-ui, sans-serif; background: rgba(10,14,24,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 7px 12px; direction: rtl; }
+  #abil { cursor: pointer; pointer-events: auto; position: fixed; left: 16px; bottom: 200px; z-index: 5; color: #fff; font: 700 15px system-ui, sans-serif; background: rgba(10,14,24,.6); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 7px 12px; direction: rtl; }
   #abil b { color: #7dff7a; } #abil small { color: #ffd166; font-size: 15px; }
   .pickRow { margin: 10px 0 4px; font-weight: 800; }
   .pickGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -164,6 +164,18 @@
   .pips i { width: 22px; height: 8px; border-radius: 3px; background: rgba(255,255,255,.15); }
   .pips i.on { background: #facc15; }
   #err { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #111; font-size: 20px; text-align: center; padding: 20px; }
+
+  /* 🎨 עיצוב צבעוני למסכים */
+  .card { background: linear-gradient(160deg, rgba(40,22,88,.94), rgba(12,36,84,.94) 55%, rgba(8,58,78,.94)) !important; border: 2px solid rgba(255,255,255,.22) !important; box-shadow: 0 0 0 3px rgba(168,85,247,.35), 0 24px 70px rgba(0,0,0,.6) !important; }
+  .card h1, .card h2, #pickTitle { color: #ffd23d !important; text-shadow: 0 2px 0 #c2410c, 0 0 18px rgba(255,122,89,.7); }
+  .btn { background: linear-gradient(180deg, #ff9a3d, #ff5a5f) ; box-shadow: 0 6px 0 #b8323a, 0 10px 22px rgba(255,90,95,.35); transition: transform .08s, filter .15s; }
+  .btn:hover { filter: brightness(1.12); transform: translateY(-2px); } .btn:active { transform: translateY(3px); }
+  .btn.gold { background: linear-gradient(180deg, #ffe066, #f5a524); box-shadow: 0 6px 0 #b87410, 0 10px 22px rgba(245,165,36,.35); }
+  .btn.green { background: linear-gradient(180deg, #5ee08a, #16a34a); box-shadow: 0 6px 0 #0f6b32; }
+  .pv { background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03)) !important; transition: transform .1s, border-color .15s; }
+  .pv:hover { transform: translateY(-3px) scale(1.03); border-color: #ffd23d !important; } .pv.on { border-color: #a855f7 !important; box-shadow: 0 0 18px rgba(168,85,247,.7); }
+  @media (max-height: 760px) { #pickPrev { height: 104px !important; width: 230px !important; } }
+  #pick { background: radial-gradient(ellipse at 50% 0%, rgba(90,40,160,.95), rgba(8,12,30,.96) 70%) !important; }
 </style>
 <!-- Three.js נטען מ-CDN -->
 <script type="importmap">
@@ -261,6 +273,7 @@
 <!-- בחירת כלי רכב לפני כל שלב -->
 <div id="pick" class="overlay hidden"><div class="card wide">
   <h2 id="pickTitle">🚦 בחר כלי רכב</h2><p class="sub" id="pickSub"></p>
+  <canvas id="pickPrev" style="display:block;margin:4px auto 10px;width:330px;max-width:90%;height:150px;border-radius:16px;border:1px solid rgba(255,255,255,.18)"></canvas>
   <div id="pickRows"></div>
   <div class="pickOpts" id="pickOpts"></div>
   <button class="btn green" id="pickGo">🏁 התחל</button>
@@ -527,10 +540,12 @@ const VERT_FLAG = new Set(['paris', 'rome', 'venice', 'toronto']);
 const flagHTML = c => { const [a, b, d] = c.fc; return `<span class="flg" style="background:linear-gradient(${VERT_FLAG.has(c.id) ? 90 : 180}deg,${a} 0 33.3%,${b} 33.3% 66.6%,${d} 66.6%)"></span>`; };
 const worldOf = n => { const i = Math.floor((n - 1) / STG); return { idx: i % WORLDS.length, num: i % WORLDS.length + 1, round: Math.floor(i / WORLDS.length) + 1, stage: (n - 1) % STG + 1, first: i * STG + 1, ...WORLDS[i % WORLDS.length] }; };
 
+TOD.dawn = { ...TOD.sunset, label: 'זריחה', top: 0x4f8fdc, hor: 0xffc9a0, sunCol: 0xffe2c0, exp: (TOD.sunset.exp || 0.95) * 1.06, sunI: (TOD.sunset.sunI || 2) * 1.15, hemiI: (TOD.sunset.hemiI || 0.4) * 1.2 };
 function envFor(n) {
   const city = cityOf(n), k = (n - 1) % STG, sky = k === 5, sea = k === 4 && !city.coaster, round = Math.floor((n - 1) / (WORLDS.length * STG)) + 1;
   let tod = city.tod;
-  if (round > 1) tod = city.tod2 || (tod === 'day' ? 'night' : tod === 'sunset' ? 'day' : tod);   // בסבב השני – שעה אחרת ביום
+  if (tod !== 'neon' && !city.coaster) tod = ['dawn', 'day', 'sunset', 'night', 'day', 'sunset'][k];   // 🌅 שעה אחרת ביום לכל שלב בעולם
+  if (round > 1) tod = city.tod2 || (tod === 'day' ? 'night' : tod === 'sunset' ? 'day' : tod === 'dawn' ? 'sunset' : tod);   // בסבב השני – שעה אחרת ביום
   return { theme: city.theme, sea, sky, tod, city };
 }
 
@@ -2914,7 +2929,8 @@ function buildWorld(n, cfg) {
   if (cfg.sky) buildSky();                                        // ✈️ טבעות ועננים
   buildSpecials(env);                                              // ⭐ הקטעים הייחודיים לערים
   buildSpecials2();
-  buildProps(cfg);                                                // 🏙️ רהיטי רחוב
+  buildProps(cfg);
+  buildLife(cfg);                                                 // 👥 קהל, 🌳 צמחייה, 🌧️ שלוליות, 🗺️ מפה קטנה                                                // 🏙️ רהיטי רחוב
   buildHazards(env);
   buildTrains(env);
   buildInferno(env);
@@ -5383,7 +5399,8 @@ function makeVehicle(b, kind) {
   const root = new THREE.Group(); root.rotation.order = 'YXZ';
   const lean = new THREE.Group(); root.add(lean);
   const tp = new THREE.Group(); lean.add(tp);
-  const add = (parent, geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; parent.add(m); return m; };
+  const rnd = gfx().wx;                                               // 🟣 כלים עגולים וחלקים (לא באיכות "חלקה")
+  const add = (parent, geo, mat, x, y, z, rx = 0) => { if (rnd) geo = roundBoxGeo(geo) || geo; const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; parent.add(m); return m; };
   let wheels = [], steerW = [], rotors = [], cp = null, bars = null, eye, domeRef = null, wingY = 1.3;
   const body = kind === 'bike' ? bodyOf(b) : null;
   if (body && body !== 'car') {
@@ -7461,7 +7478,9 @@ function setupLevel(n) {
   CFG.WALK = sky ? 27 : 19; CFG.BLD = sky ? 27.3 : 19.3;
   applyGfx();
   applyTOD(game.env.tod, game.env.sea);
+  applyMood(game.cfg);
   applyWeather();
+  lifeReset();
   buildWorld(n, game.cfg);
   ensureMeshes();
   game.profile = buildProfile(game.cfg);
@@ -7599,7 +7618,7 @@ function auraStep(dt) {
   for (const w of waves) if (w.t > 0) { w.t -= dt; const u = 1 - w.t / 0.6; w.m.scale.set(1 + w.r * u, 1, 1 + w.r * u); w.m.material.opacity = 0.9 * (1 - u); if (w.t <= 0) w.m.visible = false; }
 }
 function fxStep(dt) {
-  auraStep(dt);
+  auraStep(dt); lifeStep(dt);
   fireFx.update(dt); smokeFx.update(dt);
   for (const b of blasts) if (b.t > 0) { b.t -= dt; const u = 1 - b.t / 0.45; b.m.scale.setScalar(b.size * (0.6 + 3.6 * u)); b.m.material.opacity = 0.9 * (1 - u); if (b.t <= 0) b.m.visible = false; }
   if (!gfx().wx || game.state !== 'racing') return;
@@ -7678,6 +7697,209 @@ function buildProps(cfg) {
 }
 
 /* =========================================================
+   🎨 שדרוג מראה 3: כלים מעוגלים, קהל, ציפורים ומטוסים, צמחייה, שלוליות, סימני צמיגים, אלומות פנסים,
+   אווירה לכל עולם, מפה קטנה, מד מהירות עגול, כדור הארץ לפני כל מסלול ותצוגת כלי מסתובב במסך הבחירה
+   ========================================================= */
+// --- תיבה מעוגלת: כל חלקי הכלים נבנים מתיבות; כאן הפינות והקצוות מתעגלים (לא באיכות "חלקה")
+const _rbCache = new Map();
+function roundBoxGeo(geo) {
+  const q = geo.parameters; if (!q || geo.type !== 'BoxGeometry') return null;
+  const w = q.width, h = q.height, d = q.depth, m = Math.min(w, h, d); if (m < 0.1) return null;
+  geo.computeBoundingBox(); const bb = geo.boundingBox;
+  if (Math.abs(bb.max.x - w / 2) > 1e-3 || Math.abs(bb.min.x + w / 2) > 1e-3 || Math.abs(bb.max.y - h / 2) > 1e-3 || Math.abs(bb.max.z - d / 2) > 1e-3 || Math.abs(bb.min.y + h / 2) > 1e-3 || Math.abs(bb.min.z + d / 2) > 1e-3) return null;   // תיבה שסובבה/הוזזה – לא נוגעים
+  const key = [w, h, d].map(v => v.toFixed(3)).join('|'); let g = _rbCache.get(key); if (g) return g;
+  const r = Math.min(m * 0.34, 0.24), hs = [w / 2, h / 2, d / 2]; g = new THREE.BoxGeometry(w, h, d, 3, 3, 3);
+  const P = g.attributes.position, N = g.attributes.normal, v = [0, 0, 0], c = [0, 0, 0];
+  for (let i = 0; i < P.count; i++) {
+    v[0] = P.getX(i); v[1] = P.getY(i); v[2] = P.getZ(i); let L = 0;
+    for (let a = 0; a < 3; a++) { const u = v[a] / hs[a]; v[a] = Math.abs(u) < 0.5 ? Math.sign(u) * (hs[a] - r) : Math.sign(u) * hs[a]; c[a] = clamp(v[a], -(hs[a] - r), hs[a] - r); L += (v[a] - c[a]) ** 2; }
+    L = Math.sqrt(L); if (L < 1e-6) continue;
+    const n = [(v[0] - c[0]) / L, (v[1] - c[1]) / L, (v[2] - c[2]) / L];
+    P.setXYZ(i, c[0] + n[0] * r, c[1] + n[1] * r, c[2] + n[2] * r); N.setXYZ(i, n[0], n[1], n[2]);
+  }
+  _rbCache.set(key, g); return g;
+}
+// --- 🌍 אווירה וצבעים משלו לכל עולם (מעל שעת היום של השלב)
+const MOODS = [{ top: 0x1f7ff0, hor: 0xcfe8ff, k: .35 }, { top: 0x4a86c0, hor: 0xf6d79a, k: .5 }, { top: 0x6a7fe0, hor: 0xffc8dc, k: .5 }, { top: 0x1f9a7a, hor: 0xc4f0b8, k: .5 }, { top: 0x6f86c8, hor: 0xe9dcf6, k: .45 }, { top: 0x8a3fe0, hor: 0xffb0ec, k: .55 }];
+function applyMood(cfg) {
+  const M = MOODS[worldOf(cfg.n).idx % MOODS.length], t = game.tod; if (!t || t.night > 0.5 || !M) return;
+  const c = new THREE.Color();
+  skyU.top.value.lerp(c.setHex(M.top), M.k); skyU.hor.value.lerp(c.setHex(M.hor), M.k);
+  scene.fog.color.lerp(c.setHex(M.hor), M.k); hemi.color.lerp(c.setHex(M.hor), M.k * 0.5);
+}
+// --- 🏙️ חיים בעיר: קהל מעודד, עצים ופרחים, שלוליות בגשם; 🗺️ הכנת המפה הקטנה
+const life = { crowd: [], skid: null, skidI: 0, puddles: [], mini: null };
+const FOLIAGE = [[0x3f9a3f, 0x5fb84a], [0x6f8f3a, 0x9aa84a], [0xff9ec4, 0xffc4dc], [0x1f7a3a, 0x2f9a4a], [0xd98a2a, 0x7fae3a], [0xff6fd0, 0x6fe0ff]];
+function lifeBlocked(s) { return TR.skip.some(([a, b]) => s > a - 14 && s < b + 14) || (TR.narrow || []).some(z => s > z.s0 - 70 && s < z.s1 + 40) || TR.indoors.some(I => s > I.s0 - 20 && s < I.s1 + 20) || !!forkAt(s) || !!canalAt(s); }
+function buildLife(cfg) {
+  const env = cfg.env; life.crowd = []; life.puddles = []; buildMini();
+  if (!gfx().wx) return;
+  const cube = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), wi = worldOf(cfg.n).idx % 6;
+  const inst = (geo, mat, list, cols) => { if (!list.length) return null; const m = new THREE.InstancedMesh(geo, mat, list.length); const c = new THREE.Color();
+    list.forEach((mx, i) => { m.setMatrixAt(i, mx); if (cols) m.setColorAt(i, c.setHex(cols[i])); }); m.frustumCulled = false; world.add(m); return m; };
+  if (game.wx === 'rain' && !env.sea && !env.sky) {                    // 🌧️ כביש רטוב ומבריק + שלוליות שמשקפות את השמיים
+    world.traverse(o => { const m = o.material; if (m && m.map && m.side === THREE.DoubleSide && m.roughness >= 0.8) { m.roughness = 0.3; m.metalness = 0.35; } });
+    const L = []; let k = 0;
+    for (let s = TR.startS + 40; s < TR.finishS - 30; s += 26 + (k * 37 % 23), k++) { if (lifeBlocked(s)) continue; const d = ((k * 53) % 17 - 8) * 0.8, p = trackPos(s, d), sc = 1.2 + (k % 4) * 0.5;
+      L.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x, 0.035, p.z), new THREE.Quaternion().setFromAxisAngle(Y_AXIS, p.h), new THREE.Vector3(sc, 1, sc * 1.7))); life.puddles.push({ s, d, r: sc * 1.3 }); }
+    inst(new THREE.CircleGeometry(1, 18).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1c2a33, metalness: 1, roughness: 0.03, transparent: true, opacity: 0.8, depthWrite: false }), L);
+  }
+  if (env.sea || env.sky || cfg.coaster) return;
+  // 👥 קהל: קבוצות צופים מאחורי המעקה, קופצים ומנופפים
+  const bodies = [[], []], heads = [[], []], bc = [[], []], hc = [[], []], shirts = [0xe63946, 0x1d4ed8, 0xffd23d, 0x22c55e, 0xffffff, 0xf97316, 0x9333ea, 0x06b6d4], skin = [0xf1c9a5, 0xd9a577, 0xa8714a, 0x7a4f30];
+  let k = 0;
+  for (let s0 = TR.startS + 30; s0 < TR.finishS - 20; s0 += 120, k++) {
+    const sd = k % 2 ? 1 : -1, n = s0 > TR.finishS - 160 || k === 0 ? 26 : 13;              // ביציע הזינוק והסיום – יותר קהל
+    for (let j = 0; j < n; j++) { const s = s0 + (j % 13) * 1.5, row = Math.floor(j / 13); if (lifeBlocked(s)) continue;
+      const p = trackPos(s, sd * (CFG.RAIL + 1.5 + row * 1.0)), gI = (j + k) % 2, a = p.h + sd * Math.PI / 2, h = 1.0 + ((j * 7 + k) % 5) * 0.06;
+      bodies[gI].push(mtx(p.x, 0.75 + row * 0.35, p.z, a, 0.42, h, 0.3)); heads[gI].push(mtx(p.x, 1.5 + row * 0.35 + (h - 1), p.z, a, 0.2, 0.2, 0.2));
+      bc[gI].push(shirts[(j * 5 + k * 3) % shirts.length]); hc[gI].push(skin[(j + k) % skin.length]); }
+  }
+  for (const gI of [0, 1]) { const g = new THREE.Group(); world.add(g); const a = inst(cube, new THREE.MeshStandardMaterial({ roughness: .8 }), bodies[gI], bc[gI]), b = inst(ball, new THREE.MeshStandardMaterial({ roughness: .7 }), heads[gI], hc[gI]);
+    if (a) { g.add(a); g.add(b); life.crowd.push(g); } }
+  // 🌳 צמחייה: שורות עצים בצבעי העולם וערוגות פרחים
+  const trunk = [], f1 = [], f2 = [], fl = [], flc = [], FC = FOLIAGE[wi], petals = [0xff4d6d, 0xffd23d, 0xffffff, 0xc77dff, 0xff8fab];
+  k = 0;
+  for (let s = TR.startS + 50; s < TR.finishS - 30; s += 23, k++) { if (lifeBlocked(s) || k % 5 === 4) continue;
+    const sd = k % 2 ? -1 : 1, p = trackPos(s, sd * (CFG.RAIL + 4.1)), sc = 0.85 + (k % 3) * 0.2;
+    if (k % 3) { trunk.push(mtx(p.x, 1.3 * sc, p.z, 0, 0.3, 2.6 * sc, 0.3)); f1.push(mtx(p.x, 3.3 * sc, p.z, k, 1.6 * sc, 1.5 * sc, 1.6 * sc)); f2.push(mtx(p.x + 0.5, 4.3 * sc, p.z - 0.3, k * 2, 1.1 * sc, 1.0 * sc, 1.1 * sc)); }
+    else for (let j = 0; j < 7; j++) { const q = trackPos(s + (j - 3) * 0.7, sd * (CFG.RAIL + 3.4 + (j % 2) * 0.5)); fl.push(mtx(q.x, 0.28, q.z, j, 0.32, 0.5, 0.32)); flc.push(petals[(j + k) % petals.length]); }
+  }
+  inst(cube, new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: .9 }), trunk); inst(ball, new THREE.MeshStandardMaterial({ color: FC[0], roughness: .85, flatShading: true }), f1);
+  inst(ball, new THREE.MeshStandardMaterial({ color: FC[1], roughness: .85, flatShading: true }), f2); inst(ball, new THREE.MeshStandardMaterial({ roughness: .7, flatShading: true }), fl, flc);
+}
+// --- 🐦 ציפורים ומטוסי נוסעים בשמיים, 🔦 אלומות פנסים בלילה, ⚫ סימני צמיגים
+const flocks = [0, 1, 2].map(i => { const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a, side: THREE.DoubleSide }); g.userData.w = [];
+  for (let j = 0; j < 7; j++) { const b = new THREE.Group(); b.position.set((j - 3) * 1.6, 0, -Math.abs(j - 3) * 1.4); for (const sd of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.35).translate(0.45 * sd, 0, 0).rotateX(-Math.PI / 2), mat); b.add(w); g.userData.w.push([w, sd]); } g.add(b); }
+  g.visible = false; scene.add(g); return { g, a: i * 2.1, r: 40 + i * 22, h: 26 + i * 9, sp: 0.16 + i * 0.05 }; });
+const liners = [0, 1].map(i => { const g = new THREE.Group(), wmat = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, metalness: .4, roughness: .4 });
+  const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  put(new THREE.CylinderGeometry(1.6, 1.6, 22, 10).rotateX(Math.PI / 2), wmat, 0, 0, 0); put(new THREE.BoxGeometry(26, 0.4, 4.5), wmat, 0, 0, 1); put(new THREE.BoxGeometry(9, 0.3, 2.4), wmat, 0, 0.4, -9.5); put(new THREE.BoxGeometry(0.4, 4, 3), new THREE.MeshStandardMaterial({ color: i ? 0xe63946 : 0x1d4ed8 }), 0, 2, -9.6);
+  put(new THREE.BoxGeometry(1.4, 1.4, 90), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0, -58);
+  g.visible = false; scene.add(g); return { g, x: 0, z: 0, h: 0, on: false }; });
+const beams = Array.from({ length: 16 }, () => { const m = new THREE.Mesh(new THREE.ConeGeometry(2.4, 13, 12, 1, true).rotateX(-Math.PI / 2).translate(0, 0, 6.5), new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false })); m.visible = false; scene.add(m); return m; });
+const SKID_N = 360, skidMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.26, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), SKID_N);
+skidMesh.frustumCulled = false; skidMesh.count = 0; scene.add(skidMesh);
+function lifeReset() { skidMesh.count = 0; life.skidI = 0; for (const f of flocks) f.g.visible = false; for (const l of liners) { l.g.visible = false; l.on = false; } for (const b of beams) b.visible = false; }
+function lifeStep(dt) {
+  const on = gfx().wx && ['racing', 'countdown', 'result'].includes(game.state), t = game.t, p = player, env = game.env;
+  for (let i = 0; i < life.crowd.length; i++) life.crowd[i].position.y = Math.abs(Math.sin(t * 5 + i * 1.6)) * 0.22;
+  const sky = on && !env.sky;
+  for (const f of flocks) { f.g.visible = sky; if (!sky) continue; f.a += f.sp * dt; f.g.position.set(p.x + Math.cos(f.a) * f.r, (p.y || 0) + f.h, p.z + Math.sin(f.a) * f.r); f.g.rotation.y = -f.a + Math.PI;
+    for (const [w, sd] of f.g.userData.w) w.rotation.z = sd * Math.sin(t * 9 + f.a * 5) * 0.7; }
+  for (let i = 0; i < liners.length; i++) { const l = liners[i]; l.g.visible = sky; if (!sky) continue;
+    if (!l.on || Math.hypot(l.x - p.x, l.z - p.z) > 900) { l.on = true; l.h = (i ? 1 : 2.2) + t * 0.01; l.x = p.x - Math.sin(l.h) * 800 + (i ? 200 : -250); l.z = p.z - Math.cos(l.h) * 800; }
+    l.x += Math.sin(l.h) * 70 * dt; l.z += Math.cos(l.h) * 70 * dt; l.g.position.set(l.x, 170 + i * 40, l.z); l.g.rotation.y = l.h; }
+  const night = on && game.tod && game.tod.night > 0.5 && !env.sky;
+  for (let i = 0; i < beams.length; i++) { const b = bikes[i], m = beams[i], v = night && b && !b.ttOff && !b.finished && !(b.isPlayer && game.cam === 'fp') && Math.abs(b.s - p.s) < 160; m.visible = !!v; if (v) { m.position.set(b.x + Math.sin(b.h) * 1.9, (b.y || 0) + 0.7, b.z + Math.cos(b.h) * 1.9); m.rotation.y = b.h; } }
+  if (!on || game.state !== 'racing' || env.sea || env.sky) return;
+  for (const b of bikes) {                                               // ⚫ סימני צמיגים בפניות חדות; 💨 אבק בנחיתה מקפיצה; 💦 התזה משלולית
+    if (b.ttOff || b.crashed > 0 || b.finished) continue;
+    const near = b.human || Math.abs(b.s - p.s) < 60, sp = Math.abs(b.speed);
+    if (near && b._air && !b.air && sp > 12) smokeFx.spawn(b.x, (b.y || 0) + 0.3, b.z, 4, 0.9, true, 0.8);
+    b._air = b.air;
+    if (!b.air && near && sp > 24 && Math.abs(b.steer) > 0.6 && !b.loop) for (const sd of [-1, 1]) {
+      const i = life.skidI++ % SKID_N, c = Math.cos(b.h), s = Math.sin(b.h);
+      skidMesh.setMatrixAt(i, mtx(b.x - s * 1.3 + c * sd * 0.8, (b.y || 0) + 0.03, b.z - c * 1.3 - s * sd * 0.8, b.h, 1, 1, 1)); skidMesh.count = Math.min(SKID_N, Math.max(skidMesh.count, i + 1)); skidMesh.instanceMatrix.needsUpdate = true; }
+    if (b.human && !b.air && sp > 18) for (const q of life.puddles) if (Math.abs(q.s - b.s) < q.r && Math.abs(q.d - b.d) < q.r) { spray.spawn(b.x, 0.2, b.z, 6, 0, 0, 5, [2, 6]); break; }
+  }
+}
+// --- 🗺️ מפה קטנה של המסלול + ⏲️ מד מהירות עגול עם מחוג
+function buildMini() {
+  let cv = $('mini'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'mini'; cv.width = cv.height = 300; cv.style.cssText = 'position:absolute;right:18px;bottom:18px;width:150px;height:150px;border-radius:16px;background:rgba(10,14,24,.55);border:1px solid rgba(255,255,255,.18)'; $('hud').appendChild(cv); }
+  const pts = [], n = 260; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i <= n; i++) { const p = trackPos(TR.startS + (TR.finishS - TR.startS) * i / n, 0); pts.push(p); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+  const sc = 250 / Math.max(x1 - x0, z1 - z0, 1), ox = 150 - (x0 + x1) / 2 * sc, oz = 150 - (z0 + z1) / 2 * sc, bg = document.createElement('canvas'); bg.width = bg.height = 300;
+  const g = bg.getContext('2d'); g.lineJoin = g.lineCap = 'round';
+  for (const [w, col] of [[11, 'rgba(0,0,0,.55)'], [6, '#e8eef6']]) { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x * sc + ox, p.z * sc + oz) : g.moveTo(p.x * sc + ox, p.z * sc + oz)); g.stroke(); }
+  const e = pts[n]; g.fillStyle = '#22c55e'; g.beginPath(); g.arc(pts[0].x * sc + ox, pts[0].z * sc + oz, 7, 0, 7); g.fill(); g.font = '22px sans-serif'; g.fillText('🏁', e.x * sc + ox - 11, e.z * sc + oz + 8);
+  life.mini = { cv, bg, sc, ox, oz, f: 0 };
+}
+function miniStep() {
+  const M = life.mini; if (!M || (M.f++ & 1)) return;
+  const g = M.cv.getContext('2d'); g.clearRect(0, 0, 300, 300); g.drawImage(M.bg, 0, 0);
+  const dot = (b, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(b.x * M.sc + M.ox, b.z * M.sc + M.oz, r, 0, 7); g.fill(); };
+  for (const b of bikes) if (!b.human && !b.ttOff && !b.finished) dot(b, 4.5, b.fast ? '#fb923c' : '#94a3b8');
+  if (BOSS && BOSS.on) { const q = trackPos(BOSS.s, 0); dot(q, 9, '#ef4444'); }
+  if (player2.p2) dot(player2, 8, '#38bdf8');
+  dot(player, 10, '#fff'); dot(player, 7, '#a855f7');
+}
+function gaugeInit() {
+  const el = $('speedo'); if (!el || $('gNeedle')) return;
+  let ticks = ''; for (let k = 0; k <= 8; k++) { const a = (-210 + k * 30) * Math.PI / 180, r1 = k % 2 ? 50 : 46; ticks += `<line x1="${70 + Math.cos(a) * r1}" y1="${70 + Math.sin(a) * r1}" x2="${70 + Math.cos(a) * 57}" y2="${70 + Math.sin(a) * 57}" stroke="#fff" stroke-width="${k % 2 ? 1.5 : 3}" opacity=".8"/>`;
+    if (!(k % 2)) ticks += `<text x="${70 + Math.cos(a) * 36}" y="${74 + Math.sin(a) * 36}" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="middle">${k * 50}</text>`; }
+  el.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 140 112" style="display:block;width:150px;margin:0 auto -16px"><path d="M 20.6 98.5 A 57 57 0 1 1 119.4 98.5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7" stroke-linecap="round"/><path id="gArc" d="M 20.6 98.5 A 57 57 0 1 1 119.4 98.5" fill="none" stroke="url(#gGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="239" stroke-dashoffset="239"/><defs><linearGradient id="gGrad"><stop offset="0" stop-color="#22c55e"/><stop offset=".6" stop-color="#facc15"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>${ticks}<g id="gNeedle" style="transform-origin:70px 70px;transition:transform .12s linear"><polygon points="70,66 122,70 70,74" fill="#ff3b3b"/></g><circle cx="70" cy="70" r="7" fill="#f8fafc"/></svg>`);
+}
+function gaugeStep(kmh) { const n = $('gNeedle'); if (!n) return; const u = clamp(kmh / 400, 0, 1); n.style.transform = `rotate(${-210 + u * 240}deg)`; $('gArc').style.strokeDashoffset = 239 * (1 - u); miniStep();
+  let f = $('spdfx'); if (!f) { f = document.createElement('div'); f.id = 'spdfx'; f.style.cssText = 'position:fixed;inset:-20%;pointer-events:none;z-index:1;opacity:0;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0 3.4deg,rgba(255,255,255,.5) 3.4deg 3.7deg);-webkit-mask:radial-gradient(circle,transparent 36%,#000 78%);mask:radial-gradient(circle,transparent 36%,#000 78%)'; document.body.appendChild(f); }
+  const k = gfx().wx && game.state === 'racing' ? clamp((kmh - 190) / 170, 0, 1) : 0; f.style.opacity = k * 0.55; if (k > 0) f.style.transform = `rotate(${(game.t * 140) % 360}deg)`; }
+// --- 🌍 כדור הארץ לפני כל מסלול: מסתובב אל הארץ ומתקרב אליה
+const GEO = { nyc: [-74, 40.7], rio: [-43.2, -22.9], vegas: [-115.1, 36.2], toronto: [-79.4, 43.7], sf: [-122.4, 37.8], cairo: [31.2, 30], dubai: [55.3, 25.2], istanbul: [29, 41], marrakech: [-8, 31.6], telaviv: [34.8, 32.1], agra: [78, 27.2], beijing: [116.4, 39.9], tokyo: [139.7, 35.7], singapore: [103.8, 1.35], sydney: [151.2, -33.9], amazon: [-60, -3.1], yucatan: [-89, 20.7], congo: [18, -1], angkor: [103.9, 13.4], borneo: [114, 1], paris: [2.35, 48.9], london: [-0.1, 51.5], rome: [12.5, 41.9], moscow: [37.6, 55.8], venice: [12.3, 45.4] };
+const LANDS = [
+  [[-168,66],[-156,71],[-125,70],[-95,72],[-80,73],[-62,60],[-55,52],[-66,44],[-76,35],[-81,25],[-90,30],[-97,26],[-97,18],[-88,16],[-83,9],[-78,8],[-92,15],[-105,20],[-112,30],[-118,34],[-124,42],[-125,49],[-135,58],[-152,59],[-165,55]],
+  [[-78,8],[-72,12],[-62,10],[-52,5],[-50,0],[-35,-6],[-39,-14],[-41,-22],[-48,-26],[-55,-34],[-63,-40],[-66,-46],[-69,-53],[-74,-51],[-73,-40],[-71,-30],[-70,-18],[-77,-12],[-81,-5],[-80,1]],
+  [[-17,21],[-16,12],[-8,5],[5,5],[9,4],[9,-1],[13,-6],[12,-17],[15,-27],[18,-34],[26,-34],[33,-26],[36,-19],[40,-15],[40,-3],[51,11],[43,12],[38,18],[34,27],[32,31],[20,31],[10,34],[10,37],[-6,36],[-10,30]],
+  [[-9,37],[-9,43],[-1,44],[-5,48],[2,51],[8,54],[8,57],[5,59],[6,62],[14,66],[25,71],[40,67],[44,66],[60,69],[60,55],[50,46],[40,47],[37,45],[28,41],[23,37],[21,40],[19,42],[16,41],[16,38],[12,44],[8,44],[3,43],[0,39],[-5,36]],
+  [[60,69],[75,72],[105,77],[140,73],[170,69],[180,66],[170,60],[160,53],[142,52],[135,44],[128,38],[122,31],[121,25],[110,21],[108,12],[105,9],[100,13],[99,8],[103,2],[98,8],[94,17],[90,22],[80,15],[77,8],[73,18],[67,25],[57,26],[52,16],[43,13],[35,28],[36,36],[28,41],[37,45],[40,47],[50,46],[60,55]],
+  [[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-27],[150,-37],[144,-38],[135,-34],[129,-32],[116,-34]],
+  [[-45,60],[-22,70],[-20,80],[-60,82],[-70,77],[-55,68]], [[130,32],[135,34],[140,36],[142,40],[141,45],[139,38]], [[-5,50],[1,51],[0,54],[-3,58],[-6,57],[-4,54]], [[109,1],[113,-3],[117,-1],[118,5],[115,6]], [[95,5],[105,-5],[115,-8],[106,-7],[98,1]], [[44,-13],[50,-15],[47,-25],[44,-22]],
+];
+const globe = { t: 9, geo: null, name: '', sub: '' };
+function globeStart(n) {
+  const c = cityOf(n), W = worldOf(n), base = CITIES[(W.idx * 5) % CITIES.length];
+  globe.geo = GEO[c.id] || (c.sky && base && GEO[base.id]) || null; globe.name = c.name; globe.sub = `${W.icon} עולם ${W.num} – ${W.name}`; globe.t = 0; globe.flag = c.flag || '';
+  let cv = $('globe'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'globe'; cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;display:none'; document.body.appendChild(cv); }
+}
+const GLOBE_T = 2.9;
+function globeStep(dt) {
+  const cv = $('globe'); if (!cv) return;
+  if (globe.t >= GLOBE_T || game.state !== 'countdown') { if (cv.style.display !== 'none') cv.style.display = 'none'; globe.t = 9; return; }
+  globe.t += dt; cv.style.display = '';
+  const W = cv.width = Math.round(innerWidth / 1.5), H = cv.height = Math.round(innerHeight / 1.5), g = cv.getContext('2d'), t = globe.t, ez = x => x * x * (3 - 2 * x);
+  const tgt = globe.geo || [10, 20], u = ez(clamp(t / 1.5, 0, 1)), z = ez(clamp((t - 1.5) / 1.0, 0, 1)), fade = clamp((GLOBE_T - t) / 0.35, 0, 1);
+  const lon0 = (tgt[0] - 150 * (1 - u)) * Math.PI / 180, lat0 = (tgt[1] * u + 12 * (1 - u)) * Math.PI / 180, R = Math.min(W, H) * 0.3 * (1 + z * (globe.geo ? 4.5 : 0.4)), cx = W / 2, cy = H / 2;
+  cv.style.opacity = fade; g.fillStyle = '#050816'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { const sx = (i * 9301 % 1000) / 1000 * W, sy = (i * 4973 % 1000) / 1000 * H; g.globalAlpha = 0.3 + (i % 5) * 0.14; g.fillRect(sx, sy, 2, 2); } g.globalAlpha = 1;
+  const proj = (lo, la) => { lo = lo * Math.PI / 180 - lon0; la = la * Math.PI / 180; const cc = Math.sin(lat0) * Math.sin(la) + Math.cos(lat0) * Math.cos(la) * Math.cos(lo);
+    let x = Math.cos(la) * Math.sin(lo), y = Math.cos(lat0) * Math.sin(la) - Math.sin(lat0) * Math.cos(la) * Math.cos(lo);
+    if (cc < 0) { const L = Math.hypot(x, y) || 1; x /= L; y /= L; } return [cx + x * R, cy - y * R, cc]; };
+  const gr = g.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.1, cx, cy, R); gr.addColorStop(0, '#4fb4ff'); gr.addColorStop(0.7, '#1d6fd8'); gr.addColorStop(1, '#0b3a8a');
+  g.shadowColor = '#5cc8ff'; g.shadowBlur = 40; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.shadowBlur = 0;
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+  for (const poly of LANDS) { const P = poly.map(q => proj(q[0], q[1])); if (!P.some(q => q[2] > 0)) continue; g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = '#3fae5a'; g.fill(); g.strokeStyle = '#2b8a45'; g.lineWidth = 2; g.stroke(); }
+  const sh = g.createRadialGradient(cx - R * 0.4, cy - R * 0.4, R * 0.2, cx, cy, R * 1.05); sh.addColorStop(0, 'rgba(255,255,255,.12)'); sh.addColorStop(0.75, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,30,.55)'); g.fillStyle = sh; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore();
+  if (globe.geo && u > 0.6) { const q = proj(tgt[0], tgt[1]), pr = 7 + Math.sin(t * 10) * 2; g.fillStyle = '#ff3b3b'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(q[0], q[1], pr, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 0.5; g.beginPath(); g.arc(q[0], q[1], pr + 10 + (t * 40 % 20), 0, 7); g.stroke(); g.globalAlpha = 1; }
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 12; g.font = `900 ${Math.round(H * 0.075)}px system-ui,sans-serif`; g.fillText(globe.name, cx, H * 0.14);
+  g.font = `700 ${Math.round(H * 0.036)}px system-ui,sans-serif`; g.fillStyle = '#ffd166'; g.fillText(globe.sub, cx, H * 0.2); g.shadowBlur = 0;
+}
+// --- 🔄 תצוגת הכלי הנבחר בתלת-ממד, מסתובב, במסך הבחירה
+const pv = { scene: null, cam: null, mesh: null, key: '', want: null };
+function pickPreviewSet(id) { pv.want = id; }
+function pickPreviewStep(dt) {
+  const cv = $('pickPrev'); if (!cv || !pickOpen() || !gfx().wx) return;
+  try {
+    if (!pv.scene) { pv.scene = new THREE.Scene(); pv.scene.background = new THREE.Color(0x141c33); pv.scene.environment = scene.environment; pv.scene.add(new THREE.HemisphereLight(0xffffff, 0x334466, 1.1)); const dl = new THREE.DirectionalLight(0xffffff, 2.4); dl.position.set(4, 8, 6); pv.scene.add(dl);
+      const fl = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.6, 0.25, 40), new THREE.MeshStandardMaterial({ color: 0x27345c, metalness: .6, roughness: .35 })); fl.position.y = -0.13; pv.scene.add(fl); pv.cam = new THREE.PerspectiveCamera(32, 2.2, 0.1, 100); }
+    const ps = pickSet(), env = envFor(pickN), id = pv.want && ps.list.some(v => v.id === pv.want) ? pv.want : validBody(Records.data[ps.keys[0][0]], ps.keys[0][1], ps.list), key = pickN + '|' + id + '|' + Records.data.model;
+    if (pv.key !== key) {
+      pv.key = key; if (pv.mesh) { pv.scene.remove(pv.mesh.root); disposeVehicle(pv.mesh); pv.mesh = null; }
+      const i0 = ps.list.findIndex(v => v.id === id), i = i0 === 0 ? ps.list.length : i0, b = bikes[i]; if (!b) return;
+      const oe = game.env, oc = b.color; game.env = env; b.color = currentModel().color;
+      try { pv.mesh = makeVehicle(b, env.sea ? 'boat' : 'bike'); } finally { game.env = oe; b.color = oc; }
+      pv.mesh.root.position.set(0, 0, 0); pv.mesh.root.visible = true; pv.scene.add(pv.mesh.root);
+    }
+    if (!pv.mesh) return;
+    pv.mesh.root.rotation.y += dt * 0.9; for (const [r, ax] of pv.mesh.rotors || []) r.rotation[ax] += dt * 14;
+    const w = 330, h = 150, pr = renderer.getPixelRatio(), dom = renderer.domElement; if (dom.width < w * pr || dom.height < h * pr) return;
+    pv.cam.aspect = w / h; pv.cam.position.set(0, 2.8, 8.2); pv.cam.lookAt(0, 0.9, 0); pv.cam.updateProjectionMatrix();
+    renderer.setScissorTest(true); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.render(pv.scene, pv.cam);
+    if (cv.width !== Math.round(w * pr)) { cv.width = Math.round(w * pr); cv.height = Math.round(h * pr); }
+    cv.getContext('2d').drawImage(dom, 0, dom.height - h * pr, w * pr, h * pr, 0, 0, cv.width, cv.height);
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+  } catch (e) { renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); cv.style.display = 'none'; }
+}
+
+/* =========================================================
    👹 בוס בסוף כל עולם (בשלב התעופה): דמות ענקית עם פס חיים, שונה וקשה יותר בכל עולם.
    חייבים להביס אותו (טילים – Space, תותח, פגז) לפני קו הסיום; הוא יורה כדורי אש שצריך להתחמק מהם.
    ========================================================= */
@@ -7699,25 +7921,27 @@ function buildBossMesh(wi, D) {
   const put = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); return m; };
   const box = (w, h, d, mat, x, y, z, rx, ry, rz) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, rx, ry, rz), ball = (r, mat, x, y, z) => put(new THREE.IcosahedronGeometry(r, 1), mat, x, y, z);
   const cone = (r, h, mat, x, y, z, rx, ry, rz) => put(new THREE.ConeGeometry(r, h, 8), mat, x, y, z, rx, ry, rz), eyes = (x, y, z, r = .45) => { ball(r, eye, -x, y, z); ball(r, eye, x, y, z); };
-  g.userData.spin = [];
+  g.userData.spin = []; const A = g.userData.anim = [], an = (m, ax, amp, sp, ph = 0) => { A.push({ m, ax, amp, sp, ph, base: m.rotation[ax] }); return m; };
+  const pivot = (x, y, z, f) => { const o = new THREE.Group(); o.position.set(x, y, z); g.add(o); const og = g; f(o); return o; };
   if (wi === 0) {                                                       // 🦅 נשר הפלדה
     box(3, 2.6, 6, body, 0, 0, 0); ball(1.7, acc, 0, 1.2, 3.4).scale.set(1, 1, 1.1); cone(.7, 2, dark, 0, .9, 5.2, Math.PI / 2); eyes(.8, 1.7, 4.5);
-    for (const sd of [-1, 1]) { box(7.5, .5, 3.4, body, sd * 5, .4, 0, 0, 0, sd * .18); box(4, .35, 2.2, acc, sd * 9.6, 1.3, -.4, 0, 0, sd * .4); cone(.5, 1.6, acc, sd * 1, -1.9, 1, Math.PI); }
+    for (const sd of [-1, 1]) { const wg = new THREE.Group(); wg.position.set(sd * 1.4, .4, 0); g.add(wg); const w1 = box(7.5, .5, 3.4, body, sd * 3.8, 0, 0), w2 = box(4, .35, 2.2, acc, sd * 8.6, .5, -.4, 0, 0, sd * .25); wg.add(w1); wg.add(w2); an(wg, 'z', .45 * sd, 5); cone(.5, 1.6, acc, sd * 1, -1.9, 1, Math.PI); }
     box(2.6, .4, 3, acc, 0, .3, -4.2);
   } else if (wi === 1) {                                                // 🦂 עקרב המדבר
     box(4.2, 1.8, 6.5, body, 0, 0, 0); ball(1.9, body, 0, .3, 4); eyes(.8, 1.1, 5.2);
-    for (const sd of [-1, 1]) { box(1, 1, 5, acc, sd * 3.6, 0, 4.5, 0, sd * -.35); box(2.2, 1.3, 2.6, acc, sd * 4.6, 0, 7.4); for (let k = 0; k < 3; k++) box(3.4, .4, .5, dark, sd * 3.6, -.6, -2 + k * 2, 0, 0, sd * -.5); }
-    for (let k = 0; k < 5; k++) ball(1.25 - k * .1, body, 0, 1.2 + k * 1.7, -3.6 - Math.sin(k * .7) * 2 + k * .5); cone(.7, 2.4, acc, 0, 9.4, -2.2, 1.2);
+    for (const sd of [-1, 1]) { box(1, 1, 5, acc, sd * 3.6, 0, 4.5, 0, sd * -.35); an(box(2.2, 1.3, 2.6, acc, sd * 4.6, 0, 7.4), 'y', .5 * sd, 4); for (let k = 0; k < 3; k++) box(3.4, .4, .5, dark, sd * 3.6, -.6, -2 + k * 2, 0, 0, sd * -.5); }
+    for (let k = 0; k < 5; k++) ball(1.25 - k * .1, body, 0, 1.2 + k * 1.7, -3.6 - Math.sin(k * .7) * 2 + k * .5); an(cone(.7, 2.4, acc, 0, 9.4, -2.2, 1.2), 'x', .5, 3);
   } else if (wi === 2) {                                                // 🐉 דרקון האש
     for (let k = 0; k < 7; k++) { ball(2 - k * .17, k % 2 ? acc : body, Math.sin(k * .9) * 1.6, Math.cos(k * .8) * .9, 2 - k * 2.6); cone(.5, 1.4, acc, Math.sin(k * .9) * 1.6, 2 + Math.cos(k * .8) * .9 - k * .15, 2 - k * 2.6); }
-    box(3, 2.4, 3.6, body, 0, .4, 4.6); box(2.2, 1, 2.4, acc, 0, -.3, 6.8); eyes(1, 1.5, 6); for (const sd of [-1, 1]) { cone(.35, 2.2, acc, sd * 1.1, 2.6, 3.8, -.5); box(6, .3, 3.4, acc, sd * 4.6, 1.2, -1, 0, 0, sd * .35); }
+    box(3, 2.4, 3.6, body, 0, .4, 4.6); box(2.2, 1, 2.4, acc, 0, -.3, 6.8); eyes(1, 1.5, 6); for (const sd of [-1, 1]) { cone(.35, 2.2, acc, sd * 1.1, 2.6, 3.8, -.5); const wg = new THREE.Group(); wg.position.set(sd * 1.6, 1.2, -1); g.add(wg); wg.add(box(6, .3, 3.4, acc, sd * 3, 0, 0)); an(wg, 'z', .55 * sd, 4.5); }
+    an(box(2.2, .5, 2.2, dark, 0, -1.1, 6.6), 'x', .35, 6);
   } else if (wi === 3) {                                                // 🦍 גורילת הג׳ונגל
     box(6, 5.5, 4, body, 0, 0, 0); ball(2.1, body, 0, 4.2, .8); box(2.2, 1.3, 1, acc, 0, 3.6, 2.5); eyes(.75, 4.7, 2.6, .4); box(4.4, 2.2, .6, acc, 0, .6, 2.1);
-    for (const sd of [-1, 1]) { box(2.2, 6.5, 2.4, body, sd * 4.4, -.6, .6, .5, 0, sd * .25); ball(1.8, dark, sd * 5.4, -3.6, 2.6); box(2.2, 3.4, 2.4, body, sd * 1.7, -4.4, 0); }
+    for (const sd of [-1, 1]) { const ag = new THREE.Group(); ag.position.set(sd * 4.2, 2.4, .4); g.add(ag); ag.add(box(2.2, 6.5, 2.4, body, 0, -3, 0)); ag.add(ball(1.8, dark, 0, -6.4, .4)); an(ag, 'x', -.7, 3.2, sd > 0 ? 0 : Math.PI); box(2.2, 3.4, 2.4, body, sd * 1.7, -4.4, 0); }
   } else if (wi === 4) {                                                // 🏰 האביר השחור
     box(5, 6, 3.4, body, 0, 0, 0); box(3, 3, 3, acc, 0, 4.4, 0); box(2.4, .5, .5, eye, 0, 4.6, 1.6); cone(.5, 2.4, eye, 0, 7, 0);
     for (const sd of [-1, 1]) { box(1.6, 5, 1.6, acc, sd * 3.5, .4, 0); box(1.8, 3, 2.4, body, sd * 1.4, -4.4, 0); }
-    put(new THREE.CylinderGeometry(3, 2.4, .6, 6), acc, -4.8, .4, 1.9, Math.PI / 2); box(.5, 8, 1.2, acc, 4.6, 2.6, 2.6, .5); cone(.7, 2, acc, 4.6, 6.6, 4.8, .5);
+    put(new THREE.CylinderGeometry(3, 2.4, .6, 6), acc, -4.8, .4, 1.9, Math.PI / 2); { const sg = new THREE.Group(); sg.position.set(4.6, .2, 1.2); g.add(sg); sg.add(box(.5, 8, 1.2, acc, 0, 3.6, 0)); sg.add(cone(.7, 2, acc, 0, 8.4, 0)); an(sg, 'x', .6, 2.6); sg.rotation.x = .5; A[A.length - 1].base = .5; }
   } else {                                                              // 🤡 הליצן המכני
     ball(3.6, body, 0, 0, 0); ball(1, eye, 0, -.2, 3.5); eyes(1.4, 1.3, 3, .55); cone(2, 4.4, acc, 0, 5, 0); ball(.7, eye, 0, 7.4, 0); box(3.4, .5, .6, dark, 0, -1.8, 3);
     for (const sd of [-1, 1]) { ball(1.5, acc, sd * 3.8, 1.2, 0); const a = box(.8, .8, 6.5, acc, sd * 5.4, -.6, 1.5); g.userData.spin.push(a); ball(1.2, eye, sd * 5.4, -.6, 5); }
@@ -7731,10 +7955,10 @@ function bossSetup(cfg) {
   bossShield.visible = false; game.bossLost = false; bossHud();
   if (!cfg.sky || game.tt) return;
   const wi = worldOf(cfg.n).idx % BOSSES.length, D = BOSSES[wi], round = worldOf(cfg.n).round, hp = D.hp + (round - 1) * 5;
-  BOSS = { def: D, wi, hp, max: hp, on: false, dead: false, s: 0, d: 0, t: 0, fireT: 3, sh: 0, hitT: 0, fall: 0, l: 3, w: 6, h: 12,
+  BOSS = { def: D, wi, hp, max: hp, on: false, dead: false, s: 0, d: 0, t: 0, fireT: 3, sh: 0, hitT: 0, fall: 0, l: 3.4, w: 7.5, h: 15,
     s0: TR.startS + (TR.finishS - TR.startS) * 0.3, g: buildBossMesh(wi, D) };
 }
-const bossY = () => skyAlt(BOSS.s) + 1.5 + Math.sin(BOSS.t * 2) * 0.8;
+const bossY = () => skyAlt(BOSS.s) + 2.5 + Math.sin(BOSS.t * 2) * 0.8;
 function bossHud() {
   let el = $('bossBar');
   if (!el) { el = document.createElement('div'); el.id = 'bossBar'; el.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:6;width:min(440px,70vw);color:#fff;font:800 15px system-ui,sans-serif;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none;display:none';
@@ -7769,7 +7993,7 @@ function bossFire(kind, p) {
   else if (kind === 'wall') { const n = Math.floor(lim * 2 / 3.3) + 1, gap = Math.floor(Math.random() * (n - 1)); for (let k = 0; k < n; k++) if (k !== gap && k !== gap + 1) shot(-lim + k * 3.3, { r: 1.5 }); }
   else if (kind === 'drift') for (const sg of [-1, 1]) shot(B.d + sg * 2, { vd: sg * 7, r: 1.6 });
   else if (kind === 'homing') shot(B.d, { home: true, life: 5 });
-  if (Math.abs(B.s - p.s) < 90) Sound.shoot(0.05);
+  B.fireK = 0.5; if (Math.abs(B.s - p.s) < 90) Sound.shoot(0.05);
 }
 function bossFightStep(dt) {
   const B = BOSS; bossHud(); if (!B || game.state !== 'racing') return;
@@ -7788,9 +8012,10 @@ function bossFightStep(dt) {
     if ((B.fireT -= dt) <= 0 && B.s - p.s < 75 && p.crashed <= 0 && !p.finished) { bossFire(B.def.pat, p); B.fireT = Math.max(1.15, 2.7 - 0.28 * B.wi) * (0.85 + Math.random() * 0.3); }
     for (const h of humans()) if (h.wR < h.wRmax) h.cdR += dt * 3;                                       // בקרב הבוס הטילים נטענים מהר
     const q = trackPos(B.s, B.d), y = bossY(), k = 1 + (B.hitT > 0 ? 0.12 : 0);
-    B.g.position.set(q.x, y, q.z); B.g.rotation.set(0, q.h + Math.PI, Math.sin(B.t * 1.3) * 0.08); B.g.scale.setScalar(k * 1.7);
+    B.g.position.set(q.x, y, q.z); B.g.rotation.set(0, q.h + Math.PI, Math.sin(B.t * 1.3) * 0.08); B.g.scale.setScalar(k * 2.3 * (B.fireK > 0 ? 1 + B.fireK * 0.25 : 1)); if (B.fireK > 0) B.fireK -= dt * 2;
+    for (const a of B.g.userData.anim) a.m.rotation[a.ax] = a.base + Math.sin(B.t * a.sp + a.ph) * a.amp;
     for (const a of B.g.userData.spin) a.rotation.x += dt * 6;
-    bossShield.visible = B.sh > 0; if (B.sh > 0) { bossShield.position.copy(B.g.position); bossShield.scale.setScalar(15); }
+    bossShield.visible = B.sh > 0; if (B.sh > 0) { bossShield.position.copy(B.g.position); bossShield.scale.setScalar(20); }
     if (p.s > TR.finishS - 70 && !B.warned) { B.warned = true; toast('⚠️ הבוס עדיין חי – בלי להביס אותו אין ניצחון!', 2.5); }
   } else bossShield.visible = false;
   const lim = CFG.RAIL - 1.2;
@@ -7847,7 +8072,8 @@ function renderPicker() {
   const two = twoP(), { list, keys } = pickSet(), titles = two ? ['🔴 שחקן 1', '🔵 שחקן 2'] : [''];
   $('pickRows').innerHTML = titles.map((title, r) => `${title ? `<div class="pickRow">${title}</div>` : ''}<div class="pickGrid" style="grid-template-columns:repeat(${list.length},1fr)">` +
     list.map((v, i) => `<button class="pv${validBody(Records.data[keys[r][0]], keys[r][1], list) === v.id ? ' on' : ''}" data-key="${keys[r][0]}" data-id="${v.id}">${v.icon}<b>${v.name}</b><em>${(ABIL[v.id] || ABIL.car)[1]}<i>${ABIL_DESC[(ABIL[v.id] || ABIL.car)[0]]}</i></em>${two ? '' : `<small>${i + 1}</small>`}</button>`).join('') + '</div>').join('');
-  $('pickRows').querySelectorAll('.pv').forEach(el => { el.onclick = () => pickBody(el.dataset.key, el.dataset.id); });
+  $('pickRows').querySelectorAll('.pv').forEach(el => { el.onclick = () => pickBody(el.dataset.key, el.dataset.id); el.onmouseenter = () => pickPreviewSet(el.dataset.id); });
+  $('pickPrev').style.display = gfx().wx ? 'block' : 'none';
   // 🎥 מצלמה ואיכות גרפיקה – נבחרות כאן, לפני היציאה לדרך
   const D = Records.data, cam = D.cam || 'fp', q = D.gfx || 'med';
   const grp = (title, key, cur, opts) => `<div><span>${title}</span>${opts.map(([v, t]) => `<button class="po${cur === v ? ' on' : ''}" data-key="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -7859,7 +8085,7 @@ function pickBody(key, id) {                       // שחקן יחיד: לחי�
   if (twoP()) renderPicker(); else confirmPick();
 }
 function openPicker(n) {
-  pickN = n; game.autoNext = 0;
+  pickN = n; game.autoNext = 0; pv.want = null;
   const c = cityOf(n), W = worldOf(n), sky = envFor(n).sky, sea = envFor(n).sea;
   $('pickTitle').textContent = sky ? '✈️ בחר כלי טיס' : sea ? '⚓ בחר כלי שיט' : '🚦 בחר כלי רכב';
   const stars = clamp(Math.ceil(effLevel(n) / 3), 1, 6), vk = vehK(n), rm = recModel(n);
@@ -7879,8 +8105,9 @@ function startLevel(n, snap = null, picked = false) {
   if (!snap) clearSnapshot();
   setupLevel(n);
   if (game.env.sky) game.jetSpawnT = 22;
-  Object.assign(game, { state: 'countdown', time: 0, countdown: 3.6, lastLight: -1, winner: null, won: false, shown: false, resultTimer: 0,
+  Object.assign(game, { state: 'countdown', time: 0, countdown: 3.6 + (snap ? 0 : GLOBE_T - 0.3), lastLight: -1, winner: null, won: false, shown: false, resultTimer: 0,
                         shake: 0, acc: 0, prevSp: 0, racePts: 0, distAcc: 0, earn: null, autoNext: null });
+  if (!snap) globeStart(n);                                     // 🌍 כדור הארץ שמתקרב אל הארץ של המסלול
   if (snap) {
     game.time = snap.time || 0; game.racePts = snap.pts || 0;
     bikes.forEach((b, i) => {
@@ -8155,7 +8382,7 @@ function updateHUD() {
   $('pos').innerHTML = `${place}<small>/${bikes.length}</small>`;
   $('pos').classList.toggle('first', place === 1);
   $('time').textContent = fmt(game.time);
-  $('speed').textContent = Math.round(Math.abs(player.speed) * 3.6);
+  $('speed').textContent = Math.round(Math.abs(player.speed) * 3.6); gaugeStep(Math.abs(player.speed) * 3.6);
   $('wRocket').textContent = player.wR; $('wMine').textContent = player.wM;
   $('rcRocket').style.width = (player.wR < player.wRmax ? player.cdR / WPN.rocketCD * 100 : 100) + '%';
   $('rcMine').style.width = (player.wM < player.wMmax ? player.cdM / WPN.mineCD * 100 : 100) + '%';
@@ -8411,6 +8638,7 @@ function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
   try {
     if (game.state !== 'paused') game.t += dt;
+    globeStep(dt); pickPreviewStep(dt);
     if (game.state === 'countdown') {
       game.countdown -= dt;
       const lit = clamp(Math.floor(3.6 - game.countdown), 0, 3);
@@ -8539,6 +8767,7 @@ document.querySelectorAll('.musicBtn').forEach(b => { b.onclick = () => { Sound.
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => Sound.init(), { once: true }));
 game.cam = Records.data.cam === 'chase' ? 'chase' : 'fp';
 showMenu();
+gaugeInit();
 $('abil').addEventListener('pointerdown', e => { e.stopPropagation(); useAbility(player); });
 requestAnimationFrame(frame);
 </script>
