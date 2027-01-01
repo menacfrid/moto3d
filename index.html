@@ -176,6 +176,23 @@
   .pv:hover { transform: translateY(-3px) scale(1.03); border-color: #ffd23d !important; } .pv.on { border-color: #a855f7 !important; box-shadow: 0 0 18px rgba(168,85,247,.7); }
   @media (max-height: 760px) { #pickPrev { height: 104px !important; width: 230px !important; } }
   #pick { background: radial-gradient(ellipse at 50% 0%, rgba(90,40,160,.95), rgba(8,12,30,.96) 70%) !important; }
+
+  /* 📖 מסך ההוראות */
+  .keys.quick { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; line-height: 1.6; opacity: 1; }
+  .keys.quick span { background: rgba(255,255,255,.08); border-radius: 10px; padding: 4px 10px; }
+  .htabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 14px; }
+  .htab { cursor: pointer; border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; font: 700 15px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; }
+  .htab.on { background: linear-gradient(180deg, #a855f7, #6d28d9); border-color: #d8b4fe; box-shadow: 0 0 14px rgba(168,85,247,.6); }
+  #helpBody { text-align: right; max-height: 56vh; overflow-y: auto; padding: 2px 4px; }
+  .hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .hkey { background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 12px 8px; text-align: center; }
+  .hkey .k { direction: ltr; min-height: 34px; } .hkey .k kbd { font-size: 16px; padding: 5px 10px; margin: 0 2px; background: #f8fafc; color: #0f172a; border-radius: 7px; box-shadow: 0 3px 0 #94a3b8; font-weight: 800; }
+  .hkey b { display: block; margin-top: 8px; font-size: 15px; color: #ffd166; } .hkey small { display: block; opacity: .75; font-size: 12px; }
+  .hrow { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.06); border-radius: 14px; padding: 10px 14px; margin-bottom: 8px; border-inline-start: 5px solid var(--c, #a855f7); }
+  .hrow .ic { font-size: 30px; width: 54px; text-align: center; flex: none; } .hrow .ic svg { width: 54px; height: 34px; display: block; }
+  .hrow .tx { flex: 1; } .hrow .tx b { font-size: 16px; } .hrow .tx em { font-style: normal; color: #ffd166; font-weight: 700; } .hrow .tx small { display: block; opacity: .8; font-size: 13px; line-height: 1.5; }
+  .hsec { margin: 14px 0 8px; font-weight: 800; font-size: 16px; color: #7dd3fc; }
+  .hbar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.15); overflow: hidden; margin-top: 5px; } .hbar i { display: block; height: 100%; background: linear-gradient(90deg, #ff2a2a, #ffb020); }
 </style>
 <!-- Three.js נטען מ-CDN -->
 <script type="importmap">
@@ -215,29 +232,13 @@
 <div id="menu" class="overlay">
   <div class="card">
     <div class="logo">CAR RUSH WORLD</div>
-    <div class="sub">מרוץ מסביב לעולם: <b>20 ערים מפורסמות</b>, עיר חדשה בכל שלב 🌍 · ועולם רכבות הרים 🎢<br>קפיצות מגשרים גבוהים ✈️ · גשרים מעל הים 🌉 · מרוצי סירות בנמלים 🚤<br>ההתקדמות נשמרת אוטומטית – חוזרים בדיוק לאותה עיר.</div>
+    <div class="sub">מרוץ מסביב לעולם: <b>25 ערים מפורסמות</b>, עיר חדשה בכל שלב 🌍 · ועולם רכבות הרים 🎢<br>קפיצות מגשרים גבוהים ✈️ · גשרים מעל הים 🌉 · מרוצי סירות בנמלים 🚤<br>ההתקדמות נשמרת אוטומטית – חוזרים בדיוק לאותה עיר.</div>
     <div id="worlds"></div>
     <div class="bal">💰 <b id="menuPts">0</b> נקודות</div>
-    <div class="keys">
-      ✈️ השלב השישי בכל עולם הוא שלב תעופה: מטוס · מסוק · רחפן · חללית – טסים דרך הטבעות ומתחמקים מכדורים פורחים, ספינות אוויר, ציפורים וענני סערה<br>
-      🎯 בכל שלב משימה עם בונוס נקודות · 👹 בשלב התעופה מחכה בוס העולם · ⏱️ מצב נגד השעון, בלי יריבים<br>
-      ⚡ לכל כלי יכולת מיוחדת – מקש <kbd>F</kbd> (טורבו, פגז, קפיצה, מגן, שיבוש ועוד)<br>
-      🎚️ היריבים מתחזקים מעולם לעולם: בעולם 1 מספיק הרכב הפשוט, בעולם 4 צריך רכב כמעט הכי טוב – כדאי לשדרג בחנות<br>
-      📈 כל שלב קשה מקודמו: מתחילים קל – פחות מכשולים, פניות רחבות ויריבים איטיים – ומשלב לשלב הכול מתגבר<br>
-      ⭐ בעולמות 4 ו-5: גשר חבלים בצמרות · סלע מתגלגל · שביל לבה · שערי אבן · מפל · מטרו · אוטובוסים קומתיים · אמת מים · נהר קפוא · התעלה הגדולה<br>
-      ⭐ בעולמות 2 ו-3 לכל עיר קטע ארוך ומיוחד: פירמידות · המגדל הגבוה בעולם · בזאר · דיונות · דג מעופף · חג הצבעים · החומה הגדולה · כביש הקשת · לולאות העל · גלי ענק<br>
-      ⭐ בעולם אמריקה לכל עיר קטע נסיעה משלה: גגות גורדי שחקים · כביש הר · גלגל ענק · מגרש הוקי קרח · זרם שער הזהב<br>
-      ⚓ בשלבי הים בוחרים: סירה · ספינת קרב · ספינת שודדים – והמסלול בים ובאוויר רחב יותר<br>
-      🚦 לפני כל שלב בוחרים כלי רכב: מכונית · משאית · טנק · אוטובוס · קולנועית · ג'יפ<br>
-      <kbd>↑</kbd>/<kbd>W</kbd> גז &nbsp; <kbd>↓</kbd>/<kbd>S</kbd> בלם &nbsp; <kbd>←</kbd><kbd>→</kbd> היגוי<br>
-      <kbd>Space</kbd> טיל קדימה · <kbd>B</kbd> מוקש אחורה · <kbd>C</kbd> כניסה לתוך הכלי / מבט מבחוץ · <kbd>G</kbd> / קליק: הפעלת תותח אוטומטי (Apex) – לחיצה אחת ויורה כל המשחק<br>
-      ⚡ לייזרים · 🕳️ בורות · ✅ נקודות ביקורת – נפילה לא מאפסת את השלב<br>
-      🪙 אספו מטבעות · 🔄 לולאות (צריך מהירות!) · 🛫 רמפות קפיצה<br>
-      🎵 מנגינה אחרת בכל עיר · <kbd>N</kbd> מוזיקה פועלת/כבויה · <kbd>M</kbd> השתקת כל הצלילים<br>
-      🪂 גשר קפיצה – חייבים מהירות כדי לעבור את הנהר · 🌉 גשר ימי<br>
-      👥 <b>2 שחקנים:</b> שחקן 1 – <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/חיצים · <kbd>Space</kbd> טיל · <kbd>B</kbd> מוקש &nbsp;|&nbsp;
-      שחקן 2 – <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>/NumPad <kbd>8</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd> · <kbd>U</kbd>/<kbd>Num0</kbd> טיל · <kbd>O</kbd>/<kbd>Num.</kbd> מוקש · <kbd>H</kbd>/<kbd>Num+</kbd> נקודת ביקורת
+    <div class="keys quick">
+      <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> נהיגה</span><span><kbd>Space</kbd> טיל</span><span><kbd>B</kbd> מוקש</span><span><kbd>F</kbd> כוח מיוחד</span><span><kbd>C</kbd> מצלמה</span>
     </div>
+    <button class="btn ghost" id="helpBtn">📖 הוראות המשחק</button><br>
     <button class="btn green hidden" id="resumeRaceBtn"></button><br>
     <button class="btn" id="startBtn">🏎️ התחל מרוץ</button>
     <button class="btn gold" id="shopBtn">🛒 חנות</button><br>
@@ -245,6 +246,16 @@
     <button class="btn ghost" id="ttBtn">⏱️ נגד השעון: כבוי</button>
     <button class="btn ghost musicBtn">🎵 מוזיקה: פועלת</button><br>
     <button class="btn ghost hidden" id="lvl1Btn">התחל משלב 1</button>
+  </div>
+</div>
+
+<!-- 📖 הוראות המשחק -->
+<div id="help" class="overlay hidden">
+  <div class="card wide">
+    <h2>📖 הוראות המשחק</h2>
+    <div class="htabs"><button class="htab on" data-h="keys">⌨️ מקשים</button><button class="htab" data-h="veh">⚡ כלים וכוחות</button><button class="htab" data-h="stages">🌍 שלבים</button><button class="htab" data-h="boss">👹 בוסים</button><button class="htab" data-h="two">👥 2 שחקנים</button></div>
+    <div id="helpBody"></div>
+    <button class="btn ghost" id="helpClose">↩ חזרה</button>
   </div>
 </div>
 
@@ -5962,6 +5973,7 @@ addEventListener('keydown', e => {
     if (e.code === 'KeyH' || e.code === 'NumpadAdd') goToCheckpoint(player2);
   }
   if (e.repeat) return;
+  if (!$('help').classList.contains('hidden')) return;                 // מסך ההוראות פתוח
   if (shopOpen()) { if (e.code === 'Escape') closeShop(); return; }
   if (pickOpen()) {                                                    // מסך בחירת כלי הרכב: 1–6 בחירה, Enter התחלה, Esc חזרה
     const k = /^(Digit|Numpad)([1-6])$/.exec(e.code), ps = pickSet();
@@ -8768,6 +8780,39 @@ document.querySelectorAll('.musicBtn').forEach(b => { b.onclick = () => { Sound.
 game.cam = Records.data.cam === 'chase' ? 'chase' : 'fp';
 showMenu();
 gaugeInit();
+
+// 📖 מסך ההוראות המעוצב: לשוניות של מקשים, כלים וכוחות, שלבים, בוסים ו-2 שחקנים
+let helpTab = 'keys';
+function renderHelp() {
+  document.querySelectorAll('.htab').forEach(t => t.classList.toggle('on', t.dataset.h === helpTab));
+  const key = (k, name, sub = '') => `<div class="hkey"><div class="k">${k.map(x => `<kbd>${x}</kbd>`).join('')}</div><b>${name}</b><small>${sub}</small></div>`;
+  const row = (ic, title, sub, c) => `<div class="hrow" style="--c:${c || '#a855f7'}"><div class="ic">${ic}</div><div class="tx"><b>${title}</b><small>${sub}</small></div></div>`;
+  let h = '';
+  if (helpTab === 'keys') h = `<div class="hsec">🏎️ נהיגה</div><div class="hgrid">${key(['↑', 'W'], 'גז')}${key(['↓', 'S'], 'בלם / רוורס')}${key(['←', '→'], 'היגוי', 'או A ו-D')}${key(['R'], 'נקודת ביקורת', 'חוזרים לנקודה האחרונה')}</div>
+    <div class="hsec">💥 נשק וכוחות</div><div class="hgrid">${key(['Space'], 'טיל קדימה', 'נטען לבד')}${key(['B'], 'מוקש אחורה', 'גם X')}${key(['F'], 'הכוח המיוחד', 'גם Shift שמאלי · 12 שניות המתנה')}${key(['G'], 'תותח אוטומטי', 'רק במכונית Apex')}</div>
+    <div class="hsec">🎥 תצוגה וקול</div><div class="hgrid">${key(['C'], 'מצלמה', 'נכנסים לתוך הכלי ויוצאים')}${key(['P'], 'השהיה', 'גם Esc')}${key(['N'], 'מוזיקה', 'פועלת / כבויה')}${key(['M'], 'השתקה', 'כל הצלילים')}</div>`;
+  else if (helpTab === 'veh') { const sec = (t, L, c) => `<div class="hsec">${t}</div>` + L.map(v => { const a = ABIL[v.id] || ABIL.car; return row(v.icon, `${v.name} · <em>${a[1]}</em>`, ABIL_DESC[a[0]], c); }).join('');
+    h = `<div class="hrow" style="--c:#ffd23d"><div class="ic">⚡</div><div class="tx"><b>לכל כלי כוח משלו – מקש <kbd>F</kbd></b><small>לפני כל שלב בוחרים כלי. גם היריבים משתמשים בכוחות שלהם. כשהכוח פעיל יש הילה סביב הכלי.</small></div></div>` + sec('🚦 בכביש', BODIES, '#fb923c') + sec('✈️ באוויר', AIRS, '#38bdf8') + sec('⚓ בים', SHIPS, '#34d399'); }
+  else if (helpTab === 'stages') h = row('🌍', '6 עולמות, 6 שלבים בכל עולם', 'לפני כל מסלול כדור הארץ מתקרב אל הארץ שבה נוסעים. כל שלב קשה מקודמו, וכל עולם דורש רכב טוב יותר.', '#38bdf8')
+    + row('🏙️', 'שלבים 1–4: ערים', 'בכל עיר קטע ארוך ומיוחד רק שלה: גגות גורדי שחקים, פירמידות, החומה הגדולה, סלע מתגלגל, מטרו ועוד.', '#fb923c')
+    + row('⚓', 'שלב 5: ים', 'בוחרים סירה, ספינת קרב או ספינת שודדים. המסלול רחב יותר.', '#34d399')
+    + row('✈️', 'שלב 6: תעופה ובוס', 'טסים דרך הטבעות, עוקפים מכשולים, ובאמצע הדרך מחכה בוס העולם.', '#ef4444')
+    + row('🎯', 'משימה בכל שלב', 'מי שמשלים אותה מקבל בונוס נקודות. המשימה כתובה במסך בחירת הכלי.', '#ffd23d')
+    + row('✅', 'נקודות ביקורת', 'נפילה או התנגשות לא מאפסות את השלב – ממשיכים מהנקודה האחרונה.', '#22c55e')
+    + row('🛒', 'חנות', 'בנקודות קונים מכוניות מהירות יותר, סירות, מטוסים ושדרוגים.', '#f5a524')
+    + row('⏱️', 'נגד השעון', 'מצב בלי יריבים ובלי בוס – רק אתה והמסלול. לא פותח שלבים.', '#a855f7')
+    + row('🗺️', 'על המסך', 'מד מהירות עגול משמאל, מפה קטנה של המסלול מימין, והכפתור של הכוח המיוחד.', '#7dd3fc');
+  else if (helpTab === 'boss') h = row('👹', 'בוס בסוף כל עולם', 'מופיע בשלב התעופה עם פס חיים בתחתית המסך. יורים בו ב-<kbd>Space</kbd> (הטילים נטענים מהר בקרב) ומתחמקים מכדורי האש. מי שמגיע לקו הסיום כשהבוס חי – לא עולה שלב.', '#ef4444')
+    + BOSSES.map((B, i) => `<div class="hrow" style="--c:#${B.col.toString(16).padStart(6, '0')}"><div class="ic">${B.icon}</div><div class="tx"><b>עולם ${i + 1} · ${B.name}</b><small>${B.tip}</small><div class="hbar"><i style="width:${B.hp / 24 * 100}%"></i></div></div><div style="font-weight:800;color:#ffb020">❤️ ${B.hp}</div></div>`).join('');
+  else h = `<div class="hsec">🔴 שחקן 1</div><div class="hgrid">${key(['W', 'A', 'S', 'D'], 'נהיגה', 'או החיצים')}${key(['Space'], 'טיל')}${key(['B'], 'מוקש')}${key(['F'], 'כוח מיוחד')}${key(['R'], 'נקודת ביקורת')}</div>
+    <div class="hsec">🔵 שחקן 2</div><div class="hgrid">${key(['I', 'J', 'K', 'L'], 'נהיגה', 'או NumPad 8 4 5 6')}${key(['U'], 'טיל', 'או Num 0')}${key(['O'], 'מוקש', 'או Num .')}${key(['Y'], 'כוח מיוחד')}${key(['H'], 'נקודת ביקורת', 'או Num +')}</div>
+    ${row('👥', 'מסך מפוצל', 'מפעילים בתפריט הראשי בכפתור "מצב 2 שחקנים". כל שחקן בוחר כלי משלו לפני השלב.', '#38bdf8')}`;
+  $('helpBody').innerHTML = h; $('helpBody').scrollTop = 0;
+}
+$('helpBtn').onclick = () => { Sound.init(); Sound.beep(700, .06); helpTab = 'keys'; renderHelp(); $('help').classList.remove('hidden'); };
+$('helpClose').onclick = () => $('help').classList.add('hidden');
+document.querySelectorAll('.htab').forEach(t => { t.onclick = () => { helpTab = t.dataset.h; Sound.beep(880, .05); renderHelp(); }; });
+addEventListener('keydown', e => { if (e.code === 'Escape' && !$('help').classList.contains('hidden')) $('help').classList.add('hidden'); });
 $('abil').addEventListener('pointerdown', e => { e.stopPropagation(); useAbility(player); });
 requestAnimationFrame(frame);
 </script>
