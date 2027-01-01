@@ -149,6 +149,7 @@
   .pv:hover { background: rgba(255,255,255,.14); }
   .pv.on { border-color: #a855f7; background: rgba(168,85,247,.28); box-shadow: 0 0 12px rgba(168,85,247,.5); }
   .pv svg { display: block; width: 100%; height: 48px; margin-bottom: 4px; }
+  .pv em { display: block; font-style: normal; font-size: 13px; color: #ffd166; margin: 4px 0 2px; line-height: 1.25; } .pv em i { display: block; font-style: normal; font-size: 11px; color: #cbd5e1; }
   .pv b { display: block; font-size: 16px; } .pv small { opacity: .6; }
   .item { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px; }
   .item.eq { border-color: #22c55e; box-shadow: 0 0 0 1px #22c55e inset; }
@@ -6126,8 +6127,8 @@ function placeOnGrid(cfg) {
   // 👹 בוס העולם (בשלב התעופה): יריב ענק וחזק שמטיל מוקשים; ⏱️ נגד השעון: בלי יריבים
   for (const b of bikes) { b.boss = false; b.ttOff = false; }
   if (game.tt) { for (const b of bikes) if (!b.human) { b.ttOff = true; b.finished = true; b.finishTime = Infinity; placeAt(b, TR.startS - 60 - bikes.indexOf(b) * 4, 0); } }
-  else if (cfg.sky) { const B = bikes.find(x => x.fast && !x.human); if (B) { B.boss = true; B.bossHP = 3; B.vmax *= 1.05; B.st.bike.vmax *= 1.05; B.bossName = B.bossName || B.name; } }
-  for (const b of bikes) if (b.bossName) b.name = b.boss ? '👹 הבוס' : b.bossName;
+  for (const b of bikes) if (b.bossName) b.name = b.bossName;
+  bossSetup(cfg);                                                 // 👹 בוס העולם האמיתי
 }
 
 /* =========================================================
@@ -6548,7 +6549,10 @@ function updateWeapons(dt, racing) {
   }
   const sea = game.env.sea;
   for (const r of rockets) if (r.on) {
+    const Fk = forkAt(r.s), fw0 = Fk ? Fk.W(r.s) : 0, fsd = Fk ? forkSide(Fk, r.d) : 0;
     r.life -= dt; r.s += r.v * dt;
+    const Fk2 = forkAt(r.s), frc = Fk2 ? (Fk2 === Fk ? fsd : forkSide(Fk2, r.d)) * Fk2.W(r.s) : 0;   // 🔀 בהתפצלות הטיל נשאר בנתיב שלו
+    if (Fk && Fk2 === Fk) r.d += fsd * (Fk.W(r.s) - fw0);
     // הכוונה עדינה אל המטרה הקרובה מלפנים
     let tgt = null, best = 30;
     for (const b of bikes) { if (b === r.owner || b.crashed > 0 || b.ghost > 0) continue; const ds = b.s - r.s; if (ds > 0 && ds < best && Math.abs(b.d - r.d) < 3) { best = ds; tgt = b; } }
@@ -6563,7 +6567,7 @@ function updateWeapons(dt, racing) {
         if (st) { r.d += clamp(st.d - r.d, -1.5, 1.5) * 5 * dt; r.y += clamp(st.y + 1 - r.y, -2, 2) * 5 * dt; }
       }
     }
-    let hit = r.life <= 0 || r.s > TR.L - 3 || Math.abs(r.d) > CFG.RAIL - 0.2;
+    let hit = bossRocket(r, dt) || r.life <= 0 || r.s > TR.L - 3 || Math.abs(r.d - frc) > CFG.RAIL - 0.2;
     if (!hit) for (const o of TR.obst) {
       if (o.dead || Math.abs(o.s - r.s) > o.l + 0.4 || !SOLID_TYPES.has(o.type)) continue;
       const bt = obstBottom(o, game.t);
@@ -6625,6 +6629,7 @@ function gunTargets(cb, shooter) {
   for (const c of traffic) if (c.on) cb(c, 'car', c.s, c.d, (c.y || 0) + 0.8, c.v);
   for (const j of jets) if (j.on) cb(j, 'jet', j.s, j.d, j.y, j.v);
   for (const sh of ships) if (sh.on && sh.mode !== 'sunk') cb(sh, 'ship', sh.s, sh.d, sh.y + 1, sh.v);
+  if (BOSS && BOSS.on) cb(BOSS, 'boss', BOSS.s, BOSS.d, player.y, player.speed);
   const t = game.t, sea = game.env.sea;
   for (let i = lowerBound(TR.obst, player.s); i < TR.obst.length; i++) {
     const o = TR.obst[i]; if (o.s - player.s > GUN.range) break;
@@ -6635,6 +6640,7 @@ function gunTargets(cb, shooter) {
 }
 function gunKill(o, kind, shooter) {
   const player = shooter || bikes[0];
+  if (kind === 'boss') { bossDamage(1); return; }
   if (kind === 'car') { wreckCar(o, player); return; }
   if (kind === 'rival') { crash(o, Math.random() < .5 ? -1 : 1); addPoints(80, '🎯 מתחרה הושבת!'); return; }
   if (kind === 'jet') { downJet(o, player); return; }
@@ -6646,7 +6652,7 @@ function gunKill(o, kind, shooter) {
   addPoints(o.type === 'seamine' ? 50 : 30, '💥 מכשול הושמד!');
 }
 // כמה קליעים צריך כדי לחסל כל סוג
-const gunHP = (o, kind) => kind === 'rival' ? (o.fast ? 5 : 3) : kind === 'car' ? (o.cop ? 4 : 2) : kind === 'jet' ? 3 : kind === 'ship' ? 4 : o.type === 'alien' ? 4 : 2;
+const gunHP = (o, kind) => kind === 'boss' ? 5 : kind === 'rival' ? (o.fast ? 5 : 3) : kind === 'car' ? (o.cop ? 4 : 2) : kind === 'jet' ? 3 : kind === 'ship' ? 4 : o.type === 'alien' ? 4 : 2;
 function updateGun(dt, racing) {
   if (game.gunSndT > 0) game.gunSndT -= dt;
   gunMuzzle.emissiveIntensity = gunActive() ? 2.2 + Math.sin(game.t * 30) * 0.8 : 0.05;
@@ -6673,7 +6679,7 @@ function updateGun(dt, racing) {
   for (const u of gunShots) if (u.on) {
     u.life -= dt; u.ps = u.s; u.s += u.v * dt; u.d += u.vd * dt; u.y += u.vy * dt;
     let hit = null;
-    if (u.life <= 0 || u.s > TR.L - 3 || Math.abs(u.d) > CFG.RAIL + 12) { u.on = false; u.m.visible = false; continue; }
+    if (u.life <= 0 || u.s > TR.L - 3 || Math.abs(u.d) > CFG.RAIL + (forkAt(u.s) ? 70 : 12)) { u.on = false; u.m.visible = false; continue; }
     gunTargets((o, kind, s, d, y) => {
       if (hit) return;
       const rs = kind === 'ship' ? 4.2 : kind === 'jet' ? 3.2 : kind === 'car' || kind === 'rival' ? 2.4 : (o.l || 1) + 0.4;
@@ -7495,9 +7501,9 @@ function useAbility(b) {
   else if (type === 'shell') { b.wR = (b.wR || 0) + 1; fireRocket(b); }
   else if (type === 'hop') { b.air = true; b.vy = 11.5; b.airT = 0; b.onRamp = null; b.glideOK = false; }
   else if (type === 'climb') { b.altOff = 9; b.shieldT = 2.5; }
-  else if (type === 'warp') { const v0 = b.speed; placeAt(b, Math.min(b.s + 75, TR.finishS - 5), b.d); b.speed = Math.max(v0, b.speed); b.ghost = Math.max(b.ghost || 0, 1.2); sparks.spawn(b.x, b.y + 1, b.z, 30); }
-  else if (type === 'shove') for (const o of near(24)) { const sg = Math.sign(o.d - b.d) || 1, r = TR.R[o.idx]; o.px += r.x * sg * 13; o.pz += r.z * sg * 13; o.speed *= 0.5; o.mud = Math.max(o.mud || 0, 1.2); sparks.spawn(o.x, o.y + 0.8, o.z, 8); }
-  else if (type === 'emp') for (const o of near(45)) { o.mud = 2.6; sparks.spawn(o.x, o.y + 1, o.z, 10); }
+  else if (type === 'warp') { const v0 = b.speed; placeAt(b, Math.min(b.s + (b.human ? 75 : 35), TR.finishS - 5), b.d); b.speed = Math.max(v0, b.speed); b.ghost = Math.max(b.ghost || 0, 1.2); sparks.spawn(b.x, b.y + 1, b.z, 30); }
+  else if (type === 'shove') for (const o of near(24)) { const sg = Math.sign(o.d - b.d) || 1, r = TR.R[o.idx]; o.px += r.x * sg * 13; o.pz += r.z * sg * 13; o.speed *= 0.5; o.mud = Math.max(o.mud || 0, 1.2); if (o.human && !b.human) toast(`👐 ${b.name} דחף אותך!`, 1.3); sparks.spawn(o.x, o.y + 0.8, o.z, 8); }
+  else if (type === 'emp') for (const o of near(45)) { o.mud = 2.6; if (o.human && !b.human) toast(`📡 ${b.name} שיבש אותך!`, 1.3); sparks.spawn(o.x, o.y + 1, o.z, 10); }
   if (type === 'shove' || type === 'emp') auraWave(b, type === 'emp' ? 45 : 24);
   if (b.isPlayer || b.p2) { pop('⚡ ' + name); Sound.beep(520, .12); Sound.beep(880, .16); }
 }
@@ -7673,6 +7679,150 @@ function buildProps(cfg) {
   inst(cube, 0xa39480, L.pot); inst(ball, 0x3f8f3f, L.bush, { flatShading: true }); inst(cube, 0x3a3f4a, L.pole, { metalness: .6 }); inst(cube, cols[k % 3] || '#e63946', L.board, { emissive: cols[0], emissiveIntensity: .25 });
 }
 
+/* =========================================================
+   👹 בוס בסוף כל עולם (בשלב התעופה): דמות ענקית עם פס חיים, שונה וקשה יותר בכל עולם.
+   חייבים להביס אותו (טילים – Space, תותח, פגז) לפני קו הסיום; הוא יורה כדורי אש שצריך להתחמק מהם.
+   ========================================================= */
+const BOSSES = [
+  { name: 'נשר הפלדה',      icon: '🦅', hp: 8,  col: 0x2b4c9b, acc: 0xffd23d, pat: 'aim',    tip: 'יורה כדור אחד ישר אליך' },
+  { name: 'עקרב המדבר',     icon: '🦂', hp: 11, col: 0xc9963c, acc: 0x7a2d12, pat: 'spread', tip: 'יורה שלושה כדורים במניפה' },
+  { name: 'דרקון האש',      icon: '🐉', hp: 14, col: 0xc81e1e, acc: 0xffc400, pat: 'wall',   tip: 'יורק חומת אש עם פתח אחד – חפש אותו (או טפס מעל עם E)' },
+  { name: 'גורילת הג׳ונגל', icon: '🦍', hp: 17, col: 0x2e2a26, acc: 0x6b8f3a, pat: 'drift',  tip: 'זורקת סלעים שנעים מצד לצד' },
+  { name: 'האביר השחור',    icon: '🏰', hp: 20, col: 0x1d1f2b, acc: 0x9aa4c4, pat: 'homing', tip: 'טילים מתבייתים ומגן כחול – כשהמגן דולק אי אפשר לפגוע בו' },
+  { name: 'הליצן המכני',    icon: '🤡', hp: 24, col: 0xd81b9a, acc: 0x22e6ff, pat: 'mix',    tip: 'כל ההתקפות יחד, מהר יותר, וגם מגן' },
+];
+const bossDef = n => BOSSES[worldOf(n).idx % BOSSES.length];
+let BOSS = null;
+const bossHaz = Array.from({ length: 30 }, () => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xff5a1f, toneMapped: false })); m.visible = false; scene.add(m); return { m, on: false }; });
+const bossShield = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color: 0x4db8ff, transparent: true, opacity: .3, depthWrite: false, toneMapped: false })); bossShield.visible = false; scene.add(bossShield);
+function buildBossMesh(wi, D) {
+  const g = new THREE.Group(), body = new THREE.MeshStandardMaterial({ color: D.col, metalness: .45, roughness: .45 }), acc = new THREE.MeshStandardMaterial({ color: D.acc, metalness: .5, roughness: .4 });
+  const eye = new THREE.MeshBasicMaterial({ color: 0xff2a2a, toneMapped: false }), dark = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: .8 });
+  const put = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); return m; };
+  const box = (w, h, d, mat, x, y, z, rx, ry, rz) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, rx, ry, rz), ball = (r, mat, x, y, z) => put(new THREE.IcosahedronGeometry(r, 1), mat, x, y, z);
+  const cone = (r, h, mat, x, y, z, rx, ry, rz) => put(new THREE.ConeGeometry(r, h, 8), mat, x, y, z, rx, ry, rz), eyes = (x, y, z, r = .45) => { ball(r, eye, -x, y, z); ball(r, eye, x, y, z); };
+  g.userData.spin = [];
+  if (wi === 0) {                                                       // 🦅 נשר הפלדה
+    box(3, 2.6, 6, body, 0, 0, 0); ball(1.7, acc, 0, 1.2, 3.4).scale.set(1, 1, 1.1); cone(.7, 2, dark, 0, .9, 5.2, Math.PI / 2); eyes(.8, 1.7, 4.5);
+    for (const sd of [-1, 1]) { box(7.5, .5, 3.4, body, sd * 5, .4, 0, 0, 0, sd * .18); box(4, .35, 2.2, acc, sd * 9.6, 1.3, -.4, 0, 0, sd * .4); cone(.5, 1.6, acc, sd * 1, -1.9, 1, Math.PI); }
+    box(2.6, .4, 3, acc, 0, .3, -4.2);
+  } else if (wi === 1) {                                                // 🦂 עקרב המדבר
+    box(4.2, 1.8, 6.5, body, 0, 0, 0); ball(1.9, body, 0, .3, 4); eyes(.8, 1.1, 5.2);
+    for (const sd of [-1, 1]) { box(1, 1, 5, acc, sd * 3.6, 0, 4.5, 0, sd * -.35); box(2.2, 1.3, 2.6, acc, sd * 4.6, 0, 7.4); for (let k = 0; k < 3; k++) box(3.4, .4, .5, dark, sd * 3.6, -.6, -2 + k * 2, 0, 0, sd * -.5); }
+    for (let k = 0; k < 5; k++) ball(1.25 - k * .1, body, 0, 1.2 + k * 1.7, -3.6 - Math.sin(k * .7) * 2 + k * .5); cone(.7, 2.4, acc, 0, 9.4, -2.2, 1.2);
+  } else if (wi === 2) {                                                // 🐉 דרקון האש
+    for (let k = 0; k < 7; k++) { ball(2 - k * .17, k % 2 ? acc : body, Math.sin(k * .9) * 1.6, Math.cos(k * .8) * .9, 2 - k * 2.6); cone(.5, 1.4, acc, Math.sin(k * .9) * 1.6, 2 + Math.cos(k * .8) * .9 - k * .15, 2 - k * 2.6); }
+    box(3, 2.4, 3.6, body, 0, .4, 4.6); box(2.2, 1, 2.4, acc, 0, -.3, 6.8); eyes(1, 1.5, 6); for (const sd of [-1, 1]) { cone(.35, 2.2, acc, sd * 1.1, 2.6, 3.8, -.5); box(6, .3, 3.4, acc, sd * 4.6, 1.2, -1, 0, 0, sd * .35); }
+  } else if (wi === 3) {                                                // 🦍 גורילת הג׳ונגל
+    box(6, 5.5, 4, body, 0, 0, 0); ball(2.1, body, 0, 4.2, .8); box(2.2, 1.3, 1, acc, 0, 3.6, 2.5); eyes(.75, 4.7, 2.6, .4); box(4.4, 2.2, .6, acc, 0, .6, 2.1);
+    for (const sd of [-1, 1]) { box(2.2, 6.5, 2.4, body, sd * 4.4, -.6, .6, .5, 0, sd * .25); ball(1.8, dark, sd * 5.4, -3.6, 2.6); box(2.2, 3.4, 2.4, body, sd * 1.7, -4.4, 0); }
+  } else if (wi === 4) {                                                // 🏰 האביר השחור
+    box(5, 6, 3.4, body, 0, 0, 0); box(3, 3, 3, acc, 0, 4.4, 0); box(2.4, .5, .5, eye, 0, 4.6, 1.6); cone(.5, 2.4, eye, 0, 7, 0);
+    for (const sd of [-1, 1]) { box(1.6, 5, 1.6, acc, sd * 3.5, .4, 0); box(1.8, 3, 2.4, body, sd * 1.4, -4.4, 0); }
+    put(new THREE.CylinderGeometry(3, 2.4, .6, 6), acc, -4.8, .4, 1.9, Math.PI / 2); box(.5, 8, 1.2, acc, 4.6, 2.6, 2.6, .5); cone(.7, 2, acc, 4.6, 6.6, 4.8, .5);
+  } else {                                                              // 🤡 הליצן המכני
+    ball(3.6, body, 0, 0, 0); ball(1, eye, 0, -.2, 3.5); eyes(1.4, 1.3, 3, .55); cone(2, 4.4, acc, 0, 5, 0); ball(.7, eye, 0, 7.4, 0); box(3.4, .5, .6, dark, 0, -1.8, 3);
+    for (const sd of [-1, 1]) { ball(1.5, acc, sd * 3.8, 1.2, 0); const a = box(.8, .8, 6.5, acc, sd * 5.4, -.6, 1.5); g.userData.spin.push(a); ball(1.2, eye, sd * 5.4, -.6, 5); }
+    put(new THREE.TorusGeometry(4.3, .5, 6, 18), acc, 0, -2.6, 0, Math.PI / 2);
+  }
+  g.visible = false; scene.add(g); return g;
+}
+function bossSetup(cfg) {
+  if (BOSS) { scene.remove(BOSS.g); BOSS = null; }
+  for (const h of bossHaz) { h.on = false; h.m.visible = false; }
+  bossShield.visible = false; game.bossLost = false; bossHud();
+  if (!cfg.sky || game.tt) return;
+  const wi = worldOf(cfg.n).idx % BOSSES.length, D = BOSSES[wi], round = worldOf(cfg.n).round, hp = D.hp + (round - 1) * 5;
+  BOSS = { def: D, wi, hp, max: hp, on: false, dead: false, s: 0, d: 0, t: 0, fireT: 3, sh: 0, hitT: 0, fall: 0, l: 3, w: 6, h: 12,
+    s0: TR.startS + (TR.finishS - TR.startS) * 0.3, g: buildBossMesh(wi, D) };
+}
+const bossY = () => skyAlt(BOSS.s) + 1.5 + Math.sin(BOSS.t * 2) * 0.8;
+function bossHud() {
+  let el = $('bossBar');
+  if (!el) { el = document.createElement('div'); el.id = 'bossBar'; el.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:6;width:min(440px,70vw);color:#fff;font:800 15px system-ui,sans-serif;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none;display:none';
+    el.innerHTML = '<div id="bossName"></div><div style="height:14px;margin-top:4px;border-radius:8px;border:2px solid #fff;background:rgba(0,0,0,.55);overflow:hidden"><div id="bossFill" style="height:100%;width:100%;background:linear-gradient(90deg,#ff2a2a,#ffb020);transition:width .15s"></div></div>'; document.body.appendChild(el); }
+  const show = !!(BOSS && BOSS.on && ['racing', 'paused'].includes(game.state)); el.style.display = show ? '' : 'none'; if (!show) return;
+  const txt = `👹 ${BOSS.def.icon} ${BOSS.def.name}${BOSS.sh > 0 ? ' · 🛡️ מגן!' : ''}`; if ($('bossName').textContent !== txt) $('bossName').textContent = txt;
+  $('bossFill').style.width = Math.max(0, BOSS.hp / BOSS.max * 100) + '%'; $('bossFill').style.background = BOSS.sh > 0 ? '#4db8ff' : 'linear-gradient(90deg,#ff2a2a,#ffb020)';
+}
+function bossDamage(n = 1) {
+  const B = BOSS; if (!B || !B.on || B.dead) return;
+  const p = B.g.position;
+  if (B.sh > 0) { sparks.spawn(p.x, p.y, p.z, 8); Sound.beep(1400, .05); return; }
+  B.hp -= n; B.hitT = 0.25; sparks.spawn(p.x, p.y, p.z, 22); Sound.hit(14);
+  if (B.hp <= 0) {
+    B.dead = true; B.on = false; B.fall = 2.2; for (const h of bossHaz) { h.on = false; h.m.visible = false; }
+    boom(p.x, p.y, p.z, 9); blast(p.x, p.y, p.z, 3); game.shake = 1;
+    addPoints(500 + B.wi * 150, '👹 הבוס הובס!'); toast(`🎉 הבסת את ${B.def.name}! עכשיו לקו הסיום`, 3); Sound.beep(660, .2); setTimeout(() => Sound.beep(990, .4), 200);
+  }
+}
+function bossRocket(r, dt) {                                            // טיל של שחקן ננעל על הבוס ופוגע בו
+  const B = BOSS; if (!B || !B.on || !r.owner || !r.owner.human) return false;
+  if (B.s - r.s < 70) r.d += clamp(B.d - r.d, -2, 2) * 6 * dt;
+  if (Math.abs(r.s - B.s) < 3.6 && Math.abs(r.d - B.d) < B.w) { r.y = bossY(); bossDamage(1); return true; }
+  return false;
+}
+function bossFire(kind, p) {
+  const B = BOSS, lim = CFG.RAIL - 1.6, close = 30 + B.wi * 3, vs = Math.max(p.speed, 30) - close, yo = p.altOff || 0;
+  const shot = (d, o = {}) => { const h = bossHaz.find(x => !x.on); if (!h) return; Object.assign(h, { on: true, s: B.s - 3, d: clamp(d, -lim, lim), yo, vs, vd: 0, r: 1.25, life: 7, home: false }, o); h.m.visible = true; h.m.scale.setScalar(h.r); h.m.material.color.setHex(h.home ? 0xb44dff : o.vd ? 0x9c6b3f : 0xff5a1f); };
+  if (kind === 'mix') kind = ['aim', 'spread', 'wall', 'drift', 'homing'][Math.floor(Math.random() * 5)];
+  if (kind === 'aim') shot(p.d);
+  else if (kind === 'spread') for (const k of [-1, 0, 1]) shot(p.d + k * 5.5);
+  else if (kind === 'wall') { const n = Math.floor(lim * 2 / 3.3) + 1, gap = Math.floor(Math.random() * (n - 1)); for (let k = 0; k < n; k++) if (k !== gap && k !== gap + 1) shot(-lim + k * 3.3, { r: 1.5 }); }
+  else if (kind === 'drift') for (const sg of [-1, 1]) shot(B.d + sg * 2, { vd: sg * 7, r: 1.6 });
+  else if (kind === 'homing') shot(B.d, { home: true, life: 5 });
+  if (Math.abs(B.s - p.s) < 90) Sound.shoot(0.05);
+}
+function bossFightStep(dt) {
+  const B = BOSS; bossHud(); if (!B || game.state !== 'racing') return;
+  const p = player;
+  if (B.fall > 0) { B.fall -= dt; B.g.position.y -= 14 * dt; B.g.rotation.z += 2.2 * dt; if (Math.random() < .4) blast(B.g.position.x, B.g.position.y, B.g.position.z, 1.5); if (B.fall <= 0) B.g.visible = false; }
+  if (!B.on && !B.dead && p.s > B.s0 && p.crashed <= 0) {
+    B.on = true; B.s = p.s + 140; B.g.visible = true; B.fireT = 3.2;
+    for (const h of humans()) { h.wRmax = Math.max(h.wRmax, 3); h.wR = h.wRmax; }
+    toast(`👹 ${B.def.icon} ${B.def.name} חוסם את הדרך!<br>ירה בו עם <kbd>Space</kbd> · ${B.def.tip}`, 4.5); Sound.beep(150, .5); setTimeout(() => Sound.beep(110, .6), 300);
+  }
+  if (B.on) {
+    B.t += dt; if (B.hitT > 0) B.hitT -= dt;
+    B.s += clamp(Math.min(p.s + 38, TR.finishS - 14) - B.s, -70 * dt, Math.max(p.speed, 40) * dt + 30 * dt);
+    B.d = Math.sin(B.t * (0.6 + 0.1 * B.wi)) * (CFG.RAIL - 6) * Math.min(0.95, 0.45 + 0.1 * B.wi);
+    if (B.def.pat === 'homing' || B.def.pat === 'mix') B.sh = (B.t % 9) > 6 ? 1 : 0;                     // 🛡️ מגן: 3 שניות מכל 9
+    if ((B.fireT -= dt) <= 0 && B.s - p.s < 75 && p.crashed <= 0 && !p.finished) { bossFire(B.def.pat, p); B.fireT = Math.max(1.15, 2.7 - 0.28 * B.wi) * (0.85 + Math.random() * 0.3); }
+    for (const h of humans()) if (h.wR < h.wRmax) h.cdR += dt * 3;                                       // בקרב הבוס הטילים נטענים מהר
+    const q = trackPos(B.s, B.d), y = bossY(), k = 1 + (B.hitT > 0 ? 0.12 : 0);
+    B.g.position.set(q.x, y, q.z); B.g.rotation.set(0, q.h + Math.PI, Math.sin(B.t * 1.3) * 0.08); B.g.scale.setScalar(k * 1.7);
+    for (const a of B.g.userData.spin) a.rotation.x += dt * 6;
+    bossShield.visible = B.sh > 0; if (B.sh > 0) { bossShield.position.copy(B.g.position); bossShield.scale.setScalar(15); }
+    if (p.s > TR.finishS - 70 && !B.warned) { B.warned = true; toast('⚠️ הבוס עדיין חי – בלי להביס אותו אין ניצחון!', 2.5); }
+  } else bossShield.visible = false;
+  const lim = CFG.RAIL - 1.2;
+  for (const h of bossHaz) if (h.on) {                                                                    // 🔥 כדורי האש של הבוס
+    h.life -= dt; h.s += h.vs * dt; h.d += h.vd * dt;
+    if (h.vd && Math.abs(h.d) > lim) { h.d = Math.sign(h.d) * lim; h.vd = -h.vd; }
+    if (h.home) { h.d += clamp(p.d - h.d, -1, 1) * 6 * dt; h.yo += clamp((p.altOff || 0) - h.yo, -1, 1) * 3 * dt; }
+    if (h.life <= 0 || h.s < p.s - 10 || h.s > TR.finishS) { h.on = false; h.m.visible = false; continue; }
+    const q = trackPos(h.s, h.d); h.m.position.set(q.x, skyAlt(h.s) + h.yo + 1.2, q.z); h.m.rotation.x += dt * 5;
+    for (const b of humans()) if (b.crashed <= 0 && !b.finished && Math.abs(b.s - h.s) < 2.3 && Math.abs(b.d - h.d) < h.r + 0.95 && Math.abs((b.altOff || 0) - h.yo) < 3.4) {
+      h.on = false; h.m.visible = false; crash(b, Math.sign(b.d - h.d) || 1, '👹 הבוס פגע בך!'); break; }
+  }
+}
+// 🤖 גם היריבים משתמשים ביכולת המיוחדת של הכלי שלהם (בשלבים קשים – לעתים קרובות יותר)
+function aiAbility(b, dt) {
+  if (b.crashed > 0 || b.finished || b.loop || b.ttOff) return;
+  if (b.aiAbT == null) b.aiAbT = rand(6, 15);
+  if ((b.aiAbT -= dt) > 0 || b.abCd > 0) return;
+  const type = abilOf(b)[0], P = bikes.filter(o => o !== b && o.crashed <= 0 && !o.finished), near = r => P.some(o => Math.abs(o.s - b.s) < r && Math.abs(o.d - b.d) < 7);
+  const ok = type === 'turbo' ? b.speed > 18 && Math.abs(angDiff(b.h, TR.H[Math.min(TR.N - 1, b.idx + 12)])) < 0.12
+    : type === 'ram' ? near(9) : type === 'shove' ? near(14) : type === 'emp' ? near(38)
+    : type === 'shell' ? P.some(o => o.s - b.s > 6 && o.s - b.s < 45 && Math.abs(o.d - b.d) < 1.8)
+    : type === 'hop' ? !b.air && b.speed > 25 && narrowAt(b.s) == null && !forkAt(b.s) && !b.onRamp : true;
+  if (!ok) { b.aiAbT = 0.6; return; }
+  useAbility(b);
+  if (b.abCd > 0) { b.abCd = rand(18, 30) / clamp(0.6 + effLevel(game.level) / 12, 0.65, 1.7); b.aiAbT = rand(1, 5); if (Math.abs(b.s - player.s) < 70) sparks.spawn(b.x, (b.y || 0) + 1.3, b.z, 18); }
+  else b.aiAbT = 1;
+}
+const ABIL_DESC = { turbo: 'האצה חזקה ל-3.5 שניות', ram: 'מגן, ודורס כל יריב שנוגעים בו', shell: 'יורה פגז נוסף קדימה', shove: 'מעיף הצידה את מי שקרוב', ghost: 'עובר דרך יריבים ומכשולים', hop: 'קופץ מעל מכשולים', climb: 'נסיקה מהירה ומגן קצר', emp: 'מאט את כל מי שבסביבה', warp: 'מדלג 75 מטר קדימה' };
+
 // 🎯 משימה בכל שלב (בונוס נקודות), ⏱️ מרוץ נגד השעון, 👹 בוס בשלב האחרון של כל עולם
 const MISSIONS = [
   { id: 'coins', text: n => `אסוף לפחות ${30 + Math.min(40, n)} מטבעות`, ok: n => game.m.coins >= 30 + Math.min(40, n), prog: n => `${game.m.coins}/${30 + Math.min(40, n)}` },
@@ -7698,7 +7848,7 @@ const pickSet = () => envFor(pickN).sky ? { list: AIRS, keys: [['air', 'plane'],
 function renderPicker() {
   const two = twoP(), { list, keys } = pickSet(), titles = two ? ['🔴 שחקן 1', '🔵 שחקן 2'] : [''];
   $('pickRows').innerHTML = titles.map((title, r) => `${title ? `<div class="pickRow">${title}</div>` : ''}<div class="pickGrid" style="grid-template-columns:repeat(${list.length},1fr)">` +
-    list.map((v, i) => `<button class="pv${validBody(Records.data[keys[r][0]], keys[r][1], list) === v.id ? ' on' : ''}" data-key="${keys[r][0]}" data-id="${v.id}">${v.icon}<b>${v.name}</b>${two ? '' : `<small>${i + 1}</small>`}</button>`).join('') + '</div>').join('');
+    list.map((v, i) => `<button class="pv${validBody(Records.data[keys[r][0]], keys[r][1], list) === v.id ? ' on' : ''}" data-key="${keys[r][0]}" data-id="${v.id}">${v.icon}<b>${v.name}</b><em>${(ABIL[v.id] || ABIL.car)[1]}<i>${ABIL_DESC[(ABIL[v.id] || ABIL.car)[0]]}</i></em>${two ? '' : `<small>${i + 1}</small>`}</button>`).join('') + '</div>').join('');
   $('pickRows').querySelectorAll('.pv').forEach(el => { el.onclick = () => pickBody(el.dataset.key, el.dataset.id); });
   // 🎥 מצלמה ואיכות גרפיקה – נבחרות כאן, לפני היציאה לדרך
   const D = Records.data, cam = D.cam || 'fp', q = D.gfx || 'med';
@@ -7716,7 +7866,7 @@ function openPicker(n) {
   $('pickTitle').textContent = sky ? '✈️ בחר כלי טיס' : sea ? '⚓ בחר כלי שיט' : '🚦 בחר כלי רכב';
   const stars = clamp(Math.ceil(effLevel(n) / 3), 1, 6), vk = vehK(n), rm = recModel(n);
   const fit = vk > 1.12 ? `⚠️ הרכב שלך חלש לעולם הזה – מומלץ ${rm.name}` : vk < 0.9 ? '💪 הרכב שלך חזק מהיריבים כאן' : '⚖️ הרכב שלך מתאים לעולם הזה';
-  $('pickSub').innerHTML = `${flagHTML(c)} ${c.name} · עולם ${W.num} · שלב ${W.stage}/${STG} · קושי ${'🔥'.repeat(stars)}<br>${fit} · יכולת מיוחדת: <kbd>F</kbd><br>${ttOn() ? '⏱️ מרוץ נגד השעון – רק אתה והמסלול' : `🎯 משימה: <b>${missionOf(n).text(n)}</b> (+${missionPts(n)})`}${isBossStage(n) && !ttOn() ? '<br>👹 שלב הבוס: יריב ענק שמטיל מוקשים – צריך לפגוע בו 3 פעמים כדי לעצור אותו' : ''}<br>${sky ? 'שלב תעופה! ממריאים, טסים דרך הטבעות ונוחתים – במה אתה טס?' : sea ? 'מרוץ ימי! סירה, ספינת קרב או ספינת שודדים – במה אתה שט?' : 'כל מתחרה נוהג בכלי אחר – במה אתה נוסע?'}`;
+  $('pickSub').innerHTML = `${flagHTML(c)} ${c.name} · עולם ${W.num} · שלב ${W.stage}/${STG} · קושי ${'🔥'.repeat(stars)}<br>${fit} · יכולת מיוחדת: <kbd>F</kbd><br>${ttOn() ? '⏱️ מרוץ נגד השעון – רק אתה והמסלול' : `🎯 משימה: <b>${missionOf(n).text(n)}</b> (+${missionPts(n)})`}${isBossStage(n) && !ttOn() ? `<br>👹 בוס העולם: <b>${bossDef(n).icon} ${bossDef(n).name}</b> – ${bossDef(n).tip}. ירה בו (<kbd>Space</kbd>) עד שפס החיים מתרוקן; בלי להביס אותו אין ניצחון` : ''}<br>${sky ? 'שלב תעופה! ממריאים, טסים דרך הטבעות ונוחתים – במה אתה טס?' : sea ? 'מרוץ ימי! סירה, ספינת קרב או ספינת שודדים – במה אתה שט?' : 'כל מתחרה נוהג בכלי אחר – במה אתה נוסע?'}`;
   renderPicker(); $('pick').classList.remove('hidden');
 }
 function closePicker() { $('pick').classList.add('hidden'); }
@@ -7826,8 +7976,9 @@ function checkFinish() {
   for (const b of bikes) {
     if (!b.finished && b.s >= TR.finishS) {
       b.finished = true; b.finishTime = game.time;
+      if (BOSS && !b.human) continue;                                 // 👹 בשלב הבוס רק אתה והבוס קובעים
       if (!game.winner) {
-        game.winner = b; game.won = b.human; game.state = 'result'; game.resultTimer = 1.6;
+        game.winner = b; game.won = b.human && !(BOSS && !BOSS.dead); game.bossLost = b.human && !game.won; game.state = 'result'; game.resultTimer = 1.6;
         // בונוס מקום (לפי מיקום השחקן ברגע הסיום; בשני שחקנים – המיקום הטוב מביניכם)
         const place = Math.min(...humans().map(h => standings().indexOf(h) + 1));
         const bonus = game.tt ? 40 : [250 + game.level * 50, 120, 60, 30, 20, 20][place - 1] ?? 10;
@@ -7835,7 +7986,7 @@ function checkFinish() {
         const M = missionOf(game.level), mOk = !game.tt && M.ok(game.level), mPts = mOk ? missionPts(game.level) : 0;
         if (mPts) addPoints(mPts);
         game.earn = { race: before, bonus, place, mission: M.text(game.level), mOk, mPts, mProg: M.prog(game.level) };
-        if (b.human) {
+        if (game.won) {
           const prev = Records.data.best[game.level];
           game.record = prev == null || game.time < prev;
           if (game.record) Records.data.best[game.level] = game.time;
@@ -7843,7 +7994,7 @@ function checkFinish() {
           delete Records.data.resume;
           Sound.beep(660, .15); setTimeout(() => Sound.beep(990, .45), 170);
           toast('🏆 ניצחון!');
-        } else { Sound.beep(300, .3); setTimeout(() => Sound.beep(200, .5), 260); toast(`${b.name} ניצח...`); delete Records.data.resume; }
+        } else { Sound.beep(300, .3); setTimeout(() => Sound.beep(200, .5), 260); toast(game.bossLost ? '👹 הבוס לא הובס...' : `${b.name} ניצח...`); delete Records.data.resume; }
         Records.save();
       }
     }
@@ -7878,8 +8029,8 @@ function showResult() {
     $('nextBtn').onclick = () => startLevel(game.level + 1);
     $('againBtn').onclick = () => startLevel(game.level);
   } else {
-    $('endTitle').textContent = `😤 ${game.winner.name} ניצח`;
-    $('endBody').innerHTML = `<p class="sub">רק מקום ראשון עולה שלב. אפשר לשדרג בחנות ולנסות שוב!</p>${earn}<ul class="results">${list}</ul>`;
+    $('endTitle').textContent = game.bossLost ? `👹 ${BOSS.def.name} לא הובס!` : `😤 ${game.winner.name} ניצח`;
+    $('endBody').innerHTML = `<p class="sub">${game.bossLost ? 'הגעת לקו הסיום, אבל הבוס עדיין חי. ירה בו (Space) עד שפס החיים שלו מתרוקן – ונסה שוב!' : 'רק מקום ראשון עולה שלב. אפשר לשדרג בחנות ולנסות שוב!'}</p>${earn}<ul class="results">${list}</ul>`;
     $('endBtns').innerHTML = `<button class="btn" id="retryBtn">↻ נסה שוב</button><button class="btn gold" id="eShop">🛒 חנות</button><br><button class="btn ghost" id="menuBtn">תפריט ראשי</button>`;
     $('retryBtn').onclick = () => startLevel(game.level);
     $('menuBtn').onclick = showMenu;
@@ -8287,7 +8438,7 @@ function frame(now) {
             : aiControl(b, h);
           updateBike(b, ctl, h);
           updateMode(b);
-          if (!b.human && game.state === 'racing') aiWeapons(b, h);
+          if (!b.human && game.state === 'racing') { aiWeapons(b, h); aiAbility(b, h); }
         }
         collideBikes();
         updateTraffic(h);
@@ -8327,6 +8478,7 @@ function frame(now) {
     updateSnow(dt);
     updateAbilHud();
     boulderStep(dt);
+    bossFightStep(dt);
     fxStep(dt);
     beaconMat.emissiveIntensity = game.tod.night > 0 ? (Math.sin(game.t * 3) > 0.5 ? 4 : 0.2) : 0;
     sparks.update(dt); spray.update(dt, game.env.sea ? -0.2 : player.boat ? WATER_Y : 0.03);
