@@ -5960,17 +5960,20 @@ function pop(text) { if (CLEAN_HUD && ['racing', 'countdown'].includes(game.stat
    ========================================================= */
 const input = { up: false, down: false, left: false, right: false };
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
-// 👥 שחקן 2: I J K L או NumPad 8 4 5 6 – מקשים נפרדים לגמרי משחקן 1
+// 👥 שני שחקנים: לכל אחד צד משלו במקלדת
 const input2 = { up: false, down: false, left: false, right: false };
-const KEYS2 = { KeyI: 'up', KeyK: 'down', KeyJ: 'left', KeyL: 'right', Numpad8: 'up', Numpad5: 'down', Numpad2: 'down', Numpad4: 'left', Numpad6: 'right' };
+// 👥 בשני שחקנים: שחקן 1 נוהג עם החיצים, שחקן 2 עם W A S D (בשחקן יחיד שניהם נוהגים בשחקן 1)
+const KEYS2 = { KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
 const shopOpen = () => !$('shop').classList.contains('hidden');
 addEventListener('keydown', e => {
-  if (KEYS[e.code]) { input[KEYS[e.code]] = true; e.preventDefault(); }
-  if (KEYS2[e.code]) { input2[KEYS2[e.code]] = true; e.preventDefault(); }
-  if (!e.repeat && game.state === 'racing' && player2.p2) {
-    if (e.code === 'KeyU' || e.code === 'Numpad0') fireRocket(player2);
-    if (e.code === 'KeyO' || e.code === 'NumpadDecimal') dropMine(player2);
-    if (e.code === 'KeyH' || e.code === 'NumpadAdd') goToCheckpoint(player2);
+  const two = !!player2.p2;
+  if (two && KEYS2[e.code]) { input2[KEYS2[e.code]] = true; e.preventDefault(); }
+  else if (KEYS[e.code]) { input[KEYS[e.code]] = true; e.preventDefault(); }
+  if (!e.repeat && game.state === 'racing' && two) {                    // שחקן 2: Q טיל · E מוקש;  שחקן 1: Enter כוח מיוחד · Backspace נקודת ביקורת
+    if (e.code === 'KeyQ') fireRocket(player2);
+    if (e.code === 'KeyE') dropMine(player2);
+    if (e.code === 'Enter') useAbility(player);
+    if (e.code === 'Backspace') { goToCheckpoint(player); e.preventDefault(); }
   }
   if (e.repeat) return;
   if (!$('help').classList.contains('hidden')) return;                 // מסך ההוראות פתוח
@@ -5987,20 +5990,19 @@ addEventListener('keydown', e => {
     else if (game.state === 'result' && game.shown) startLevel(game.won ? game.level + 1 : game.level);
   }
   if (e.code === 'KeyR') {
-    if (game.state === 'racing') goToCheckpoint(player);
+    if (game.state === 'racing') goToCheckpoint(two ? player2 : player);
     else if (game.state === 'result' && game.shown) startLevel(game.level);
   }
   if (e.code === 'Space') { e.preventDefault(); if (game.state === 'racing') fireRocket(player); }
   if ((e.code === 'KeyB' || e.code === 'KeyX' || e.code === 'ShiftRight') && game.state === 'racing') dropMine(player);
-  if (e.code === 'KeyF' || e.code === 'ShiftLeft') useAbility(player);                            // ⚡ היכולת המיוחדת של הכלי
-  if (e.code === 'KeyY' && player2.p2) useAbility(player2);
+  if (e.code === 'KeyF' || e.code === 'ShiftLeft') useAbility(two ? player2 : player);                            // ⚡ היכולת המיוחדת של הכלי
   if (e.code === 'KeyG') setGun(!Records.data.gunOn);                   // G: הפעלה (לחיצה אחת) / כיבוי מכוון של התותח
   if ((e.code === 'KeyP' || e.code === 'Escape') && (game.state === 'racing' || game.state === 'paused')) togglePause();
   if (e.code === 'KeyM') Sound.muted = !Sound.muted;
   if (e.code === 'KeyN') { Sound.init(); Music.toggle(); }             // N: מוזיקה פועלת/כבויה (M משתיק הכול)
   if ((e.code === 'KeyC' || e.code === 'KeyV') && !player2.p2) setCamMode(game.cam === 'fp' ? (Records.data.cam2 || 'chase') : 'fp');
 });
-addEventListener('keyup', e => { if (KEYS[e.code]) input[KEYS[e.code]] = false; if (KEYS2[e.code]) input2[KEYS2[e.code]] = false; });
+addEventListener('keyup', e => { if (KEYS[e.code]) input[KEYS[e.code]] = false; if (KEYS2[e.code]) input2[KEYS2[e.code]] = false; });   // שחרור מנקה את שני השחקנים
 addEventListener('blur', () => { for (const k in input) input[k] = false; for (const k in input2) input2[k] = false; if (game.state === 'racing') togglePause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'racing') togglePause(); });
 
@@ -8804,8 +8806,8 @@ function renderHelp() {
     + row('🗺️', 'על המסך', 'מד מהירות עגול משמאל, מפה קטנה של המסלול מימין, והכפתור של הכוח המיוחד.', '#7dd3fc');
   else if (helpTab === 'boss') h = row('👹', 'בוס בסוף כל עולם', 'מופיע בשלב התעופה עם פס חיים בתחתית המסך. יורים בו ב-<kbd>Space</kbd> (הטילים נטענים מהר בקרב) ומתחמקים מכדורי האש. מי שמגיע לקו הסיום כשהבוס חי – לא עולה שלב.', '#ef4444')
     + BOSSES.map((B, i) => `<div class="hrow" style="--c:#${B.col.toString(16).padStart(6, '0')}"><div class="ic">${B.icon}</div><div class="tx"><b>עולם ${i + 1} · ${B.name}</b><small>${B.tip}</small><div class="hbar"><i style="width:${B.hp / 24 * 100}%"></i></div></div><div style="font-weight:800;color:#ffb020">❤️ ${B.hp}</div></div>`).join('');
-  else h = `<div class="hsec">🔴 שחקן 1</div><div class="hgrid">${key(['W', 'A', 'S', 'D'], 'נהיגה', 'או החיצים')}${key(['Space'], 'טיל')}${key(['B'], 'מוקש')}${key(['F'], 'כוח מיוחד')}${key(['R'], 'נקודת ביקורת')}</div>
-    <div class="hsec">🔵 שחקן 2</div><div class="hgrid">${key(['I', 'J', 'K', 'L'], 'נהיגה', 'או NumPad 8 4 5 6')}${key(['U'], 'טיל', 'או Num 0')}${key(['O'], 'מוקש', 'או Num .')}${key(['Y'], 'כוח מיוחד')}${key(['H'], 'נקודת ביקורת', 'או Num +')}</div>
+  else h = `<div class="hsec">🔴 שחקן 1 – צד ימין של המקלדת</div><div class="hgrid">${key(['↑', '↓', '←', '→'], 'נהיגה', 'החיצים')}${key(['Space'], 'טיל')}${key(['B'], 'מוקש', 'או Shift ימני')}${key(['Enter'], 'כוח מיוחד')}${key(['⌫'], 'נקודת ביקורת', 'Backspace')}</div>
+    <div class="hsec">🔵 שחקן 2 – צד שמאל של המקלדת</div><div class="hgrid">${key(['W', 'A', 'S', 'D'], 'נהיגה')}${key(['Q'], 'טיל')}${key(['E'], 'מוקש')}${key(['F'], 'כוח מיוחד', 'או Shift שמאלי')}${key(['R'], 'נקודת ביקורת')}</div>
     ${row('👥', 'מסך מפוצל', 'מפעילים בתפריט הראשי בכפתור "מצב 2 שחקנים". כל שחקן בוחר כלי משלו לפני השלב.', '#38bdf8')}`;
   $('helpBody').innerHTML = h; $('helpBody').scrollTop = 0;
 }
